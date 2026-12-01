@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#101923" />
+<title>GAMEHUB - 나만의 게임 상점</title>
+<style>
+:root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#24405a 0,#172638 34%,var(--bg) 75%);color:var(--text);font-family:Arial,"Noto Sans KR",system-ui,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--blue);text-decoration:none}a:hover{color:#a9e2ff}.top-wrap{background:rgba(12,19,29,.78);border-bottom:1px solid rgba(117,158,195,.18);box-shadow:0 6px 22px rgba(0,0,0,.16);position:sticky;top:0;z-index:20;backdrop-filter:blur(15px)}.topbar{max-width:1180px;height:76px;margin:auto;padding:0 22px;display:flex;align-items:center;gap:30px}.brand{display:flex;align-items:center;gap:11px;min-width:200px;color:#eaf4fc;font-weight:900;letter-spacing:1.2px;font-size:23px}.brand-mark{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#9bd9f7,#4a91b9);color:#102335;font-size:22px;box-shadow:inset 0 1px 5px #d2f1ff}.brand small{display:block;font-size:9px;letter-spacing:3px;color:#81a9c8;margin-top:2px}.nav{display:flex;align-items:center;gap:23px;flex:1}.nav button{border:0;background:none;color:#b8c8d8;font-size:13px;font-weight:700;padding:10px 0}.nav button:hover,.nav button.active{color:#fff}.right-tools{display:flex;align-items:center;gap:10px}.search{height:36px;display:flex;background:#0c1723;border:1px solid #2c455e;border-radius:4px;overflow:hidden;width:185px}.search input{min-width:0;width:100%;border:0;outline:0;color:#eaf4fc;background:transparent;padding:0 11px;font-size:12px}.search button{width:38px;border:0;background:#267ba8;color:#fff}.btn{border:0;border-radius:3px;padding:11px 16px;font-size:13px;font-weight:800;color:#eaf8ff;background:linear-gradient(180deg,#4ba5d1,#287aa8);box-shadow:0 3px 10px rgba(0,0,0,.2);transition:.15s}.btn:hover{filter:brightness(1.14);transform:translateY(-1px)}.btn.secondary{background:linear-gradient(180deg,#40546a,#2a394c);color:#dce8f3}.btn.ghost{background:transparent;border:1px solid #50677c;box-shadow:none;color:#c8d7e5}.btn.green{background:linear-gradient(180deg,#b7df28,#78a900);color:#142008}.btn.small{padding:8px 11px;font-size:12px}.mobile-menu{display:none}.page{max-width:1120px;margin:0 auto;padding:28px 22px 70px}.section-kicker{font-size:11px;color:#8fb4d2;font-weight:800;letter-spacing:1.2px;margin:0 0 12px;text-transform:uppercase}.hero{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(235px,.85fr);min-height:285px;background:linear-gradient(110deg,#263b50,#172638);border:1px solid #324c65;box-shadow:var(--shadow);overflow:hidden;border-radius:5px;margin-bottom:30px}.hero-art{position:relative;min-height:285px;overflow:hidden;background:radial-gradient(circle at 60% 45%,#9b705e 0,#514d59 23%,#1d3448 58%,#142231 100%)}.hero-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;opacity:.88}.hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 45%,rgba(13,23,35,.28)),linear-gradient(0deg,rgba(9,17,27,.6),transparent 60%)}.hero-empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:25px;background:radial-gradient(circle at center,#31516b,#1a2b3e 70%)}.hero-empty .orb{width:90px;height:90px;border-radius:28px;background:linear-gradient(135deg,#81c8ed,#2e739c);display:grid;place-items:center;font-size:42px;color:#122b40;box-shadow:0 14px 35px #07111d88;transform:rotate(-7deg);margin-bottom:16px}.hero-empty h2{font-size:25px;margin:0 0 8px}.hero-empty p{color:#a9bfd2;font-size:13px;line-height:1.6;max-width:340px;margin:0}.hero-info{padding:27px 25px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#20364b,#172638)}.hero-info .mini-label{color:#83bfe2;font-size:10px;font-weight:900;letter-spacing:1.4px}.hero-info h1{font-size:24px;line-height:1.2;margin:9px 0 9px}.hero-info p{font-size:13px;color:#aebfd0;line-height:1.55;margin:0 0 17px}.hero-info .hero-actions{display:flex;gap:8px;flex-wrap:wrap}.hero-meta{font-size:11px;color:#789ab6;margin-top:17px}.feature-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.feature-heading h2{font-size:16px;letter-spacing:.6px;margin:0}.feature-heading span{font-size:11px;color:#789ab6}.game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.game-card{background:linear-gradient(180deg,#22364a,#192737);border:1px solid #2d455e;border-radius:4px;overflow:hidden;min-width:0;transition:.18s;cursor:pointer}.game-card:hover{transform:translateY(-3px);border-color:#5799c4;box-shadow:0 12px 24px #050c1480}.cover{height:145px;position:relative;background:linear-gradient(135deg,#42627c,#192d42);overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover-gradient{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 65% 25%,#7d8a91,#34495e 38%,#142336 80%)}.cover-gradient span{font-size:38px;filter:drop-shadow(0 5px 8px #0008)}.cover .cover-type{position:absolute;right:8px;top:8px;background:#091522c9;color:#a9cce3;border:1px solid #50718d;padding:4px 7px;font-size:9px;letter-spacing:.6px;border-radius:2px}.card-content{padding:12px 13px 13px}.card-content h3{font-size:14px;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-content p{font-size:11px;color:#9eb2c5;line-height:1.45;margin:0;height:32px;overflow:hidden}.card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:13px;padding-top:10px;border-top:1px solid #30465a}.rating{font-size:11px;color:#c6d8e7}.rating .stars{color:#f1c95a;letter-spacing:1px}.tag{font-size:10px;color:#9fc4df;background:#2a425a;padding:4px 7px;border-radius:2px}.empty-state{border:1px dashed #45617a;background:#172638a8;border-radius:5px;padding:34px 20px;text-align:center;color:#a9bfd2}.empty-state .empty-icon{font-size:35px;margin-bottom:9px}.empty-state h3{color:#e1edf7;margin:0 0 7px;font-size:16px}.empty-state p{font-size:12px;margin:0 auto 16px;max-width:430px;line-height:1.6}.subsection{margin-top:34px}.subsection-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.subsection-head h2{font-size:16px;margin:0}.subsection-head p{font-size:11px;color:#819bb1;margin:0}.category-strip{display:flex;gap:8px;overflow:auto;padding:2px 0 16px}.category-strip button{white-space:nowrap;background:#1b2c3d;border:1px solid #304a62;color:#9bb3c8;padding:8px 12px;border-radius:3px;font-size:11px}.category-strip button.active,.category-strip button:hover{background:#315d7c;border-color:#5a9bc2;color:#fff}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:9px 0 17px}.toolbar h1{font-size:24px;margin:0}.toolbar select{background:#172638;border:1px solid #3b5369;color:#d9e6f0;padding:8px;border-radius:3px}.detail-head{margin:0 0 14px}.breadcrumb{font-size:11px;color:#7694ac;margin-bottom:8px}.breadcrumb button{background:none;border:0;color:#8bbde0;padding:0}.detail-head h1{font-size:30px;letter-spacing:.3px;margin:0;color:#f0f6fb}.detail-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.85fr);gap:18px}.media-stage{height:340px;background:#0d1824;border:1px solid #314a62;position:relative;display:grid;place-items:center;overflow:hidden}.media-stage img{width:100%;height:100%;object-fit:contain;background:#0b1420}.media-placeholder{font-size:58px;color:#50718d}.media-caption{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#07111de8);padding:25px 15px 11px;font-size:11px;color:#c8dae8}.thumb-row{display:flex;gap:7px;overflow:auto;margin-top:8px;padding-bottom:4px}.thumb{width:96px;height:57px;flex:0 0 auto;background:#1d3043;border:2px solid transparent;padding:0;opacity:.7}.thumb img{width:100%;height:100%;object-fit:cover}.thumb.selected,.thumb:hover{border-color:#8dcdf2;opacity:1}.description{margin-top:22px}.description h3,.reviews h3{font-size:16px;margin:0 0 11px;color:#e5f0f8}.description p{font-size:13px;white-space:pre-wrap;color:#c1ceda;line-height:1.85;margin:0}.side-card{background:linear-gradient(180deg,#21364b,#182838);border:1px solid #334c64;padding:15px;border-radius:3px}.side-cover{height:130px;margin:-15px -15px 15px;overflow:hidden;background:linear-gradient(135deg,#49677d,#1c3044)}.side-cover img{width:100%;height:100%;object-fit:cover}.side-card .side-desc{font-size:11px;color:#a9bdcf;line-height:1.55;margin:0 0 15px}.side-cta{display:grid;gap:8px}.side-cta .btn{width:100%;text-align:center}.info-table{margin-top:16px;border-top:1px solid #32475b;padding-top:12px;display:grid;gap:9px}.info-line{display:grid;grid-template-columns:80px 1fr;gap:7px;font-size:11px}.info-line span:first-child{color:#7896af}.info-line span:last-child{color:#c7d7e4;overflow-wrap:anywhere}.info-line a{overflow-wrap:anywhere}.reviews{margin-top:28px;background:#172637;border:1px solid #2c4359;padding:20px}.review-summary{display:flex;gap:22px;align-items:center;padding:12px 0 19px;border-bottom:1px solid #31465b}.score-big{font-size:35px;color:#eaf3fa;font-weight:800}.score-stars{color:#f0c65b;letter-spacing:2px;font-size:14px}.score-note{font-size:11px;color:#8ea7bd;margin-top:4px}.review-form{padding:18px 0;border-bottom:1px solid #31465b}.review-form h4{margin:0 0 12px;font-size:13px}.star-picker{display:flex;gap:4px;margin-bottom:11px}.star-picker button{border:0;background:none;font-size:22px;color:#526b81;padding:0 2px}.star-picker button.selected{color:#f0c65b}.review-fields{display:grid;grid-template-columns:180px 1fr;gap:9px}.field{background:#101c29;border:1px solid #39536a;color:#e1edf7;border-radius:3px;padding:10px;font-size:12px;outline:none;width:100%}.field:focus{border-color:#67b5e2}.review-fields textarea{min-height:68px;resize:vertical}.review-list{display:grid;gap:12px;padding-top:15px}.review-item{display:grid;grid-template-columns:45px 1fr;gap:12px;padding:12px;background:#1d3043;border:1px solid #2a4157}.avatar{width:42px;height:42px;border-radius:4px;background:linear-gradient(135deg,#5b9ec7,#25465f);display:grid;place-items:center;font-size:20px}.review-author{font-size:12px;font-weight:800}.review-date{font-size:10px;color:#7896af;margin-left:8px;font-weight:400}.review-stars{font-size:11px;color:#f0c65b;margin:5px 0}.review-body{font-size:12px;line-height:1.65;color:#c4d1dc;white-space:pre-wrap}.review-actions{margin-top:9px;display:flex;gap:8px}.review-actions button{border:1px solid #405970;background:#253b50;color:#a9c1d4;border-radius:2px;padding:5px 8px;font-size:10px}.review-actions button.voted{border-color:#64a2c8;color:#d8f0ff;background:#315a77}.no-reviews{font-size:12px;color:#8ba4ba;padding:18px 0}.overlay{position:fixed;inset:0;background:#050b12cc;z-index:50;display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px)}.modal{width:min(680px,100%);max-height:92vh;overflow:auto;background:#1b2b3d;border:1px solid #4a6882;box-shadow:0 25px 80px #000b;border-radius:5px}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #354d63;background:#20374d}.modal-head h2{margin:0;font-size:18px}.close{border:0;background:none;color:#adc2d5;font-size:23px}.modal-body{padding:20px 22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-group{display:grid;gap:7px;margin-bottom:14px}.form-group.full{grid-column:1/-1}.form-group label{font-size:11px;color:#b5c8d8;font-weight:800}.form-group small{font-size:10px;color:#7e9bb3;line-height:1.5}.form-group input,.form-group textarea,.form-group select{background:#101d2a;border:1px solid #3a5269;border-radius:3px;color:#e2edf5;padding:10px 11px;outline:0;width:100%;font-size:12px}.form-group textarea{resize:vertical;min-height:112px;line-height:1.6}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#68b6e3}.file-drop{border:1px dashed #52738e;background:#142638;padding:14px;border-radius:3px}.file-drop input{border:0;background:transparent;padding:3px}.modal-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 22px;border-top:1px solid #354d63}.modal-foot small{font-size:10px;color:#829db3;line-height:1.45}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(15px);padding:11px 17px;border-radius:4px;background:#d7f0ff;color:#173246;font-weight:800;font-size:12px;box-shadow:0 8px 25px #0007;z-index:100;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.footer{border-top:1px solid #263d53;margin-top:55px;padding:24px 0;color:#65839c;font-size:10px;line-height:1.7}.footer strong{color:#8eabc2}.hidden{display:none!important}.notice{background:#182d40;border-left:3px solid #65acd6;color:#9fbbd1;font-size:11px;line-height:1.65;padding:11px 13px;margin-top:16px}.library-empty{text-align:center;padding:45px 15px;color:#8ca8bf}.library-empty h2{font-size:18px;color:#dceaf5}.library-empty p{font-size:12px;line-height:1.6}
+@media(max-width:900px){.topbar{gap:15px}.brand{min-width:auto}.nav{gap:13px}.search{width:145px}.game-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.topbar{height:auto;min-height:64px;padding:10px 14px;flex-wrap:wrap;gap:10px}.brand{font-size:19px}.brand-mark{width:32px;height:32px}.nav{order:3;width:100%;overflow:auto;gap:18px}.nav button{white-space:nowrap}.right-tools{margin-left:auto}.search{width:130px}.right-tools>.btn{display:none}.page{padding:19px 13px 45px}.hero{grid-template-columns:1fr}.hero-art{min-height:210px}.hero-info{padding:18px}.hero-info h1{font-size:21px}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cover{height:120px}.detail-layout{grid-template-columns:1fr}.detail-head h1{font-size:25px}.media-stage{height:230px}.side-card{order:-1}.side-cover{height:105px}.review-fields{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-group.full{grid-column:auto}.toolbar{align-items:flex-start}.toolbar h1{font-size:21px}.review-summary{gap:13px}.modal-body{padding:16px}.modal-head,.modal-foot{padding:14px 16px}}
+
+.wallet-chip{border:1px solid #6b87a0!important;color:#f3d77a!important;background:#162b3e!important;white-space:nowrap}.economy-card{background:#14283a;border:1px solid #38556e;border-radius:4px;padding:13px;margin:12px 0}.economy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.economy-balance{font-size:27px;font-weight:900;color:#f4d16b}.cosmetic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.cosmetic-item{background:#20384d;border:1px solid #3b5871;border-radius:4px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}.cosmetic-item small{display:block;color:#90a9bd;margin-top:4px}.promoted-tag{display:inline-block;background:#594522;color:#ffe09a;border:1px solid #a78138;border-radius:3px;padding:3px 6px;font-size:9px;font-weight:900;margin-right:5px}.price-tag{display:inline-block;color:#f4d16b;background:#3c321e;border:1px solid #836a35;border-radius:3px;padding:3px 6px;font-size:10px;font-weight:900}.review-author-name{display:inline-block;border-radius:4px;padding:2px 5px}.review-author-name[data-theme="ice"]{background:#173d54;color:#c4eeff}.review-author-name[data-theme="neon"]{background:#39264f;color:#efd0ff}.review-author-name[data-theme="forest"]{background:#224536;color:#ceffdb}.review-author-name[data-frame="silver"]{outline:1px solid #b6c8d9}.review-author-name[data-frame="gold"]{outline:1px solid #edc65b;box-shadow:0 0 8px #edc65b55}.review-author-name[data-frame="neon"]{outline:1px solid #d07aff;box-shadow:0 0 8px #bd6dff77}
+@media(max-width:680px){.right-tools{gap:6px}.wallet-chip{display:inline-block!important;padding:7px 8px!important;font-size:10px!important}.cosmetic-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top-wrap">
+  <header class="topbar">
+    <div class="brand" role="button" tabindex="0" onclick="goHome()"><span class="brand-mark">◉</span><span>GAMEHUB<small>DISCOVER & PLAY</small></span></div>
+    <nav class="nav">
+      <button class="active" data-nav="home">상점</button>
+      <button data-nav="new">신규 및 특집</button>
+      <button data-nav="categories">카테고리</button>
+      <button data-nav="library">내 라이브러리</button>
+      <button data-nav="reviews">커뮤니티</button>
+    </nav>
+    <div class="right-tools">
+      <div class="search"><input id="searchInput" type="search" placeholder="게임 검색" aria-label="게임 검색"><button id="searchBtn" aria-label="검색">⌕</button></div>
+      <button class="btn ghost small wallet-chip" id="walletBtn">🪙 지갑</button><button class="btn ghost small" id="authBtn">로그인</button><button class="btn small" id="openUploadTop">게임 등록</button>
+    </div>
+  </header>
+</div>
+<main class="page" id="app"></main>
+<div id="modalRoot"></div>
+<div id="toast" class="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+(() => {
+  'use strict';
+  const app = document.getElementById('app');
+  const modalRoot = document.getElementById('modalRoot');
+  const toastEl = document.getElementById('toast');
+  // config.js is loaded first. This fallback also keeps the site configured if
+  // a hosting upload accidentally omits config.js. The Supabase publishable
+  // key is public by design; security must be enforced with RLS and Edge Functions.
+  window.GAMEHUB_CONFIG = window.GAMEHUB_CONFIG || {
+    SUPABASE_URL: 'https://bkllbvcxdsmkzskznktv.supabase.co',
+    SUPABASE_ANON_KEY: 'sb_publishable_77qmo8thAAC5q7qX2bfnbQ_rNTxw_R0'
+  };
+  const cfg = window.GAMEHUB_CONFIG;
+  const categories = ['전체','액션','어드벤처','퍼즐','공포','시뮬레이션','캐주얼','기타'];
+  let client = null;
+  let currentSession = null;
+  let games = [];
+  let libraryIds = new Set();
+  let page = 'home';
+  let currentGameId = null;
+  let activeCategory = '전체';
+  let searchTerm = '';
+  let sortMode = 'recent';
+  let detailImageIndex = 0;
+  let selectedReviewRating = 5;
+  let authMode = 'signin';
+  let initialized = false;
+  let walletInfo = null;
+  let publicProfiles = new Map();
+
+  const GAME_BUCKET = 'gamehub-games';
+  const IMAGE_BUCKET = 'gamehub-images';
+  const USER_STORAGE_LIMIT = 200 * 1024 * 1024;
+  const GLOBAL_STORAGE_SAFETY_LIMIT = 900 * 1024 * 1024;
+  function configured() {
+    return !!(window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY &&
+      !String(cfg.SUPABASE_URL).includes('YOUR-PROJECT') &&
+      !String(cfg.SUPABASE_ANON_KEY).includes('YOUR-ANON-KEY'));
+  }
+  function newUuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = Math.random() * 16 | 0;
+      return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+  }
+  function formatBytes(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return `${n} B`;
+    if (n < 1024*1024) return `${(n/1024).toFixed(1)} KB`;
+    return `${(n/1024/1024).toFixed(1)} MB`;
+  }
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function safeUrl(raw) {
+    if (!raw) return '';
+    let value = String(raw).trim();
+    if (!value) return '';
+    if (!/^https?:\/\//i.test(value)) value = 'https://' + value;
+    try { const u = new URL(value); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : ''; }
+    catch { return ''; }
+  }
+  function shotUrl(item) { return typeof item === 'string' ? item : (item && item.url) || ''; }
+  function dateText(value) {
+    try { return new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'long',day:'numeric'}).format(new Date(value)); }
+    catch { return ''; }
+  }
+  function shortText(value,max=90) {
+    const s = String(value || '').replace(/\s+/g,' ').trim();
+    return s.length > max ? s.slice(0,max) + '…' : s;
+  }
+  function averageRating(g) {
+    const r = g.reviews || [];
+    return r.length ? r.reduce((sum,x)=>sum+(Number(x.rating)||0),0)/r.length : 0;
+  }
+  function stars(value) {
+    const n = Math.max(0,Math.min(5,Math.round(Number(value)||0)));
+    return '★'.repeat(n)+'☆'.repeat(5-n);
+  }
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(()=>toastEl.classList.remove('show'),3000);
+  }
+  function getGame(id) { return games.find(g=>g.id===id); }
+  function currentUser() { return currentSession && currentSession.user ? currentSession.user : null; }
+  function refreshAuthButton() {
+    const btn = document.getElementById('authBtn');
+    if (!btn) return;
+    const user = currentUser();
+    btn.textContent = user ? '로그아웃' : '로그인';
+    btn.title = user ? user.email : '로그인 또는 회원가입';
+    const walletBtn = document.getElementById('walletBtn');
+    if (walletBtn) walletBtn.textContent = user ? `🪙 ${Number(walletInfo?.balance||0).toLocaleString('ko-KR')}` : '🪙 지갑';
+  }
+  async function economyAction(action, payload={}) {
+    const {data,error} = await client.functions.invoke('clever-function',{body:{action,...payload}});
+    if (error) throw new Error(await functionErrorText(error));
+    return data?.data;
+  }
+  async function refreshWallet() {
+    if (!currentUser()) { walletInfo=null; refreshAuthButton(); return; }
+    walletInfo = await economyAction('wallet');
+    refreshAuthButton();
+    if (walletInfo?.profile?.equipped_theme_id) document.body.dataset.profileTheme = String(walletInfo.profile.equipped_theme_id).replace('theme-','');
+    else delete document.body.dataset.profileTheme;
+  }
+  function openWallet() {
+    if (!currentUser()) { showToast('토큰 지갑을 사용하려면 로그인해 주세요.'); openAuth('signin'); return; }
+    const w = walletInfo || {balance:0,totalEarned:0,totalSpent:0,attendanceClaimed:false,attendanceReward:10,promotionPrice:100,promotionHours:24,platformFeePercent:20,cosmetics:[],ownedCosmeticIds:[],profile:{},purchasedGameIds:[]};
+    const owned = new Set(w.ownedCosmeticIds||[]);
+    const ownGames = games.filter(g=>g.creatorId===currentUser().id);
+    modalRoot.innerHTML = `<div class="overlay" id="walletOverlay"><section class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>GAMEHUB 토큰 지갑</h2><button class="close" data-close-modal>×</button></div><div class="modal-body">
+      <div class="economy-card"><div class="economy-row"><div><div class="section-kicker">AVAILABLE TOKENS</div><div class="economy-balance">🪙 ${Number(w.balance||0).toLocaleString('ko-KR')}</div></div><div style="text-align:right;font-size:11px;color:#9bb1c5">누적 수익 <b style="color:#d8e8f5">${Number(w.totalEarned||0).toLocaleString('ko-KR')}</b><br>누적 사용 <b style="color:#d8e8f5">${Number(w.totalSpent||0).toLocaleString('ko-KR')}</b></div></div>
+      <div class="economy-row" style="margin-top:12px"><span style="font-size:12px;color:#b7c9d8">오늘 출석 보상: +${w.attendanceReward||10}토큰</span><button class="btn green small" data-wallet-action="check-in" ${w.attendanceClaimed?'disabled':''}>${w.attendanceClaimed?'오늘 출석 완료':'출석체크 하기'}</button></div></div>
+      <h3 style="font-size:14px;margin:18px 0 5px">프로필 꾸미기</h3><p style="font-size:11px;color:#91a9bd;margin:0">구매한 테마와 프레임은 리뷰 작성자 이름에도 표시됩니다.</p><div class="cosmetic-grid">${(w.cosmetics||[]).map(c=>{const isOwned=owned.has(c.id);const equipped=c.kind==='theme'?w.profile?.equipped_theme_id===c.id:w.profile?.equipped_frame_id===c.id;return `<div class="cosmetic-item"><div><b>${escapeHTML(c.display_name)}</b><small>${c.kind==='theme'?'프로필 테마':'프로필 프레임'} · ${c.price_tokens}토큰</small></div>${isOwned?`<button class="btn ${equipped?'secondary':'small'}" data-wallet-action="equip" data-cosmetic-id="${escapeHTML(c.id)}" ${equipped?'disabled':''}>${equipped?'장착 중':'장착'}</button>`:`<button class="btn small" data-wallet-action="buy-cosmetic" data-cosmetic-id="${escapeHTML(c.id)}">구매</button>`}</div>`}).join('')}</div>
+      <h3 style="font-size:14px;margin:20px 0 5px">내 게임 상단 홍보</h3><p style="font-size:11px;color:#91a9bd;margin:0 0 8px">${w.promotionPrice||100}토큰으로 ${w.promotionHours||24}시간 동안 상점 상단에 노출됩니다.</p>${ownGames.length?`<div class="economy-row"><select id="promoteGameSelect" class="field" style="flex:1;min-width:0">${ownGames.map(g=>`<option value="${g.id}">${escapeHTML(g.title)}</option>`).join('')}</select><button class="btn small" data-wallet-action="promote">상단 홍보</button></div>`:'<div class="notice">아직 등록한 게임이 없습니다. 게임을 등록하면 여기에서 홍보할 수 있습니다.</div>'}
+      <div class="notice">게임 판매 수익은 제작자 ${100-(w.platformFeePercent??20)}%, GAMEHUB ${w.platformFeePercent??20}%로 배분됩니다. 이 토큰은 현재 GAMEHUB 내부 기능에 사용하는 가상 재화이며 현금 출금 기능은 없습니다.</div>
+      </div></section></div>`;
+  }
+
+  async function getAllGames() {
+    // Read only the whitelisted public catalog view. Storage paths, owner proofs and hashes
+    // are deliberately not exposed to browser clients.
+    const {data:rows,error:gameError} = await client
+      .from('game_catalog')
+      .select('id,title,description,category,tags,external_url,screenshot_urls,created_at,has_html,user_id,price_tokens,promoted_until')
+      .order('created_at',{ascending:false});
+    if (gameError) throw gameError;
+
+    const ids = (rows || []).map(row => row.id);
+    let reviewsByGame = new Map();
+    let reviewRowsForProfiles = [];
+    if (ids.length) {
+      const {data:reviewRows,error:reviewError} = await client.from('reviews')
+        .select('id,game_id,user_id,nickname,body,rating,created_at,review_helpful(user_id)')
+        .in('game_id',ids).order('created_at',{ascending:false});
+      if (reviewError) throw reviewError;
+      reviewRowsForProfiles = reviewRows || [];
+      reviewsByGame = new Map();
+      for (const review of (reviewRows || [])) {
+        if (!reviewsByGame.has(review.game_id)) reviewsByGame.set(review.game_id,[]);
+        reviewsByGame.get(review.game_id).push({
+          id:review.id,userId:review.user_id,nickname:review.nickname,body:review.body,rating:review.rating,
+          createdAt:review.created_at,
+          helpfulBy:(review.review_helpful || []).map(v=>v.user_id)
+        });
+      }
+    }
+
+    const reviewerIds = [...new Set((reviewRowsForProfiles || []).map(x=>x.user_id).filter(Boolean))];
+    publicProfiles = new Map();
+    if (reviewerIds.length) {
+      const {data:profileRows,error:profileError} = await client.from('gamehub_public_profiles').select('user_id,display_name,theme_value,frame_value').in('user_id',reviewerIds);
+      if (profileError) console.warn('프로필 꾸미기 정보를 불러오지 못했습니다.',profileError);
+      else publicProfiles = new Map((profileRows||[]).map(p=>[p.user_id,p]));
+    }
+
+    let library = new Set();
+    const user = currentUser();
+    if (user) {
+      const {data,error} = await client.from('game_library').select('game_id').eq('user_id',user.id);
+      if (error) throw error;
+      library = new Set((data || []).map(x=>x.game_id));
+    }
+    libraryIds = library;
+    return (rows || []).map(row => ({
+      id:row.id,title:row.title,description:row.description,
+      category:row.category || '기타',tags:row.tags || [],externalUrl:row.external_url || '',
+      hasHtml:!!row.has_html,creatorId:row.user_id,priceTokens:Number(row.price_tokens||0),promotedUntil:row.promoted_until||null,
+      screenshots:Array.isArray(row.screenshot_urls) ? row.screenshot_urls : [],
+      createdAt:row.created_at,inLibrary:library.has(row.id),
+      reviews:reviewsByGame.get(row.id) || []
+    }));
+  }
+  async function refreshGames() {
+    games = await getAllGames();
+    games.sort((a,b)=>Number(new Date(b.promotedUntil||0)>new Date())-Number(new Date(a.promotedUntil||0)>new Date()) || new Date(b.createdAt)-new Date(a.createdAt));
+    render();
+  }
+
+  function coverMarkup(g) {
+    const src = g.screenshots && g.screenshots.length ? shotUrl(g.screenshots[0]) : '';
+    return src ? `<img src="${escapeHTML(src)}" alt="${escapeHTML(g.title)} 스크린샷" loading="lazy" referrerpolicy="no-referrer">` : `<div class="cover-gradient"><span>🎮</span></div>`;
+  }
+  function filteredGames() {
+    let list = [...games];
+    if (page === 'library') list = list.filter(g=>libraryIds.has(g.id));
+    if (page === 'new') list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    if (activeCategory !== '전체' && page === 'categories') list = list.filter(g=>g.category===activeCategory);
+    if (searchTerm) list = list.filter(g=>(g.title+' '+g.description+' '+(g.tags||[]).join(' ')).toLowerCase().includes(searchTerm.toLowerCase()));
+    if (sortMode === 'rating') list.sort((a,b)=>averageRating(b)-averageRating(a));
+    else if (sortMode === 'title') list.sort((a,b)=>a.title.localeCompare(b.title,'ko'));
+    else list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    list.sort((a,b)=>Number(new Date(b.promotedUntil||0)>new Date())-Number(new Date(a.promotedUntil||0)>new Date()));
+    return list;
+  }
+  function cardMarkup(g) {
+    const avg = averageRating(g), count = (g.reviews||[]).length;
+    return `<article class="game-card" data-open-game="${g.id}" tabindex="0" role="button" aria-label="${escapeHTML(g.title)} 상세 보기">
+      <div class="cover">${coverMarkup(g)}<span class="cover-type">${escapeHTML(g.category||'게임')}</span></div>
+      <div class="card-content"><h3>${new Date(g.promotedUntil||0)>new Date()?'<span class="promoted-tag">AD</span>':''}${escapeHTML(g.title)}</h3><p>${escapeHTML(shortText(g.description,90))}</p>
+      <div class="card-bottom"><span class="rating">${count?`<span class="stars">${stars(avg)}</span> ${avg.toFixed(1)} (${count})`:'아직 리뷰 없음'}</span><span class="price-tag">${g.priceTokens>0?`🪙 ${g.priceTokens}`:'무료'}</span></div></div>
+    </article>`;
+  }
+  function gridMarkup(list) {
+    if (!list.length) {
+      const title = page==='library' ? '라이브러리가 비어 있습니다' : '아직 등록된 게임이 없습니다';
+      const desc = page==='library' ? '게임 상세 페이지에서 라이브러리에 추가하면 이곳에서 다시 찾을 수 있습니다.' : '직접 만든 HTML 게임이나 외부 게임 링크를 등록해 보세요.';
+      return `<div class="empty-state"><div class="empty-icon">🕹️</div><h3>${title}</h3><p>${desc}</p><button class="btn" data-action="upload">첫 게임 등록하기</button></div>`;
+    }
+    return `<div class="game-grid">${list.map(cardMarkup).join('')}</div>`;
+  }
+  function heroMarkup() {
+    const g = games[0];
+    if (!g) return `<section class="hero"><div class="hero-art"><div class="hero-empty"><div class="orb">▶</div><h2>나만의 게임을 세상에 소개하세요</h2><p>직접 만든 HTML 게임이나 외부 게임 링크를 등록하고 스크린샷과 설명을 공유해 보세요.</p></div></div><div class="hero-info"><span class="mini-label">YOUR GAME STORE</span><h1>만든 게임을<br>한곳에서 발견하고 플레이</h1><p>게임 파일 또는 웹 링크를 등록하면 상세 페이지가 만들어집니다. 다른 사람의 게임을 둘러보고 리뷰도 남길 수 있어요.</p><div class="hero-actions"><button class="btn green" data-action="upload">게임 등록하기</button><button class="btn secondary" data-action="browse">게임 둘러보기</button></div><div class="hero-meta">Tigris HTML 저장 · 외부 링크 저장 · 이미지 URL · 리뷰</div></div></section>`;
+    const image = g.screenshots&&g.screenshots.length ? `<img src="${escapeHTML(shotUrl(g.screenshots[0]))}" alt="${escapeHTML(g.title)}" referrerpolicy="no-referrer">` : '';
+    return `<section class="hero"><div class="hero-art">${image||`<div class="hero-empty"><div class="orb">🎮</div><h2>${escapeHTML(g.title)}</h2><p>${escapeHTML(shortText(g.description,100))}</p></div>`}</div><div class="hero-info"><span class="mini-label">LATEST UPLOAD</span><h1>${escapeHTML(g.title)}</h1><p>${escapeHTML(shortText(g.description,150))}</p><div class="hero-actions"><button class="btn green" data-open-game="${g.id}">게임 페이지 보기</button><button class="btn secondary" data-action="upload">게임 등록</button></div><div class="hero-meta">${escapeHTML(g.category||'기타')} · ${dateText(g.createdAt)} 등록</div></div></section>`;
+  }
+  function renderHome() {
+    const list = filteredGames();
+    app.innerHTML = `${heroMarkup()}
+      <div class="feature-heading"><h2>등록된 게임</h2><span>${games.length}개의 게임</span></div>
+      ${gridMarkup(list)}
+      <section class="subsection"><div class="subsection-head"><h2>게임을 등록하는 방법</h2><p>3단계로 간단하게 등록</p></div><div class="game-grid">
+        <div class="game-card" style="cursor:default"><div class="cover"><div class="cover-gradient"><span>📄</span></div></div><div class="card-content"><h3>1. HTML 파일 또는 링크</h3><p>직접 만든 HTML 파일을 올리거나 이미 배포한 게임의 주소를 입력하세요.</p></div></div>
+        <div class="game-card" style="cursor:default"><div class="cover"><div class="cover-gradient"><span>🖼️</span></div></div><div class="card-content"><h3>2. 소개와 이미지</h3><p>이미지 파일을 업로드하거나 이미지 URL을 입력해 스크린샷을 추가하세요.</p></div></div>
+        <div class="game-card" style="cursor:default"><div class="cover"><div class="cover-gradient"><span>⭐</span></div></div><div class="card-content"><h3>3. 플레이와 리뷰</h3><p>게임을 실행하고 별점과 리뷰를 남겨 다른 사용자와 의견을 나누세요.</p></div></div>
+      </div></section>
+      <div class="footer"><strong>GAMEHUB</strong> · 게임 등록 및 공유 플랫폼<br>계정·게임 정보·리뷰는 Supabase, HTML 게임 파일은 Tigris에 저장합니다. 이미지 파일은 Supabase Storage에 저장됩니다.</div>`;
+  }
+  function renderBrowse() {
+    const list = filteredGames();
+    const title = page==='library'?'내 라이브러리':page==='new'?'신규 및 특집':page==='categories'?'카테고리별 게임':'게임 둘러보기';
+    app.innerHTML = `<div class="toolbar"><div><div class="section-kicker">GAME COLLECTION</div><h1>${title}</h1></div><select id="sortSelect"><option value="recent" ${sortMode==='recent'?'selected':''}>최신 등록순</option><option value="rating" ${sortMode==='rating'?'selected':''}>평점순</option><option value="title" ${sortMode==='title'?'selected':''}>이름순</option></select></div>
+      ${page==='categories'?`<div class="category-strip">${categories.map(c=>`<button data-category="${escapeHTML(c)}" class="${activeCategory===c?'active':''}">${escapeHTML(c)}</button>`).join('')}</div>`:''}
+      ${gridMarkup(list)}<div class="footer"><strong>GAMEHUB</strong> · 현재 등록된 게임 ${games.length}개</div>`;
+  }
+  function reviewMarkup(g) {
+    const list = (g.reviews||[]).slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    const avg = averageRating(g), user = currentUser();
+    return `<section class="reviews" id="reviews"><h3>사용자 리뷰</h3><div class="review-summary"><div><div class="score-big">${list.length?avg.toFixed(1):'—'}</div><div class="score-stars">${list.length?stars(avg):'☆☆☆☆☆'}</div><div class="score-note">${list.length}개의 평가</div></div><div style="font-size:12px;color:#a5b9cb;line-height:1.7">${list.length?'플레이어들이 남긴 평가입니다.':'첫 번째 리뷰를 남겨 보세요.'}<br>리뷰는 모든 사용자에게 공유됩니다.</div></div>
+      <form class="review-form" id="reviewForm"><h4>이 게임을 평가해 주세요</h4><div class="star-picker" aria-label="별점 선택">${[1,2,3,4,5].map(n=>`<button type="button" data-rating="${n}" class="${n<=selectedReviewRating?'selected':''}" aria-label="${n}점">★</button>`).join('')}</div><div class="review-fields"><input class="field" name="nickname" maxlength="20" placeholder="닉네임" value="${user?escapeHTML((user.email||'').split('@')[0]):''}" required><textarea class="field" name="body" maxlength="1500" placeholder="게임을 플레이한 소감을 작성해 주세요." required></textarea></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px"><small style="color:#829db3;font-size:10px">${user?'로그인 계정으로 리뷰가 등록됩니다.':'리뷰를 작성하려면 먼저 로그인해 주세요.'}</small><button class="btn small" type="submit">리뷰 등록</button></div></form>
+      <div class="review-list">${list.length?list.map(r=>`<article class="review-item"><div class="avatar">${escapeHTML((r.nickname||'게').slice(0,1))}</div><div><div class="review-author"><span class="review-author-name" data-theme="${escapeHTML(publicProfiles.get(r.userId)?.theme_value||'')}" data-frame="${escapeHTML(publicProfiles.get(r.userId)?.frame_value||'')}">${escapeHTML(r.nickname||'익명')}</span><span class="review-date">${dateText(r.createdAt)}</span></div><div class="review-stars">${stars(r.rating)}</div><div class="review-body">${escapeHTML(r.body)}</div><div class="review-actions"><button data-helpful="${r.id}" class="${(r.helpfulBy||[]).includes(user?.id)?'voted':''}">👍 도움돼요 ${(r.helpfulBy||[]).length}</button></div></div></article>`).join(''):'<div class="no-reviews">아직 작성된 리뷰가 없습니다. 첫 리뷰를 남겨 보세요!</div>'}</div></section>`;
+  }
+  function renderDetail() {
+    const g = getGame(currentGameId);
+    if (!g) { goHome(); return; }
+    const shots = g.screenshots || [];
+    const selected = shots[detailImageIndex] || shots[0];
+    const avg = averageRating(g), count = (g.reviews||[]).length;
+    const selectedUrl = shotUrl(selected);
+    const mainMedia = selectedUrl ? `<img src="${escapeHTML(selectedUrl)}" alt="${escapeHTML(g.title)} 스크린샷" referrerpolicy="no-referrer">` : `<div class="media-placeholder">🎮</div>`;
+    const tags = (g.tags||[]).filter(Boolean).map(t=>`<span class="tag">${escapeHTML(t)}</span>`).join(' ');
+    const link = safeUrl(g.externalUrl);
+    const isOwner = currentUser()?.id===g.creatorId;
+    const alreadyBought = (walletInfo?.purchasedGameIds||[]).includes(g.id);
+    const hasAccess = g.priceTokens<=0 || isOwner || alreadyBought;
+    app.innerHTML = `<div class="detail-head">${new Date(g.promotedUntil||0)>new Date()?'<span class="promoted-tag">상단 홍보 중</span>':''}<div class="breadcrumb"><button data-action="home">상점</button> &nbsp;›&nbsp; ${escapeHTML(g.category||'게임')} &nbsp;›&nbsp; ${escapeHTML(g.title)}</div><h1>${escapeHTML(g.title)}</h1></div>
+      <div class="detail-layout"><div class="detail-main"><div class="media-stage">${mainMedia}${selectedUrl?`<div class="media-caption">${detailImageIndex+1} / ${shots.length}</div>`:''}</div>
+      ${shots.length>1?`<div class="thumb-row">${shots.map((s,i)=>`<button class="thumb ${i===detailImageIndex?'selected':''}" data-shot="${i}" aria-label="스크린샷 ${i+1}"><img src="${escapeHTML(shotUrl(s))}" alt="" referrerpolicy="no-referrer"></button>`).join('')}</div>`:''}
+      <section class="description"><h3>게임 소개</h3><p>${escapeHTML(g.description)}</p>${tags?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px">${tags}</div>`:''}</section>
+      ${reviewMarkup(g)}</div>
+      <aside class="side-card"><div class="side-cover">${shots.length?`<img src="${escapeHTML(shotUrl(shots[0]))}" alt="" referrerpolicy="no-referrer">`:`<div class="cover-gradient"><span>🎮</span></div>`}</div><p class="side-desc">${escapeHTML(shortText(g.description,185))}</p><div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:12px"><span style="color:#8da8be">사용자 평가</span><span>${count?`<b style="color:#f0c65b">${avg.toFixed(1)} / 5</b> (${count})`:'평가 없음'}</span></div>
+        <div class="side-cta">${g.priceTokens>0&&!hasAccess?`<div class="economy-card"><b class="price-tag">🪙 ${g.priceTokens} 토큰</b><p style="font-size:11px;color:#a9bfd2;line-height:1.5">이 게임은 유료 게임입니다. 구매하면 GAMEHUB 라이브러리에 추가됩니다.</p><button class="btn green" data-action="buy-game" data-id="${g.id}">게임 구매하기</button></div>`:`<button class="btn green" data-action="launch" data-id="${g.id}">${link?'링크로 바로 이동':'HTML 게임 실행'}　➜</button>`}${hasAccess&&link&&g.hasHtml?`<button class="btn secondary" data-action="launch-html" data-id="${g.id}">업로드한 HTML 실행</button>`:''}<button class="btn secondary" data-action="library" data-id="${g.id}">${libraryIds.has(g.id)?'✓ 라이브러리에 추가됨':'＋ 내 라이브러리에 추가'}</button>${link&&hasAccess?`<a class="btn ghost" style="text-align:center" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">등록된 링크 열기 ↗</a>`:''}</div>
+        <div class="info-table"><div class="info-line"><span>가격</span><span>${g.priceTokens>0?`🪙 ${g.priceTokens} 토큰 ${hasAccess?'· 구매 완료':''}`:'무료'}</span></div><div class="info-line"><span>등록 날짜</span><span>${dateText(g.createdAt)}</span></div><div class="info-line"><span>장르</span><span>${escapeHTML(g.category||'기타')}</span></div><div class="info-line"><span>실행 방식</span><span>${g.hasHtml?'비공개 HTML 파일':''}${g.hasHtml&&link?' · ':''}${link?'외부 웹 링크':''}</span></div><div class="info-line"><span>파일 크기</span><span>${g.hasHtml?'GAMEHUB 보안 실행':'웹 링크'}</span></div></div>
+        <div class="notice">업로드 HTML은 Tigris 비공개 저장소에 보관되고, 서버가 로그인 계정과 파일 서명을 검증한 뒤 실행본을 전달합니다. 실행할 때마다 추적 코드가 삽입되고 기록됩니다. 브라우저로 전달된 HTML의 복사 자체를 완전히 막을 수는 없습니다.</div>
+      </aside></div><div class="footer"><strong>GAMEHUB</strong> · 게임 상세 페이지</div>`;
+    selectedReviewRating = 5;
+  }
+  function render() {
+    document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page || (page==='home'&&b.dataset.nav==='home')));
+    if (page==='detail') renderDetail(); else if (page==='home') renderHome(); else renderBrowse();
+  }
+  function goHome() { page='home';currentGameId=null;activeCategory='전체';searchTerm='';document.getElementById('searchInput').value='';render();window.scrollTo({top:0,behavior:'smooth'}); }
+  function openGame(id) { if(!getGame(id)) return;page='detail';currentGameId=id;detailImageIndex=0;render();window.scrollTo({top:0,behavior:'smooth'}); }
+  function browse() { page='home';searchTerm='';document.getElementById('searchInput').value='';render();document.querySelector('.feature-heading')?.scrollIntoView({behavior:'smooth',block:'start'}); }
+
+  function openAuth(mode='signin') {
+    authMode = mode;
+    modalRoot.innerHTML = `<div class="overlay" id="authOverlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle" style="max-width:440px"><div class="modal-head"><h2 id="authTitle">${authMode==='signin'?'GAMEHUB 로그인':'GAMEHUB 회원가입'}</h2><button class="close" data-close-modal aria-label="닫기">×</button></div><form id="authForm"><div class="modal-body"><div class="form-grid" style="grid-template-columns:1fr"><div class="form-group full"><label for="authEmail">이메일</label><input id="authEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required></div><div class="form-group full"><label for="authPassword">비밀번호</label><input id="authPassword" name="password" type="password" minlength="6" autocomplete="${authMode==='signin'?'current-password':'new-password'}" placeholder="6자 이상" required></div></div><div class="notice">게임 등록과 리뷰 작성은 로그인한 사용자만 이용할 수 있습니다. 회원가입 시 이메일 확인이 필요할 수 있습니다.</div></div><div class="modal-foot"><button type="button" class="btn ghost small" data-auth-switch>${authMode==='signin'?'처음이신가요? 회원가입':'이미 계정이 있나요? 로그인'}</button><button type="submit" class="btn green" id="authSubmit">${authMode==='signin'?'로그인':'회원가입'}</button></div></form></section></div>`;
+    document.getElementById('authEmail').focus();
+  }
+  async function handleAuth(event) {
+    event.preventDefault();
+    const fd = new FormData(event.currentTarget);
+    const email = String(fd.get('email')||'').trim();
+    const password = String(fd.get('password')||'');
+    const btn = document.getElementById('authSubmit');
+    btn.disabled = true; btn.textContent = '처리 중…';
+    try {
+      if (authMode==='signup') {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const {data,error} = await client.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}});
+        if (error) throw error;
+        if (data.session) { modalRoot.innerHTML = ''; showToast('회원가입 및 로그인이 완료되었습니다.'); }
+        else {
+          modalRoot.innerHTML = `<div class="overlay" id="emailPendingOverlay"><section class="modal" style="max-width:450px"><div class="modal-head"><h2>이메일 인증 필요</h2><button class="close" data-close-modal>×</button></div><div class="modal-body"><p style="line-height:1.7;font-size:13px"><b>${escapeHTML(email)}</b> 주소로 인증 메일 발송을 요청했습니다.</p><p style="font-size:11px;color:#9bb3c8;line-height:1.6">메일함과 스팸함을 확인해 주세요. 메일이 오지 않으면 Supabase SMTP 발송 설정을 확인해야 할 수 있습니다.</p><button class="btn small" data-resend-confirmation data-email="${escapeHTML(email)}">인증 메일 다시 보내기</button></div></section></div>`;
+        }
+      } else {
+        const {error} = await client.auth.signInWithPassword({email,password});
+        if (error) throw error;
+        modalRoot.innerHTML = '';
+        showToast('로그인했습니다.');
+      }
+    } catch (err) {
+      console.error(err); showToast(authErrorText(err)); btn.disabled=false; btn.textContent=authMode==='signin'?'로그인':'회원가입';
+    }
+  }
+
+  async function resendConfirmation(email) {
+    const {error} = await client.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+    if (error) { console.error(error); showToast('재발송 실패: '+authErrorText(error)); return; }
+    showToast('인증 메일 재발송을 요청했습니다.');
+  }
+
+  function authErrorText(err) {
+    const m = String(err?.message||'');
+    if (m.toLowerCase().includes('email not confirmed')) return '이메일 인증이 완료되지 않았습니다. 인증 메일을 확인해 주세요.';
+    if (m.toLowerCase().includes('invalid login')) return '이메일 또는 비밀번호를 확인해 주세요.';
+    if (m.toLowerCase().includes('already registered')) return '이미 가입된 이메일입니다. 로그인해 주세요.';
+    if (m.toLowerCase().includes('password')) return '비밀번호는 6자 이상 입력해 주세요.';
+    return '인증 오류: ' + (m || '잠시 후 다시 시도해 주세요.');
+  }
+
+  async function checkStorageQuota(files) {
+    const addedBytes = files.reduce((sum,file)=>sum+file.size,0);
+    if (!addedBytes) return;
+    const {data,error} = await client.rpc('gamehub_storage_usage');
+    if (error) throw new Error('저장 공간을 확인하지 못했습니다. Supabase SQL 설정을 다시 확인해 주세요. ('+error.message+')');
+    const userBytes = Number(data?.user_bytes || 0);
+    const totalBytes = Number(data?.total_bytes || 0);
+    if (userBytes + addedBytes > USER_STORAGE_LIMIT) {
+      throw new Error(`계정별 업로드 한도 200MB를 초과합니다. 현재 ${formatBytes(userBytes)}, 추가 ${formatBytes(addedBytes)}입니다.`);
+    }
+    if (totalBytes + addedBytes > GLOBAL_STORAGE_SAFETY_LIMIT) {
+      throw new Error(`GAMEHUB 전체 저장량 안전 한도 900MB에 도달했습니다. 현재 ${formatBytes(totalBytes)}입니다.`);
+    }
+  }
+  async function uploadAsset(file,kind,gameId) {
+    const user = currentUser();
+    if (!user) throw new Error('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.');
+    const originalExt = String(file.name||'').split('.').pop().toLowerCase();
+    const ext = originalExt.replace(/[^a-z0-9]/g,'').slice(0,8) || (kind==='html'?'html':'bin');
+    const filename = kind === 'html' ? `game.${ext}` : `image-${newUuid()}.${ext}`;
+    const path = `${user.id}/${gameId}/${kind==='html' ? filename : 'screenshots/'+filename}`;
+    const bucket = kind === 'html' ? GAME_BUCKET : IMAGE_BUCKET;
+    const contentType = kind === 'html' ? 'text/html' : (file.type || 'application/octet-stream');
+    const {data,error} = await client.storage.from(bucket).upload(path,file,{
+      cacheControl:'3600', upsert:false, contentType
+    });
+    if (error) throw error;
+    const url = kind === 'html' ? '' : client.storage.from(bucket).getPublicUrl(data.path).data.publicUrl;
+    return {url,key:data.path,bucket,size:file.size};
+  }
+  async function deleteUploadedAsset(asset) {
+    if (!asset || !asset.key) return;
+    try {
+      const {error} = await client.storage.from(asset.bucket || GAME_BUCKET).remove([asset.key]);
+      if (error) console.warn('업로드 실패 파일 정리 실패',error);
+    } catch (e) { console.warn('업로드 실패 파일 정리 실패',e); }
+  }
+  function openUpload() {
+    if (!currentUser()) { showToast('게임을 등록하려면 먼저 로그인해 주세요.'); openAuth('signin'); return; }
+    modalRoot.innerHTML = `<div class="overlay" id="uploadOverlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle"><div class="modal-head"><h2 id="uploadTitle">새 게임 등록하기</h2><button class="close" data-close-modal aria-label="닫기">×</button></div><form id="uploadForm"><div class="modal-body"><div class="form-grid">
+      <div class="form-group full"><label for="gameTitle">게임 제목 *</label><input id="gameTitle" name="title" maxlength="60" placeholder="예: 나만의 어드벤처 게임" required></div>
+      <div class="form-group full"><label for="gameDescription">게임 설명 *</label><textarea id="gameDescription" name="description" maxlength="5000" placeholder="게임의 특징, 조작 방법, 목표 등을 소개해 주세요." required></textarea></div>
+      <div class="form-group"><label for="gameCategory">장르</label><select id="gameCategory" name="category">${categories.filter(x=>x!=='전체').map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div class="form-group"><label for="gameTags">태그 (쉼표로 구분)</label><input id="gameTags" name="tags" maxlength="100" placeholder="3D, 싱글플레이, 픽셀아트"></div>
+      <div class="form-group"><label for="gamePricing">판매 방식</label><select id="gamePricing" name="pricing"><option value="free">무료</option><option value="paid">게임 토큰으로 판매</option></select></div>
+      <div class="form-group" id="priceTokensGroup" style="display:none"><label for="gamePriceTokens">가격 (토큰)</label><input id="gamePriceTokens" name="priceTokens" type="number" min="1" max="100000" step="1" value="50" disabled><small>게임 등록 후 가격은 변경할 수 없습니다. 최대 100,000토큰.</small></div>
+      <div class="form-group full"><label for="gameHtml">HTML 게임 파일</label><div class="file-drop"><input id="gameHtml" name="htmlFile" type="file" accept=".html,.htm,text/html"><small>단일 HTML 파일만 업로드할 수 있습니다. 파일당 최대 25MB. 등록 시 제작자 귀속 코드가 자동 삽입되고 Tigris 비공개 저장소에 보관됩니다.</small></div></div>
+      <div class="form-group full"><label for="gameLink">게임 실행 링크 (선택)</label><input id="gameLink" name="externalUrl" type="url" placeholder="https://example.com/my-game"><small>링크 주소와 게임 정보는 Supabase 서버에 저장됩니다. 실행 버튼은 등록한 주소로 이동합니다. 외부 사이트의 HTML/파일 자체는 자동 복사되지 않습니다. HTML 파일을 함께 올리면 그 파일은 Tigris에 저장됩니다.</small></div>
+      <div class="form-group full"><label for="coverImageUrl">대표 이미지 URL (선택)</label><input id="coverImageUrl" name="coverImageUrl" type="url" placeholder="https://example.com/cover.jpg"><small>이미지 주소만 입력해도 등록됩니다. 직접 파일을 올리지 않아도 됩니다.</small></div>
+      <div class="form-group full"><label for="screenshotUrls">추가 스크린샷 URL (한 줄에 하나씩)</label><textarea id="screenshotUrls" name="screenshotUrls" rows="3" placeholder="https://example.com/screenshot1.jpg&#10;https://example.com/screenshot2.png"></textarea><small>대표 이미지와 합쳐 최대 8장까지 등록할 수 있습니다.</small></div>
+      <div class="form-group full"><label for="gameImages">이미지 파일 업로드 (선택)</label><div class="file-drop"><input id="gameImages" name="screenshots" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple><small>이미지 파일은 최대 8장, 장당 5MB까지. 이미지 파일은 Supabase Storage에 저장되며 URL도 지원합니다.</small></div></div>
+    </div><div class="notice">필수 항목: 제목, 설명, HTML 파일 또는 실행 링크. HTML에는 서버가 발급한 소유권 코드가 삽입되고, 파일은 비공개 저장소에 보관됩니다. 이미지 파일은 공개 이미지 저장소에 저장되며 URL도 지원합니다.</div></div><div class="modal-foot"><small>HTML 25MB 이하 · 이미지 장당 5MB 이하 · 계정별 Tigris 저장 한도 512MiB</small><div style="display:flex;gap:8px"><button type="button" class="btn secondary" data-close-modal>취소</button><button type="submit" class="btn green" id="publishBtn">게임 등록</button></div></div></form></section></div>`;
+    document.getElementById('gamePricing').addEventListener('change',e=>{
+      const paid=e.target.value==='paid';
+      document.getElementById('priceTokensGroup').style.display=paid?'grid':'none';
+      document.getElementById('gamePriceTokens').disabled=!paid;
+    });
+    document.getElementById('gameTitle').focus();
+  }
+  async function handleUpload(event) {
+    event.preventDefault();
+    const fd = new FormData(event.currentTarget);
+    const title = String(fd.get('title')||'').trim();
+    const description = String(fd.get('description')||'').trim();
+    const htmlFile = document.getElementById('gameHtml').files[0] || null;
+    const imageFiles = [...document.getElementById('gameImages').files];
+    const externalRaw = String(fd.get('externalUrl')||'').trim();
+    const externalUrl = safeUrl(externalRaw);
+    const coverRaw = String(fd.get('coverImageUrl')||'').trim();
+    const coverUrl = coverRaw ? safeUrl(coverRaw) : '';
+    const screenshotLines = String(fd.get('screenshotUrls')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const screenshotUrls = screenshotLines.map(safeUrl);
+    const user = currentUser();
+    if (!user) { showToast('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.'); openAuth('signin'); return; }
+    const priceTokens = String(fd.get('pricing')||'free')==='paid' ? Number(fd.get('priceTokens')) : 0;
+    if (!Number.isSafeInteger(priceTokens) || priceTokens<0 || priceTokens>100000 || (String(fd.get('pricing')||'free')==='paid' && priceTokens<1)) { showToast('가격은 1~100,000토큰으로 입력해 주세요.'); return; }
+    if (!title || !description) { showToast('제목과 설명을 입력해 주세요.'); return; }
+    if (!htmlFile && !externalUrl) { showToast('HTML 파일 또는 올바른 실행 링크를 입력해 주세요.'); return; }
+    if (priceTokens>0 && (!htmlFile || externalUrl)) { showToast('유료 판매는 외부 링크 없이 HTML 파일만 등록할 때 지원합니다. 외부 링크 게임은 무료로 등록해 주세요.'); return; }
+    if (externalRaw && !externalUrl) { showToast('게임 실행 링크 주소를 확인해 주세요.'); return; }
+    if (coverRaw && !coverUrl) { showToast('대표 이미지 URL을 확인해 주세요.'); return; }
+    if (screenshotUrls.some(x=>!x)) { showToast('스크린샷 URL 중 잘못된 주소가 있습니다.'); return; }
+    if (htmlFile && (!/\.html?$/i.test(htmlFile.name) || htmlFile.size < 1 || htmlFile.size > 25*1024*1024)) { showToast('HTML 파일은 .html 형식이며 25MB 이하여야 합니다.'); return; }
+    if (imageFiles.length > 8 || imageFiles.some(f=>!f.type.startsWith('image/') || f.size>5*1024*1024)) { showToast('이미지는 최대 8장, 파일당 5MB까지 등록할 수 있습니다.'); return; }
+    const combinedCount = (coverUrl?1:0) + screenshotUrls.length + imageFiles.length;
+    if (combinedCount > 8) { showToast('대표 이미지와 추가 이미지의 합계는 최대 8장입니다.'); return; }
+
+    const btn = document.getElementById('publishBtn');
+    btn.disabled=true; btn.textContent='서버 검증 및 업로드 중…';
+    const uploadedAssets = [];
+    let gameId = newUuid();
+    let uploadReservationId = null;
+    let ownershipCode = null;
+    const metadata = {
+      title, description,
+      category:String(fd.get('category')||'기타'),
+      tags:String(fd.get('tags')||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8),
+      external_url:externalUrl || null,
+      screenshot_urls:[],
+      price_tokens:priceTokens
+    };
+    try {
+      // Server creates game ID, creator code, quota reservation and one-use staging path.
+      if (htmlFile) {
+        const {data:startData,error:startError} = await client.functions.invoke('clever-function',{
+          body:{action:'start-upload',fileSize:htmlFile.size,fileName:htmlFile.name}
+        });
+        if (startError) throw new Error(await functionErrorText(startError));
+        const start = startData?.data;
+        if (!start?.gameId || !start?.reservationId || !start?.uploadUrl || start.uploadMethod !== 'PUT') {
+          throw new Error('서버가 Tigris 업로드 정보를 반환하지 않았습니다. Tigris 키와 버킷 설정을 확인해 주세요.');
+        }
+        gameId = start.gameId;
+        uploadReservationId = start.reservationId;
+        ownershipCode = start.ownershipCode;
+        const uploadResponse = await fetch(start.uploadUrl,{method:'PUT',headers:start.uploadHeaders || {'Content-Type':'text/html'},body:htmlFile});
+        if (!uploadResponse.ok) {
+          const detail = await uploadResponse.text().catch(()=> '');
+          throw new Error('Tigris 파일 업로드에 실패했습니다 ('+uploadResponse.status+'). 버킷 CORS와 업로드 키를 확인해 주세요. '+detail.slice(0,240));
+        }
+      }
+
+      await checkStorageQuota(imageFiles);
+      const shots = [];
+      if (coverUrl) shots.push(coverUrl);
+      for (const url of screenshotUrls) shots.push(url);
+      for (const file of imageFiles) {
+        const asset = await uploadAsset(file,'image',gameId);
+        uploadedAssets.push(asset);
+        shots.push(asset.url);
+      }
+      if (shots.length > 8) throw new Error('스크린샷은 최대 8장까지 등록할 수 있습니다.');
+      metadata.screenshot_urls = shots;
+
+      if (htmlFile) {
+        const {data:finishData,error:finishError} = await client.functions.invoke('clever-function',{
+          body:{action:'finalize-upload',reservationId:uploadReservationId,metadata}
+        });
+        if (finishError) throw new Error(await functionErrorText(finishError));
+        const finished = finishData?.data;
+        if (!finished?.gameId) throw new Error('서버가 게임 등록 완료를 확인하지 못했습니다.');
+        ownershipCode = finished.ownershipCode || ownershipCode;
+      } else {
+        const {data:publishData,error:publishError} = await client.functions.invoke('clever-function',{
+          body:{action:'publish-external',gameId,metadata}
+        });
+        if (publishError) throw new Error(await functionErrorText(publishError));
+        if (!publishData?.data?.gameId) throw new Error('외부 링크 게임 등록을 확인하지 못했습니다.');
+      }
+
+      await refreshGames();
+      modalRoot.innerHTML=''; page='detail'; currentGameId=gameId; detailImageIndex=0; render();
+      window.scrollTo({top:0,behavior:'smooth'});
+      showToast(ownershipCode ? `게임 등록 완료 · 제작자 귀속 코드 ${ownershipCode}` : '게임이 등록되었습니다.');
+    } catch (err) {
+      console.error(err);
+      // Network errors can arrive after the server committed the game. Check the
+      // public catalogue before deleting images, otherwise a successful game could
+      // be left with broken screenshot links.
+      let alreadyPublished = false;
+      try {
+        const {data:existing} = await client.from('game_catalog').select('id').eq('id',gameId).maybeSingle();
+        alreadyPublished = !!existing?.id;
+      } catch (_) {}
+      if (alreadyPublished) {
+        try { await refreshGames(); } catch (_) { /* server already confirmed the game row */ }
+        modalRoot.innerHTML=''; page='home'; currentGameId=null; render();
+        showToast('게임 등록은 완료되었어요. 목록을 새로고침했습니다.');
+        return;
+      }
+      if (uploadReservationId) {
+        await client.functions.invoke('clever-function',{body:{action:'cancel-upload',reservationId:uploadReservationId}}).catch(()=>{});
+      }
+      for (const asset of uploadedAssets) await deleteUploadedAsset(asset);
+      btn.disabled=false; btn.textContent='다시 시도';
+      showToast('등록 실패: '+(err.message||'Supabase/Tigris 설정을 확인해 주세요.'));
+    }
+  }
+  async function functionErrorText(error) {
+    try {
+      const response = error?.context;
+      if (response && typeof response.json === 'function') {
+        const payload = await response.json();
+        if (payload?.error) return payload.error;
+      }
+    } catch (_) {}
+    return error?.message || '서버 요청에 실패했습니다.';
+  }
+  function viewerHTML(title,source,traceCode) {
+    const safeSource = JSON.stringify(source).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+    const safeTitle = escapeHTML(title).replace(/`/g,'&#96;');
+    const safeTrace = escapeHTML(traceCode || 'GHV-UNKNOWN');
+    const watermarkRows = Array.from({length:9},()=>`<span>GAMEHUB · ${safeTrace} · GAMEHUB · ${safeTrace} · GAMEHUB · ${safeTrace}</span>`).join('');
+    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.stage{position:relative;height:calc(100% - 42px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}.trace-watermark{position:absolute;inset:-12%;z-index:5;pointer-events:none;overflow:hidden;opacity:.18;display:flex;flex-direction:column;align-items:center;justify-content:space-around;color:#fff;font-size:13px;font-weight:700;letter-spacing:2px;text-shadow:0 1px 3px #000;transform:rotate(-18deg);user-select:none}.trace-watermark span{padding:12px 40px;border:1px solid #fff5;background:#10203018;white-space:nowrap}</style></head><body><div class="bar"><div><strong>${safeTitle}</strong><small>실행 추적 코드 ${safeTrace}</small></div><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="${safeTitle}"></iframe><div class="trace-watermark" aria-hidden="true">${watermarkRows}</div></div><script>const gameSource=${safeSource};document.getElementById('game').srcdoc=gameSource;document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});<\/script></body></html>`;
+  }
+
+  async function purchaseGame(gameId) {
+    if (!currentUser()) { showToast('게임 구매에는 로그인이 필요합니다.'); openAuth('signin'); return; }
+    const g=getGame(gameId); if(!g) return;
+    if(!confirm(`"${g.title}"을(를) ${g.priceTokens}토큰에 구매할까요?`)) return;
+    try {
+      const result=await economyAction('purchase-game',{gameId});
+      await refreshWallet(); await refreshGames();
+      showToast(result?.already_owned?'이미 구매한 게임입니다.':`구매 완료! 제작자에게 ${result?.creator_earning||0}토큰이 적립되었습니다.`);
+      if(page==='detail'){currentGameId=gameId;renderDetail();}
+    } catch(e) { showToast('구매 실패: '+(e.message||'잠시 후 다시 시도해 주세요.')); }
+  }
+  async function handleWalletAction(action, cosmeticId) {
+    try {
+      if(action==='check-in') {
+        const result=await economyAction('check-in');
+        await refreshWallet(); openWallet();
+        showToast(result?.claimed?`출석 완료! ${result.reward}토큰을 받았습니다.`:'오늘은 이미 출석했습니다.');
+      } else if(action==='buy-cosmetic') {
+        await economyAction('buy-cosmetic',{cosmeticId}); await refreshWallet(); openWallet(); showToast('프로필 꾸미기 아이템을 구매했습니다.');
+      } else if(action==='equip') {
+        await economyAction('equip-cosmetic',{cosmeticId}); await refreshWallet(); openWallet(); showToast('프로필 꾸미기를 적용했습니다.');
+        if(page==='detail') renderDetail();
+      } else if(action==='promote') {
+        const gameId=document.getElementById('promoteGameSelect')?.value;
+        if(!gameId) { showToast('홍보할 게임을 선택해 주세요.'); return; }
+        const result=await economyAction('promote-game',{gameId}); await refreshWallet(); await refreshGames(); openWallet();
+        showToast(`상단 홍보가 적용되었습니다. ${new Date(result.promoted_until).toLocaleString('ko-KR')}까지 노출됩니다.`);
+      }
+    } catch(e) { showToast('토큰 작업 실패: '+(e.message||'다시 시도해 주세요.')); }
+  }
+
+  async function launchGame(id,forceHtml=false) {
+    const g = getGame(id); if(!g) return;
+    const link = safeUrl(g.externalUrl);
+    if (g.priceTokens>0) {
+      if(!currentUser()) { showToast('유료 게임은 로그인 후 구매해야 합니다.'); openAuth('signin'); return; }
+      try { await economyAction('authorize-play',{gameId:id}); }
+      catch(e) { showToast(e.message||'먼저 게임을 구매해 주세요.'); return; }
+    }
+    if (link && !forceHtml) {
+      const w = window.open('about:blank','_blank');
+      if (!w) { showToast('팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
+      w.opener=null; w.location.replace(link); return;
+    }
+    if (!g.hasHtml) { if(link){window.open(link,'_blank','noopener,noreferrer');} else showToast('실행할 HTML 파일이나 링크가 없습니다.'); return; }
+    if (!currentUser()) { showToast('업로드한 HTML 게임은 로그인 후 실행할 수 있습니다.'); openAuth('signin'); return; }
+    const w = window.open('about:blank','_blank');
+    if (!w) { showToast('팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
+    try {
+      w.document.write('<!doctype html><title>게임 불러오는 중</title><body style="background:#101923;color:#dceaf5;font-family:Arial;padding:30px">서버에서 계정 권한과 게임 무결성을 확인하는 중…</body>'); w.document.close();
+      const {data,error} = await client.functions.invoke('clever-function',{body:{action:'launch',gameId:id}});
+      if (error) throw new Error(await functionErrorText(error));
+      const result = data?.data;
+      if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
+      const pageHtml = viewerHTML(g.title,result.html,result.traceCode);
+      const blob = new Blob([pageHtml],{type:'text/html'});
+      const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000);
+    } catch(err) { console.error(err); w.close(); showToast('게임을 실행할 수 없습니다: '+err.message); }
+  }
+  async function toggleLibrary(id) {
+    const user = currentUser();
+    if (!user) { showToast('라이브러리를 사용하려면 로그인해 주세요.'); openAuth('signin'); return; }
+    const exists = libraryIds.has(id);
+    const result = exists
+      ? await client.from('game_library').delete().eq('game_id',id).eq('user_id',user.id)
+      : await client.from('game_library').insert({game_id:id,user_id:user.id});
+    if (result.error) { showToast('라이브러리를 변경하지 못했습니다: '+result.error.message); return; }
+    await refreshGames(); showToast(exists?'라이브러리에서 제거했습니다.':'라이브러리에 추가했습니다.');
+  }
+  async function submitReview(event) {
+    event.preventDefault();
+    const g = getGame(currentGameId); if(!g) return;
+    const user = currentUser();
+    if (!user) { showToast('리뷰를 작성하려면 먼저 로그인해 주세요.'); openAuth('signin'); return; }
+    const fd = new FormData(event.currentTarget);
+    const nickname = String(fd.get('nickname')||'').trim();
+    const body = String(fd.get('body')||'').trim();
+    if (!nickname || !body) { showToast('닉네임과 리뷰 내용을 입력해 주세요.'); return; }
+    const {error} = await client.from('reviews').upsert({game_id:g.id,user_id:user.id,nickname:nickname.slice(0,20),body:body.slice(0,1500),rating:selectedReviewRating},{onConflict:'game_id,user_id'});
+    if (error) { showToast('리뷰를 저장하지 못했습니다: '+error.message); return; }
+    await refreshGames(); page='detail'; currentGameId=g.id; renderDetail(); showToast('리뷰가 등록되었습니다.');
+  }
+  async function toggleHelpful(reviewId) {
+    const user = currentUser();
+    if (!user) { showToast('도움돼요를 누르려면 로그인해 주세요.'); openAuth('signin'); return; }
+    const g = getGame(currentGameId); if(!g) return;
+    const review = (g.reviews||[]).find(x=>x.id===reviewId); if(!review) return;
+    const voted = (review.helpfulBy||[]).includes(user.id);
+    const result = voted
+      ? await client.from('review_helpful').delete().eq('review_id',reviewId).eq('user_id',user.id)
+      : await client.from('review_helpful').insert({review_id:reviewId,user_id:user.id});
+    if (result.error) { showToast('추천을 저장하지 못했습니다: '+result.error.message); return; }
+    await refreshGames(); page='detail'; currentGameId=g.id; renderDetail();
+  }
+
+  document.getElementById('authBtn').addEventListener('click',async()=>{
+    if (currentUser()) {
+      const {error} = await client.auth.signOut();
+      if (error) showToast('로그아웃하지 못했습니다: '+error.message); else showToast('로그아웃했습니다.');
+    } else openAuth('signin');
+  });
+  document.getElementById('openUploadTop').addEventListener('click',openUpload);
+  document.getElementById('walletBtn').addEventListener('click',async()=>{try{await refreshWallet();openWallet();}catch(e){showToast(e.message||'지갑을 불러오지 못했습니다.');}});
+  document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',()=>{
+    page=btn.dataset.nav; currentGameId=null; searchTerm=''; document.getElementById('searchInput').value='';
+    if (page==='reviews') page='home'; render(); window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  document.getElementById('searchBtn').addEventListener('click',()=>{searchTerm=document.getElementById('searchInput').value.trim();page='home';render();});
+  document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){searchTerm=e.currentTarget.value.trim();page='home';render();}});
+  app.addEventListener('click',async e=>{
+    const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful]'); if(!target)return;
+    if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
+    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'library':toggleLibrary(id);break;case'buy-game':purchaseGame(id);break;}return;}
+    if(target.dataset.category){activeCategory=target.dataset.category;render();return;}
+    if(target.dataset.shot!==undefined){detailImageIndex=Number(target.dataset.shot)||0;renderDetail();return;}
+    if(target.dataset.rating){selectedReviewRating=Number(target.dataset.rating);const picker=target.parentElement;picker.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.rating)<=selectedReviewRating));return;}
+    if(target.dataset.helpful){toggleHelpful(target.dataset.helpful);return;}
+  });
+  app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open-game]')){e.preventDefault();openGame(e.target.dataset.openGame);}});
+  app.addEventListener('change',e=>{if(e.target.id==='sortSelect'){sortMode=e.target.value;render();}});
+  app.addEventListener('submit',e=>{if(e.target.id==='reviewForm')submitReview(e);});
+  modalRoot.addEventListener('click',e=>{
+    const walletActionButton=e.target.closest('[data-wallet-action]');
+    if(walletActionButton){handleWalletAction(walletActionButton.dataset.walletAction,walletActionButton.dataset.cosmeticId||'');return;}
+    if(e.target.id==='uploadOverlay'||e.target.id==='authOverlay'||e.target.id==='walletOverlay'||e.target.id==='emailPendingOverlay'||e.target.closest('[data-close-modal]')) modalRoot.innerHTML='';
+    const sw=e.target.closest('[data-auth-switch]'); if(sw){openAuth(authMode==='signin'?'signup':'signin');}
+    const resend=e.target.closest('[data-resend-confirmation]'); if(resend){resendConfirmation(resend.dataset.email);}
+  });
+  modalRoot.addEventListener('submit',e=>{if(e.target.id==='uploadForm')handleUpload(e);if(e.target.id==='authForm')handleAuth(e);});
+  window.goHome=goHome;
+
+  async function init() {
+    if (!configured()) {
+      app.innerHTML = `<div class="empty-state"><div class="empty-icon">⚙️</div><h3>GAMEHUB 서버 설정이 필요합니다</h3><p>public/config.js에 Supabase 프로젝트 URL과 publishable key를 입력해 주세요. 자세한 방법은 README.md를 확인해 주세요.</p></div>`;
+      document.getElementById('openUploadTop').disabled = true;
+      document.getElementById('authBtn').disabled = true;
+      return;
+    }
+    client = window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    const {data,error} = await client.auth.getSession();
+    if (error) console.warn(error);
+    currentSession = data?.session || null;
+    refreshAuthButton();
+    if (currentUser()) refreshWallet().catch(err=>console.warn('지갑 조회:',err));
+    client.auth.onAuthStateChange((_event,session)=>{
+      currentSession=session;
+      refreshAuthButton();
+      setTimeout(()=>{refreshGames().catch(err=>{console.error(err);showToast('게임 목록을 불러오지 못했습니다.');});refreshWallet().catch(err=>console.warn('지갑 조회:',err));},0);
+    });
+    try { await refreshGames(); initialized=true; }
+    catch(err) {
+      console.error(err);
+      app.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>서버에 연결하지 못했습니다</h3><p>${escapeHTML(err.message||'Supabase 설정과 SQL 적용 여부를 확인해 주세요.')}</p><p>설정 안내는 README.md를 확인해 주세요.</p></div>`;
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>
