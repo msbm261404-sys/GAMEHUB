@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<title>GAMEHUB - 나만의 게임 상점</title>
+<title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#24405a 0,#172638 34%,var(--bg) 75%);color:var(--text);font-family:Arial,"Noto Sans KR",system-ui,sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:var(--blue);text-decoration:none}a:hover{color:#a9e2ff}.top-wrap{background:rgba(12,19,29,.78);border-bottom:1px solid rgba(117,158,195,.18);box-shadow:0 6px 22px rgba(0,0,0,.16);position:sticky;top:0;z-index:20;backdrop-filter:blur(15px)}.topbar{max-width:1180px;height:76px;margin:auto;padding:0 22px;display:flex;align-items:center;gap:30px}.brand{display:flex;align-items:center;gap:11px;min-width:200px;color:#eaf4fc;font-weight:900;letter-spacing:1.2px;font-size:23px}.brand-mark{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#9bd9f7,#4a91b9);color:#102335;font-size:22px;box-shadow:inset 0 1px 5px #d2f1ff}.brand small{display:block;font-size:9px;letter-spacing:3px;color:#81a9c8;margin-top:2px}.nav{display:flex;align-items:center;gap:23px;flex:1}.nav button{border:0;background:none;color:#b8c8d8;font-size:13px;font-weight:700;padding:10px 0}.nav button:hover,.nav button.active{color:#fff}.right-tools{display:flex;align-items:center;gap:10px}.search{height:36px;display:flex;background:#0c1723;border:1px solid #2c455e;border-radius:4px;overflow:hidden;width:185px}.search input{min-width:0;width:100%;border:0;outline:0;color:#eaf4fc;background:transparent;padding:0 11px;font-size:12px}.search button{width:38px;border:0;background:#267ba8;color:#fff}.btn{border:0;border-radius:3px;padding:11px 16px;font-size:13px;font-weight:800;color:#eaf8ff;background:linear-gradient(180deg,#4ba5d1,#287aa8);box-shadow:0 3px 10px rgba(0,0,0,.2);transition:.15s}.btn:hover{filter:brightness(1.14);transform:translateY(-1px)}.btn.secondary{background:linear-gradient(180deg,#40546a,#2a394c);color:#dce8f3}.btn.ghost{background:transparent;border:1px solid #50677c;box-shadow:none;color:#c8d7e5}.btn.green{background:linear-gradient(180deg,#b7df28,#78a900);color:#142008}.btn.small{padding:8px 11px;font-size:12px}.mobile-menu{display:none}.page{max-width:1120px;margin:0 auto;padding:28px 22px 70px}.section-kicker{font-size:11px;color:#8fb4d2;font-weight:800;letter-spacing:1.2px;margin:0 0 12px;text-transform:uppercase}.hero{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(235px,.85fr);min-height:285px;background:linear-gradient(110deg,#263b50,#172638);border:1px solid #324c65;box-shadow:var(--shadow);overflow:hidden;border-radius:5px;margin-bottom:30px}.hero-art{position:relative;min-height:285px;overflow:hidden;background:radial-gradient(circle at 60% 45%,#9b705e 0,#514d59 23%,#1d3448 58%,#142231 100%)}.hero-art img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;opacity:.88}.hero-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 45%,rgba(13,23,35,.28)),linear-gradient(0deg,rgba(9,17,27,.6),transparent 60%)}.hero-empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:25px;background:radial-gradient(circle at center,#31516b,#1a2b3e 70%)}.hero-empty .orb{width:90px;height:90px;border-radius:28px;background:linear-gradient(135deg,#81c8ed,#2e739c);display:grid;place-items:center;font-size:42px;color:#122b40;box-shadow:0 14px 35px #07111d88;transform:rotate(-7deg);margin-bottom:16px}.hero-empty h2{font-size:25px;margin:0 0 8px}.hero-empty p{color:#a9bfd2;font-size:13px;line-height:1.6;max-width:340px;margin:0}.hero-info{padding:27px 25px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,#20364b,#172638)}.hero-info .mini-label{color:#83bfe2;font-size:10px;font-weight:900;letter-spacing:1.4px}.hero-info h1{font-size:24px;line-height:1.2;margin:9px 0 9px}.hero-info p{font-size:13px;color:#aebfd0;line-height:1.55;margin:0 0 17px}.hero-info .hero-actions{display:flex;gap:8px;flex-wrap:wrap}.hero-meta{font-size:11px;color:#789ab6;margin-top:17px}.feature-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.feature-heading h2{font-size:16px;letter-spacing:.6px;margin:0}.feature-heading span{font-size:11px;color:#789ab6}.game-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.game-card{background:linear-gradient(180deg,#22364a,#192737);border:1px solid #2d455e;border-radius:4px;overflow:hidden;min-width:0;transition:.18s;cursor:pointer}.game-card:hover{transform:translateY(-3px);border-color:#5799c4;box-shadow:0 12px 24px #050c1480}.cover{height:145px;position:relative;background:linear-gradient(135deg,#42627c,#192d42);overflow:hidden}.cover img{width:100%;height:100%;object-fit:cover;display:block}.cover-gradient{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 65% 25%,#7d8a91,#34495e 38%,#142336 80%)}.cover-gradient span{font-size:38px;filter:drop-shadow(0 5px 8px #0008)}.cover .cover-type{position:absolute;right:8px;top:8px;background:#091522c9;color:#a9cce3;border:1px solid #50718d;padding:4px 7px;font-size:9px;letter-spacing:.6px;border-radius:2px}.card-content{padding:12px 13px 13px}.card-content h3{font-size:14px;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-content p{font-size:11px;color:#9eb2c5;line-height:1.45;margin:0;height:32px;overflow:hidden}.card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:13px;padding-top:10px;border-top:1px solid #30465a}.rating{font-size:11px;color:#c6d8e7}.rating .stars{color:#f1c95a;letter-spacing:1px}.tag{font-size:10px;color:#9fc4df;background:#2a425a;padding:4px 7px;border-radius:2px}.empty-state{border:1px dashed #45617a;background:#172638a8;border-radius:5px;padding:34px 20px;text-align:center;color:#a9bfd2}.empty-state .empty-icon{font-size:35px;margin-bottom:9px}.empty-state h3{color:#e1edf7;margin:0 0 7px;font-size:16px}.empty-state p{font-size:12px;margin:0 auto 16px;max-width:430px;line-height:1.6}.subsection{margin-top:34px}.subsection-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.subsection-head h2{font-size:16px;margin:0}.subsection-head p{font-size:11px;color:#819bb1;margin:0}.category-strip{display:flex;gap:8px;overflow:auto;padding:2px 0 16px}.category-strip button{white-space:nowrap;background:#1b2c3d;border:1px solid #304a62;color:#9bb3c8;padding:8px 12px;border-radius:3px;font-size:11px}.category-strip button.active,.category-strip button:hover{background:#315d7c;border-color:#5a9bc2;color:#fff}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:9px 0 17px}.toolbar h1{font-size:24px;margin:0}.toolbar select{background:#172638;border:1px solid #3b5369;color:#d9e6f0;padding:8px;border-radius:3px}.detail-head{margin:0 0 14px}.breadcrumb{font-size:11px;color:#7694ac;margin-bottom:8px}.breadcrumb button{background:none;border:0;color:#8bbde0;padding:0}.detail-head h1{font-size:30px;letter-spacing:.3px;margin:0;color:#f0f6fb}.detail-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.85fr);gap:18px}.media-stage{height:340px;background:#0d1824;border:1px solid #314a62;position:relative;display:grid;place-items:center;overflow:hidden}.media-stage img{width:100%;height:100%;object-fit:contain;background:#0b1420}.media-placeholder{font-size:58px;color:#50718d}.media-caption{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,#07111de8);padding:25px 15px 11px;font-size:11px;color:#c8dae8}.thumb-row{display:flex;gap:7px;overflow:auto;margin-top:8px;padding-bottom:4px}.thumb{width:96px;height:57px;flex:0 0 auto;background:#1d3043;border:2px solid transparent;padding:0;opacity:.7}.thumb img{width:100%;height:100%;object-fit:cover}.thumb.selected,.thumb:hover{border-color:#8dcdf2;opacity:1}.description{margin-top:22px}.description h3,.reviews h3{font-size:16px;margin:0 0 11px;color:#e5f0f8}.description p{font-size:13px;white-space:pre-wrap;color:#c1ceda;line-height:1.85;margin:0}.side-card{background:linear-gradient(180deg,#21364b,#182838);border:1px solid #334c64;padding:15px;border-radius:3px}.side-cover{height:130px;margin:-15px -15px 15px;overflow:hidden;background:linear-gradient(135deg,#49677d,#1c3044)}.side-cover img{width:100%;height:100%;object-fit:cover}.side-card .side-desc{font-size:11px;color:#a9bdcf;line-height:1.55;margin:0 0 15px}.side-cta{display:grid;gap:8px}.side-cta .btn{width:100%;text-align:center}.info-table{margin-top:16px;border-top:1px solid #32475b;padding-top:12px;display:grid;gap:9px}.info-line{display:grid;grid-template-columns:80px 1fr;gap:7px;font-size:11px}.info-line span:first-child{color:#7896af}.info-line span:last-child{color:#c7d7e4;overflow-wrap:anywhere}.info-line a{overflow-wrap:anywhere}.reviews{margin-top:28px;background:#172637;border:1px solid #2c4359;padding:20px}.review-summary{display:flex;gap:22px;align-items:center;padding:12px 0 19px;border-bottom:1px solid #31465b}.score-big{font-size:35px;color:#eaf3fa;font-weight:800}.score-stars{color:#f0c65b;letter-spacing:2px;font-size:14px}.score-note{font-size:11px;color:#8ea7bd;margin-top:4px}.review-form{padding:18px 0;border-bottom:1px solid #31465b}.review-form h4{margin:0 0 12px;font-size:13px}.star-picker{display:flex;gap:4px;margin-bottom:11px}.star-picker button{border:0;background:none;font-size:22px;color:#526b81;padding:0 2px}.star-picker button.selected{color:#f0c65b}.review-fields{display:grid;grid-template-columns:180px 1fr;gap:9px}.field{background:#101c29;border:1px solid #39536a;color:#e1edf7;border-radius:3px;padding:10px;font-size:12px;outline:none;width:100%}.field:focus{border-color:#67b5e2}.review-fields textarea{min-height:68px;resize:vertical}.review-list{display:grid;gap:12px;padding-top:15px}.review-item{display:grid;grid-template-columns:45px 1fr;gap:12px;padding:12px;background:#1d3043;border:1px solid #2a4157}.avatar{width:42px;height:42px;border-radius:4px;background:linear-gradient(135deg,#5b9ec7,#25465f);display:grid;place-items:center;font-size:20px}.review-author{font-size:12px;font-weight:800}.review-date{font-size:10px;color:#7896af;margin-left:8px;font-weight:400}.review-stars{font-size:11px;color:#f0c65b;margin:5px 0}.review-body{font-size:12px;line-height:1.65;color:#c4d1dc;white-space:pre-wrap}.review-actions{margin-top:9px;display:flex;gap:8px}.review-actions button{border:1px solid #405970;background:#253b50;color:#a9c1d4;border-radius:2px;padding:5px 8px;font-size:10px}.review-actions button.voted{border-color:#64a2c8;color:#d8f0ff;background:#315a77}.no-reviews{font-size:12px;color:#8ba4ba;padding:18px 0}.overlay{position:fixed;inset:0;background:#050b12cc;z-index:50;display:grid;place-items:center;padding:18px;backdrop-filter:blur(5px)}.modal{width:min(680px,100%);max-height:92vh;overflow:auto;background:#1b2b3d;border:1px solid #4a6882;box-shadow:0 25px 80px #000b;border-radius:5px}.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid #354d63;background:#20374d}.modal-head h2{margin:0;font-size:18px}.close{border:0;background:none;color:#adc2d5;font-size:23px}.modal-body{padding:20px 22px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-group{display:grid;gap:7px;margin-bottom:14px}.form-group.full{grid-column:1/-1}.form-group label{font-size:11px;color:#b5c8d8;font-weight:800}.form-group small{font-size:10px;color:#7e9bb3;line-height:1.5}.form-group input,.form-group textarea,.form-group select{background:#101d2a;border:1px solid #3a5269;border-radius:3px;color:#e2edf5;padding:10px 11px;outline:0;width:100%;font-size:12px}.form-group textarea{resize:vertical;min-height:112px;line-height:1.6}.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#68b6e3}.file-drop{border:1px dashed #52738e;background:#142638;padding:14px;border-radius:3px}.file-drop input{border:0;background:transparent;padding:3px}.modal-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 22px;border-top:1px solid #354d63}.modal-foot small{font-size:10px;color:#829db3;line-height:1.45}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(15px);padding:11px 17px;border-radius:4px;background:#d7f0ff;color:#173246;font-weight:800;font-size:12px;box-shadow:0 8px 25px #0007;z-index:100;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.footer{border-top:1px solid #263d53;margin-top:55px;padding:24px 0;color:#65839c;font-size:10px;line-height:1.7}.footer strong{color:#8eabc2}.hidden{display:none!important}.notice{background:#182d40;border-left:3px solid #65acd6;color:#9fbbd1;font-size:11px;line-height:1.65;padding:11px 13px;margin-top:16px}.library-empty{text-align:center;padding:45px 15px;color:#8ca8bf}.library-empty h2{font-size:18px;color:#dceaf5}.library-empty p{font-size:12px;line-height:1.6}
@@ -13,6 +13,10 @@
 
 .wallet-chip{border:1px solid #6b87a0!important;color:#f3d77a!important;background:#162b3e!important;white-space:nowrap}.economy-card{background:#14283a;border:1px solid #38556e;border-radius:4px;padding:13px;margin:12px 0}.economy-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.economy-balance{font-size:27px;font-weight:900;color:#f4d16b}.cosmetic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.cosmetic-item{background:#20384d;border:1px solid #3b5871;border-radius:4px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}.cosmetic-item small{display:block;color:#90a9bd;margin-top:4px}.promoted-tag{display:inline-block;background:#594522;color:#ffe09a;border:1px solid #a78138;border-radius:3px;padding:3px 6px;font-size:9px;font-weight:900;margin-right:5px}.price-tag{display:inline-block;color:#f4d16b;background:#3c321e;border:1px solid #836a35;border-radius:3px;padding:3px 6px;font-size:10px;font-weight:900}.review-author-name{display:inline-block;border-radius:4px;padding:2px 5px}.review-author-name[data-theme="ice"]{background:#173d54;color:#c4eeff}.review-author-name[data-theme="neon"]{background:#39264f;color:#efd0ff}.review-author-name[data-theme="forest"]{background:#224536;color:#ceffdb}.review-author-name[data-frame="silver"]{outline:1px solid #b6c8d9}.review-author-name[data-frame="gold"]{outline:1px solid #edc65b;box-shadow:0 0 8px #edc65b55}.review-author-name[data-frame="neon"]{outline:1px solid #d07aff;box-shadow:0 0 8px #bd6dff77}
 @media(max-width:680px){.right-tools{gap:6px}.wallet-chip{display:inline-block!important;padding:7px 8px!important;font-size:10px!important}.cosmetic-grid{grid-template-columns:1fr}}
+
+/* Developer center */
+.dev-hero{background:linear-gradient(115deg,#213c55,#172638);border:1px solid #3b5b77;padding:24px;margin-bottom:18px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.dev-hero h1{font-size:25px;margin:5px 0 8px}.dev-hero p{font-size:12px;color:#a9bfd2;margin:0;line-height:1.6}.dev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0 24px}.dev-stat{background:#1b2d40;border:1px solid #334d65;padding:16px;border-radius:4px}.dev-stat small{display:block;color:#8faac1;font-size:11px;margin-bottom:8px}.dev-stat strong{font-size:22px;color:#f0f6fb}.dev-game-list{display:grid;gap:10px}.dev-game{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:14px;background:#1a2b3d;border:1px solid #304a62;padding:11px;border-radius:4px}.dev-game-cover{width:76px;height:58px;border-radius:3px;overflow:hidden;background:#263f56;display:grid;place-items:center;font-size:25px}.dev-game-cover img{width:100%;height:100%;object-fit:cover}.dev-game h3{font-size:14px;margin:0 0 5px}.dev-game p{font-size:11px;color:#91a9bd;margin:0;line-height:1.5}.dev-game-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.dev-note{font-size:11px;color:#91a9bd;line-height:1.6;background:#142436;border:1px solid #304b64;padding:12px;margin-top:18px;border-radius:3px}
+@media(max-width:760px){.dev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dev-game{grid-template-columns:58px minmax(0,1fr)}.dev-game-cover{width:58px;height:52px}.dev-game-actions{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -25,6 +29,7 @@
       <button data-nav="categories">카테고리</button>
       <button data-nav="library">내 라이브러리</button>
       <button data-nav="reviews">커뮤니티</button>
+      <button data-nav="developer">개발자 센터</button>
     </nav>
     <div class="right-tools">
       <div class="search"><input id="searchInput" type="search" placeholder="게임 검색" aria-label="게임 검색"><button id="searchBtn" aria-label="검색">⌕</button></div>
@@ -310,9 +315,31 @@
       </aside></div><div class="footer"><strong>GAMEHUB</strong> · 게임 상세 페이지</div>`;
     selectedReviewRating = 5;
   }
+  function renderDeveloper() {
+    const user=currentUser();
+    if(!user){
+      app.innerHTML=`<div class="dev-hero"><div><div class="section-kicker">GAMEHUB CREATOR CENTER</div><h1>개발자 센터</h1><p>내가 등록한 게임과 제작자 활동을 관리하는 공간입니다.</p></div></div><div class="empty-state"><div class="empty-icon">🔐</div><h3>로그인이 필요합니다</h3><p>개발자 센터를 이용하려면 GAMEHUB 계정으로 로그인해 주세요.</p><button class="btn green" data-action="developer-login">로그인하기</button></div>`;
+      return;
+    }
+    const own=games.filter(g=>g.creatorId===user.id);
+    const wallet=walletInfo||{};
+    const promoted=own.filter(g=>g.promotedUntil && new Date(g.promotedUntil)>new Date()).length;
+    app.innerHTML=`
+      <section class="dev-hero"><div><div class="section-kicker">GAMEHUB CREATOR CENTER</div><h1>개발자 센터</h1><p>${escapeHTML(user.email||'로그인 사용자')}<br>내 게임과 제작자 토큰 현황을 확인하세요.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" data-action="developer-refresh">↻ 새로고침</button><button class="btn green" data-action="upload">＋ 새 게임 등록</button></div></section>
+      <div class="dev-stats">
+        <div class="dev-stat"><small>내가 등록한 게임</small><strong>${own.length.toLocaleString('ko-KR')}개</strong></div>
+        <div class="dev-stat"><small>보유 토큰</small><strong>${walletInfo?`🪙 ${Number(wallet.balance||0).toLocaleString('ko-KR')}`:'확인 불가'}</strong></div>
+        <div class="dev-stat"><small>누적 획득 토큰</small><strong>${walletInfo?Number(wallet.totalEarned||0).toLocaleString('ko-KR'):'확인 불가'}</strong></div>
+        <div class="dev-stat"><small>상단 홍보 중</small><strong>${promoted}개</strong></div>
+      </div>
+      <div class="feature-heading"><h2>내 게임 관리</h2><span>${own.length}개 등록</span></div>
+      ${own.length?`<div class="dev-game-list">${own.map(g=>{const image=g.screenshots&&g.screenshots.length?shotUrl(g.screenshots[0]):'';const isPromoted=g.promotedUntil&&new Date(g.promotedUntil)>new Date();return `<article class="dev-game"><div class="dev-game-cover">${image?`<img src="${escapeHTML(image)}" alt="" loading="lazy">`:'🎮'}</div><div><h3>${escapeHTML(g.title)} ${isPromoted?'<span class="promoted-tag">홍보 중</span>':''}</h3><p>${escapeHTML(g.category||'기타')} · ${dateText(g.createdAt)} 등록 · ${g.priceTokens>0?`🪙 ${g.priceTokens}토큰`:'무료'}</p></div><div class="dev-game-actions"><button class="btn secondary small" data-open-game="${escapeHTML(g.id)}">게임 페이지</button><button class="btn small" data-action="developer-wallet">홍보 관리</button></div></article>`}).join('')}</div>`:`<div class="empty-state"><div class="empty-icon">🎮</div><h3>아직 등록한 게임이 없습니다</h3><p>첫 게임을 등록하면 이곳에서 목록과 홍보 상태를 확인할 수 있습니다.</p><button class="btn green" data-action="upload">첫 게임 등록하기</button></div>`}
+      <div class="dev-note">현재 개발자 센터는 공개 카탈로그에서 본인 계정의 게임만 골라 보여줍니다. 게임 수정·삭제 및 상세 판매 통계는 이를 처리하는 서버 기능이 확인되지 않아 아직 제공하지 않습니다. 토큰은 GAMEHUB 내부 재화이며 현금 출금 기능은 없습니다.</div>`;
+  }
+
   function render() {
     document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page || (page==='home'&&b.dataset.nav==='home')));
-    if (page==='detail') renderDetail(); else if (page==='home') renderHome(); else renderBrowse();
+    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='home') renderHome(); else renderBrowse();
   }
   function goHome() { page='home';currentGameId=null;activeCategory='전체';searchTerm='';document.getElementById('searchInput').value='';render();window.scrollTo({top:0,behavior:'smooth'}); }
   function openGame(id) { if(!getGame(id)) return;page='detail';currentGameId=id;detailImageIndex=0;render();window.scrollTo({top:0,behavior:'smooth'}); }
@@ -320,14 +347,26 @@
 
   function openAuth(mode='signin') {
     authMode = mode;
-    modalRoot.innerHTML = `<div class="overlay" id="authOverlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle" style="max-width:440px"><div class="modal-head"><h2 id="authTitle">${authMode==='signin'?'GAMEHUB 로그인':'GAMEHUB 회원가입'}</h2><button class="close" data-close-modal aria-label="닫기">×</button></div><form id="authForm"><div class="modal-body"><div class="form-grid" style="grid-template-columns:1fr"><div class="form-group full"><label for="authEmail">이메일</label><input id="authEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required></div><div class="form-group full"><label for="authPassword">비밀번호</label><input id="authPassword" name="password" type="password" minlength="6" autocomplete="${authMode==='signin'?'current-password':'new-password'}" placeholder="6자 이상" required></div></div><div class="notice">게임 등록과 리뷰 작성은 로그인한 사용자만 이용할 수 있습니다. 회원가입 시 이메일 확인이 필요할 수 있습니다.</div></div><div class="modal-foot"><button type="button" class="btn ghost small" data-auth-switch>${authMode==='signin'?'처음이신가요? 회원가입':'이미 계정이 있나요? 로그인'}</button><button type="submit" class="btn green" id="authSubmit">${authMode==='signin'?'로그인':'회원가입'}</button></div></form></section></div>`;
+    modalRoot.innerHTML = `<div class="overlay" id="authOverlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle" style="max-width:440px"><div class="modal-head"><h2 id="authTitle">${authMode==='signin'?'GAMEHUB 로그인':'GAMEHUB 회원가입'}</h2><button class="close" data-close-modal aria-label="닫기">×</button></div><form id="authForm"><div class="modal-body"><div class="form-grid" style="grid-template-columns:1fr"><div class="form-group full"><label for="authEmail">이메일</label><input id="authEmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required></div><div class="form-group full"><label for="authPassword">비밀번호</label><input id="authPassword" name="password" type="password" minlength="6" autocomplete="${authMode==='signin'?'current-password':'new-password'}" placeholder="6자 이상" required></div></div><div class="notice">게임 등록과 리뷰 작성은 로그인한 사용자만 이용할 수 있습니다. 회원가입 시 이메일 확인이 필요할 수 있습니다.</div></div><div class="modal-body" style="padding-top:0"><button type="button" class="btn secondary" id="googleAuthBtn" style="width:100%;display:flex;justify-content:center;align-items:center;gap:9px"><span style="font-weight:900;background:#fff;color:#4285f4;border-radius:50%;width:19px;height:19px;display:inline-grid;place-items:center">G</span> Google 계정으로 계속하기</button><p style="font-size:10px;color:#829bb1;text-align:center;margin:8px 0 0">Google 로그인은 Supabase의 Google 제공자와 승인된 Callback URL 설정이 완료되어 있어야 합니다.</p></div><div class="modal-foot"><button type="button" class="btn ghost small" data-auth-switch>${authMode==='signin'?'처음이신가요? 회원가입':'이미 계정이 있나요? 로그인'}</button><button type="submit" class="btn green" id="authSubmit">${authMode==='signin'?'로그인':'회원가입'}</button></div></form></section></div>`;
     document.getElementById('authEmail').focus();
   }
+  async function signInWithGoogle() {
+    const btn=document.getElementById('googleAuthBtn');
+    if(btn){btn.disabled=true;btn.textContent='Google로 이동 중…';}
+    try {
+      const redirectTo=window.location.origin+window.location.pathname;
+      const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
+      if(error) throw error;
+    } catch(err) {
+      console.error('Google OAuth:',err);
+      showToast('Google 로그인 실패: '+(err.message||'Supabase Google 설정과 Callback URL을 확인해 주세요.'));
+      if(btn){btn.disabled=false;btn.innerHTML='<span style="font-weight:900;background:#fff;color:#4285f4;border-radius:50%;width:19px;height:19px;display:inline-grid;place-items:center">G</span> Google 계정으로 계속하기';}
+    }
+  }
+
   async function handleAuth(event) {
     event.preventDefault();
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement)) return;
-    const fd = new FormData(form);
+    const fd = new FormData(event.target);
     const email = String(fd.get('email')||'').trim();
     const password = String(fd.get('password')||'');
     const btn = document.getElementById('authSubmit');
@@ -346,6 +385,7 @@
         if (error) throw error;
         modalRoot.innerHTML = '';
         showToast('로그인했습니다.');
+        if(page==='developer') setTimeout(()=>renderDeveloper(),150);
       }
     } catch (err) {
       console.error(err); showToast(authErrorText(err)); btn.disabled=false; btn.textContent=authMode==='signin'?'로그인':'회원가입';
@@ -428,9 +468,7 @@
   }
   async function handleUpload(event) {
     event.preventDefault();
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement)) return;
-    const fd = new FormData(form);
+    const fd = new FormData(event.target);
     const title = String(fd.get('title')||'').trim();
     const description = String(fd.get('description')||'').trim();
     const htmlFile = document.getElementById('gameHtml').files[0] || null;
@@ -639,9 +677,7 @@
     const g = getGame(currentGameId); if(!g) return;
     const user = currentUser();
     if (!user) { showToast('리뷰를 작성하려면 먼저 로그인해 주세요.'); openAuth('signin'); return; }
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement)) return;
-    const fd = new FormData(form);
+    const fd = new FormData(event.target);
     const nickname = String(fd.get('nickname')||'').trim();
     const body = String(fd.get('body')||'').trim();
     if (!nickname || !body) { showToast('닉네임과 리뷰 내용을 입력해 주세요.'); return; }
@@ -670,16 +706,18 @@
   });
   document.getElementById('openUploadTop').addEventListener('click',openUpload);
   document.getElementById('walletBtn').addEventListener('click',async()=>{try{await refreshWallet();openWallet();}catch(e){showToast(e.message||'지갑을 불러오지 못했습니다.');}});
-  document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',async()=>{
     page=btn.dataset.nav; currentGameId=null; searchTerm=''; document.getElementById('searchInput').value='';
-    if (page==='reviews') page='home'; render(); window.scrollTo({top:0,behavior:'smooth'});
+    if (page==='reviews') page='home';
+    if(page==='developer' && currentUser()) { try{await refreshWallet();}catch(err){console.warn('개발자 지갑 정보:',err);} }
+    render(); window.scrollTo({top:0,behavior:'smooth'});
   }));
   document.getElementById('searchBtn').addEventListener('click',()=>{searchTerm=document.getElementById('searchInput').value.trim();page='home';render();});
   document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){searchTerm=e.currentTarget.value.trim();page='home';render();}});
   app.addEventListener('click',async e=>{
     const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful]'); if(!target)return;
     if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
-    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'library':toggleLibrary(id);break;case'buy-game':purchaseGame(id);break;}return;}
+    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'library':toggleLibrary(id);break;case'buy-game':purchaseGame(id);break;}return;}
     if(target.dataset.category){activeCategory=target.dataset.category;render();return;}
     if(target.dataset.shot!==undefined){detailImageIndex=Number(target.dataset.shot)||0;renderDetail();return;}
     if(target.dataset.rating){selectedReviewRating=Number(target.dataset.rating);const picker=target.parentElement;picker.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.rating)<=selectedReviewRating));return;}
@@ -689,6 +727,7 @@
   app.addEventListener('change',e=>{if(e.target.id==='sortSelect'){sortMode=e.target.value;render();}});
   app.addEventListener('submit',e=>{if(e.target.id==='reviewForm')submitReview(e);});
   modalRoot.addEventListener('click',e=>{
+    if(e.target.closest('#googleAuthBtn')){signInWithGoogle();return;}
     const walletActionButton=e.target.closest('[data-wallet-action]');
     if(walletActionButton){handleWalletAction(walletActionButton.dataset.walletAction,walletActionButton.dataset.cosmeticId||'');return;}
     if(e.target.id==='uploadOverlay'||e.target.id==='authOverlay'||e.target.id==='walletOverlay'||e.target.id==='emailPendingOverlay'||e.target.closest('[data-close-modal]')) modalRoot.innerHTML='';
@@ -705,7 +744,7 @@
       document.getElementById('authBtn').disabled = true;
       return;
     }
-    client = window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    client = window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
     const {data,error} = await client.auth.getSession();
     if (error) console.warn(error);
     currentSession = data?.session || null;
@@ -713,8 +752,15 @@
     if (currentUser()) refreshWallet().catch(err=>console.warn('지갑 조회:',err));
     client.auth.onAuthStateChange((_event,session)=>{
       currentSession=session;
+      walletInfo = session ? walletInfo : null;
       refreshAuthButton();
-      setTimeout(()=>{refreshGames().catch(err=>{console.error(err);showToast('게임 목록을 불러오지 못했습니다.');});refreshWallet().catch(err=>console.warn('지갑 조회:',err));},0);
+      setTimeout(async()=>{
+        try { await refreshGames(); }
+        catch(err) { console.error('게임 목록 갱신:',err); showToast('게임 목록을 불러오지 못했습니다.'); }
+        try { await refreshWallet(); }
+        catch(err) { console.warn('지갑 조회:',err); }
+        if(page==='developer') renderDeveloper();
+      },0);
     });
     try { await refreshGames(); initialized=true; }
     catch(err) {
