@@ -325,7 +325,9 @@
   }
   async function handleAuth(event) {
     event.preventDefault();
-    const fd = new FormData(event.currentTarget);
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const fd = new FormData(form);
     const email = String(fd.get('email')||'').trim();
     const password = String(fd.get('password')||'');
     const btn = document.getElementById('authSubmit');
@@ -426,7 +428,9 @@
   }
   async function handleUpload(event) {
     event.preventDefault();
-    const fd = new FormData(event.currentTarget);
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const fd = new FormData(form);
     const title = String(fd.get('title')||'').trim();
     const description = String(fd.get('description')||'').trim();
     const htmlFile = document.getElementById('gameHtml').files[0] || null;
@@ -635,7 +639,9 @@
     const g = getGame(currentGameId); if(!g) return;
     const user = currentUser();
     if (!user) { showToast('리뷰를 작성하려면 먼저 로그인해 주세요.'); openAuth('signin'); return; }
-    const fd = new FormData(event.currentTarget);
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const fd = new FormData(form);
     const nickname = String(fd.get('nickname')||'').trim();
     const body = String(fd.get('body')||'').trim();
     if (!nickname || !body) { showToast('닉네임과 리뷰 내용을 입력해 주세요.'); return; }
