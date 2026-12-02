@@ -141,7 +141,7 @@
     if (walletBtn) walletBtn.textContent = user ? `🪙 ${Number(walletInfo?.balance||0).toLocaleString('ko-KR')}` : '🪙 지갑';
   }
   async function economyAction(action, payload={}) {
-    const {data,error} = await client.functions.invoke('clever-function',{body:{action,...payload}});
+    const {data,error} = await client.functions.invoke('clever-function-gateway',{body:{action,...payload}});
     if (error) throw new Error(await functionErrorText(error));
     return data?.data;
   }
@@ -511,7 +511,7 @@
     try {
       // Server creates game ID, creator code, quota reservation and one-use staging path.
       if (htmlFile) {
-        const {data:startData,error:startError} = await client.functions.invoke('clever-function',{
+        const {data:startData,error:startError} = await client.functions.invoke('clever-function-gateway',{
           body:{action:'start-upload',fileSize:htmlFile.size,fileName:htmlFile.name}
         });
         if (startError) throw new Error(await functionErrorText(startError));
@@ -542,7 +542,7 @@
       metadata.screenshot_urls = shots;
 
       if (htmlFile) {
-        const {data:finishData,error:finishError} = await client.functions.invoke('clever-function',{
+        const {data:finishData,error:finishError} = await client.functions.invoke('clever-function-gateway',{
           body:{action:'finalize-upload',reservationId:uploadReservationId,metadata}
         });
         if (finishError) throw new Error(await functionErrorText(finishError));
@@ -550,7 +550,7 @@
         if (!finished?.gameId) throw new Error('서버가 게임 등록 완료를 확인하지 못했습니다.');
         ownershipCode = finished.ownershipCode || ownershipCode;
       } else {
-        const {data:publishData,error:publishError} = await client.functions.invoke('clever-function',{
+        const {data:publishData,error:publishError} = await client.functions.invoke('clever-function-gateway',{
           body:{action:'publish-external',gameId,metadata}
         });
         if (publishError) throw new Error(await functionErrorText(publishError));
@@ -578,7 +578,7 @@
         return;
       }
       if (uploadReservationId) {
-        await client.functions.invoke('clever-function',{body:{action:'cancel-upload',reservationId:uploadReservationId}}).catch(()=>{});
+        await client.functions.invoke('clever-function-gateway',{body:{action:'cancel-upload',reservationId:uploadReservationId}}).catch(()=>{});
       }
       for (const asset of uploadedAssets) await deleteUploadedAsset(asset);
       btn.disabled=false; btn.textContent='다시 시도';
@@ -653,7 +653,7 @@
     if (!w) { showToast('팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
     try {
       w.document.write('<!doctype html><title>게임 불러오는 중</title><body style="background:#101923;color:#dceaf5;font-family:Arial;padding:30px">서버에서 계정 권한과 게임 무결성을 확인하는 중…</body>'); w.document.close();
-      const {data,error} = await client.functions.invoke('clever-function',{body:{action:'launch',gameId:id}});
+      const {data,error} = await client.functions.invoke('clever-function-gateway',{body:{action:'launch',gameId:id}});
       if (error) throw new Error(await functionErrorText(error));
       const result = data?.data;
       if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
