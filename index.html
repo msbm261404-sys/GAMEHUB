@@ -141,6 +141,14 @@
     const s = String(value || '').replace(/\s+/g,' ').trim();
     return s.length > max ? s.slice(0,max) + '…' : s;
   }
+  const KOREAN_PROHIBITED_TERMS = ['시발','씨발','씨바','ㅅㅂ','ㅂㅅ','병신','좆','개새끼','지랄','ㅈㄹ','씹','엿먹어','미친놈','미친년'];
+  const ENGLISH_PROHIBITED_TERMS = ['fuck','shit','bitch','asshole','bastard','dick','cunt','motherfucker'];
+  function hasProhibitedLanguage(value) {
+    const raw = String(value || '').normalize('NFKC').toLowerCase();
+    const compact = raw.replace(/시발점/g,'').replace(/[^\p{L}\p{N}]/gu,'');
+    if (KOREAN_PROHIBITED_TERMS.some(term => compact.includes(term.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu,'')))) return true;
+    return ENGLISH_PROHIBITED_TERMS.some(term => new RegExp('(^|[^a-z0-9])'+term+'([^a-z0-9]|$)','i').test(raw));
+  }
   function averageRating(g) {
     const r = g.reviews || [];
     return r.length ? r.reduce((sum,x)=>sum+(Number(x.rating)||0),0)/r.length : 0;
@@ -225,6 +233,7 @@
     const body = String(new FormData(form).get('body') || '').trim();
     const nickname = String((user.email || 'GAMEHUB 사용자').split('@')[0]).slice(0,30);
     if (!title || !body) { showToast('제목과 내용을 입력해 주세요.'); return; }
+    if (hasProhibitedLanguage(title + ' ' + body)) { showToast('부적절한 표현이 포함되어 게시글을 등록할 수 없습니다.'); return; }
     const submit = form.querySelector('button[type="submit"]');
     if (submit) submit.disabled = true;
     const {error} = await client.from('gamehub_community_posts').insert({
@@ -540,7 +549,8 @@
       <div class="form-group"><label for="editTags">태그 (쉼표로 구분)</label><input class="field" id="editTags" name="tags" maxlength="100" value="${escapeHTML((g.tags||[]).join(', '))}"></div>
       <div class="form-group full"><label for="editExternalUrl">게임 실행 링크</label><input class="field" id="editExternalUrl" name="externalUrl" type="url" value="${escapeHTML(g.externalUrl||'')}" placeholder="https://example.com/game"><small>HTML 업로드 게임은 링크를 비워도 됩니다. 외부 링크 전용 게임은 링크가 필수입니다.</small></div>
       <div class="form-group full"><label for="editScreenshots">스크린샷 URL (한 줄에 하나씩, 최대 8개)</label><textarea class="field" id="editScreenshots" name="screenshots" rows="4">${escapeHTML(shots.join('\n'))}</textarea><small>기존 스크린샷 URL 목록을 수정합니다. 이번 화면에서는 새 이미지 파일 업로드는 지원하지 않습니다.</small></div>
-      <div class="form-group full"><div class="notice">현재 판매 가격: ${g.priceTokens>0?`🪙 ${g.priceTokens} 토큰`:'무료'} · 구매 내역과 정산 기록을 보호하기 위해 가격은 수정할 수 없습니다. HTML 원본 파일 교체도 별도 업데이트 절차가 필요해 현재는 지원하지 않습니다.</div></div>
+      ${g.hasHtml?`<div class="form-group full"><label for="editHtmlFile">게임 HTML 파일 교체 (선택)</label><input class="field" id="editHtmlFile" name="htmlFile" type="file" accept=".html,.htm,text/html"><small>새 HTML 파일을 선택하면 기존 게임 파일이 새 버전으로 교체됩니다. 비워 두면 파일은 유지됩니다. 최대 25MB</small></div>`:''}
+      <div class="form-group full"><div class="notice">현재 판매 가격: ${g.priceTokens>0?`🪙 ${g.priceTokens} 토큰`:'무료'} · 가격과 기존 구매 내역은 유지됩니다.</div></div>
     </div></div><div class="modal-foot"><small>수정 내용은 서버에서 소유자 계정을 확인한 뒤 저장됩니다.</small><div style="display:flex;gap:8px"><button type="button" class="btn secondary" data-close-modal>취소</button><button type="submit" class="btn green" id="saveGameEditBtn">변경사항 저장</button></div></div></form></section></div>`;
     document.getElementById('editTitle').focus();
   }
@@ -556,24 +566,50 @@
     const externalUrl = externalRaw ? safeUrl(externalRaw) : '';
     const screenshots = String(fd.get('screenshots')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     const screenshotUrls = screenshots.map(safeUrl);
+    const htmlInput = document.getElementById('editHtmlFile');
+    const replacementFile = htmlInput?.files?.[0] || null;
     if (!title || title.length>60 || !description || description.length>5000) { showToast('제목은 1~60자, 설명은 1~5000자로 입력해 주세요.'); return; }
+    if (hasProhibitedLanguage(title + ' ' + description + ' ' + String(fd.get('tags')||''))) { showToast('부적절한 표현이 포함되어 게임 정보를 수정할 수 없습니다.'); return; }
     if (externalRaw && !externalUrl) { showToast('실행 링크 주소를 확인해 주세요.'); return; }
     if (screenshotUrls.length>8 || screenshotUrls.some(x=>!x)) { showToast('스크린샷은 올바른 http/https 주소로 최대 8개까지 입력해 주세요.'); return; }
     const g=getGame(id);
     if (!g || g.creatorId!==currentUser()?.id) { showToast('본인이 등록한 게임만 수정할 수 있습니다.'); return; }
     if (!g.hasHtml && !externalUrl) { showToast('외부 링크 전용 게임은 실행 링크를 비울 수 없습니다.'); return; }
+    if (replacementFile && (!g.hasHtml || !/\.html?$/i.test(replacementFile.name) || replacementFile.size<1 || replacementFile.size>25*1024*1024)) {
+      showToast('교체 파일은 기존 HTML 게임에만 가능하며, .html/.htm 형식 25MB 이하여야 합니다.'); return;
+    }
     const btn=document.getElementById('saveGameEditBtn');
-    btn.disabled=true; btn.textContent='저장 중…';
+    btn.disabled=true; btn.textContent=replacementFile?'새 게임 파일 업로드 중…':'저장 중…';
+    let reservationId=null;
     try {
-      const {data,error}=await client.functions.invoke('clever-function-gateway',{body:{action:'update-game',gameId:id,metadata:{title,description,category:String(fd.get('category')||'기타'),tags:String(fd.get('tags')||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8),external_url:externalUrl||null,screenshot_urls:screenshotUrls}}});
-      if(error) throw new Error(await functionErrorText(error));
-      if(!data?.data?.updated) throw new Error('서버가 게임 정보 수정을 확인하지 못했습니다.');
+      const metadata={title,description,category:String(fd.get('category')||'기타'),tags:String(fd.get('tags')||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8),external_url:externalUrl||null,screenshot_urls:screenshotUrls};
+      if (replacementFile) {
+        const {data:startData,error:startError}=await client.functions.invoke('clever-function-gateway',{
+          body:{action:'start-upload',replaceGameId:id,fileSize:replacementFile.size,fileName:replacementFile.name}
+        });
+        if(startError) throw new Error(await functionErrorText(startError));
+        const start=startData?.data;
+        if(!start?.reservationId || !start?.uploadUrl || start.uploadMethod!=='PUT') throw new Error('서버가 파일 교체용 업로드 정보를 반환하지 않았습니다.');
+        reservationId=start.reservationId;
+        const uploadResponse=await fetch(start.uploadUrl,{method:'PUT',headers:start.uploadHeaders||{'Content-Type':'text/html'},body:replacementFile});
+        if(!uploadResponse.ok){const detail=await uploadResponse.text().catch(()=> '');throw new Error('새 HTML 파일 업로드 실패 ('+uploadResponse.status+'). '+detail.slice(0,220));}
+        const {data:finishData,error:finishError}=await client.functions.invoke('clever-function-gateway',{
+          body:{action:'finalize-upload',reservationId,replaceGameId:id,metadata}
+        });
+        if(finishError) throw new Error(await functionErrorText(finishError));
+        if(!finishData?.data?.gameId || finishData.data.gameId!==id || !finishData.data.replaced) throw new Error('서버가 기존 게임 파일 교체를 확인하지 못했습니다.');
+      } else {
+        const {data,error}=await client.functions.invoke('clever-function-gateway',{body:{action:'update-game',gameId:id,metadata}});
+        if(error) throw new Error(await functionErrorText(error));
+        if(!data?.data?.updated) throw new Error('서버가 게임 정보 수정을 확인하지 못했습니다.');
+      }
       modalRoot.innerHTML='';
       await refreshGames();
       if(page==='developer') renderDeveloper();
       else if(page==='detail' && currentGameId===id) renderDetail();
-      showToast('게임 정보가 수정되었습니다.');
+      showToast(replacementFile?'게임 정보와 HTML 파일이 교체되었습니다.':'게임 정보가 수정되었습니다.');
     } catch(err) {
+      if(reservationId) await client.functions.invoke('clever-function-gateway',{body:{action:'cancel-upload',reservationId}}).catch(()=>{});
       console.error(err); btn.disabled=false; btn.textContent='다시 저장';
       showToast('게임 수정 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));
     }
@@ -619,6 +655,7 @@
     const priceTokens = String(fd.get('pricing')||'free')==='paid' ? Number(fd.get('priceTokens')) : 0;
     if (!Number.isSafeInteger(priceTokens) || priceTokens<0 || priceTokens>100000 || (String(fd.get('pricing')||'free')==='paid' && priceTokens<1)) { showToast('가격은 1~100,000토큰으로 입력해 주세요.'); return; }
     if (!title || !description) { showToast('제목과 설명을 입력해 주세요.'); return; }
+    if (hasProhibitedLanguage(title + ' ' + description + ' ' + String(fd.get('tags')||''))) { showToast('부적절한 표현이 포함되어 게임을 등록할 수 없습니다.'); return; }
     if (!htmlFile && !externalUrl) { showToast('HTML 파일 또는 올바른 실행 링크를 입력해 주세요.'); return; }
     if (priceTokens>0 && (!htmlFile || externalUrl)) { showToast('유료 판매는 외부 링크 없이 HTML 파일만 등록할 때 지원합니다. 외부 링크 게임은 무료로 등록해 주세요.'); return; }
     if (externalRaw && !externalUrl) { showToast('게임 실행 링크 주소를 확인해 주세요.'); return; }
