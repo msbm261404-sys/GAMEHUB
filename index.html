@@ -49,7 +49,7 @@
       <button data-nav="new">신규 및 특집</button>
       <button data-nav="categories">카테고리</button>
       <button data-nav="library">내 라이브러리</button>
-      <button data-nav="community">커뮤니티</button>
+      <button type="button" data-nav="community">커뮤니티</button>
       <button data-nav="developer">개발자 센터</button>
     </nav>
     <div class="right-tools">
@@ -840,11 +840,23 @@
   });
   document.getElementById('openUploadTop').addEventListener('click',openUpload);
   document.getElementById('walletBtn').addEventListener('click',async()=>{try{await refreshWallet();openWallet();}catch(e){showToast(e.message||'지갑을 불러오지 못했습니다.');}});
-  document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',async()=>{
-    page=btn.dataset.nav; currentGameId=null; searchTerm=''; document.getElementById('searchInput').value='';
+  // Use one delegated navigation handler so the community item cannot fall through
+  // to the shop when the header is re-rendered or a child element is clicked.
+  document.querySelector('.nav').addEventListener('click',async(event)=>{
+    const btn=event.target.closest('button[data-nav]');
+    if(!btn) return;
+    event.preventDefault();
+    const destination=btn.dataset.nav;
+    if(!['home','new','categories','library','community','developer'].includes(destination)) return;
+    page=destination;
+    currentGameId=null;
+    searchTerm='';
+    const search=document.getElementById('searchInput');
+    if(search) search.value='';
     if(page==='developer' && currentUser()) { try{await refreshWallet();}catch(err){console.warn('개발자 지갑 정보:',err);} }
-    render(); window.scrollTo({top:0,behavior:'smooth'});
-  }));
+    render();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
   document.getElementById('searchBtn').addEventListener('click',()=>{searchTerm=document.getElementById('searchInput').value.trim();page='home';render();});
   document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){searchTerm=e.currentTarget.value.trim();page='home';render();}});
   app.addEventListener('click',async e=>{
