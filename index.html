@@ -333,8 +333,8 @@
         <div class="dev-stat"><small>상단 홍보 중</small><strong>${promoted}개</strong></div>
       </div>
       <div class="feature-heading"><h2>내 게임 관리</h2><span>${own.length}개 등록</span></div>
-      ${own.length?`<div class="dev-game-list">${own.map(g=>{const image=g.screenshots&&g.screenshots.length?shotUrl(g.screenshots[0]):'';const isPromoted=g.promotedUntil&&new Date(g.promotedUntil)>new Date();return `<article class="dev-game"><div class="dev-game-cover">${image?`<img src="${escapeHTML(image)}" alt="" loading="lazy">`:'🎮'}</div><div><h3>${escapeHTML(g.title)} ${isPromoted?'<span class="promoted-tag">홍보 중</span>':''}</h3><p>${escapeHTML(g.category||'기타')} · ${dateText(g.createdAt)} 등록 · ${g.priceTokens>0?`🪙 ${g.priceTokens}토큰`:'무료'}</p></div><div class="dev-game-actions"><button class="btn secondary small" data-open-game="${escapeHTML(g.id)}">게임 페이지</button><button class="btn small" data-action="developer-wallet">홍보 관리</button></div></article>`}).join('')}</div>`:`<div class="empty-state"><div class="empty-icon">🎮</div><h3>아직 등록한 게임이 없습니다</h3><p>첫 게임을 등록하면 이곳에서 목록과 홍보 상태를 확인할 수 있습니다.</p><button class="btn green" data-action="upload">첫 게임 등록하기</button></div>`}
-      <div class="dev-note">현재 개발자 센터는 공개 카탈로그에서 본인 계정의 게임만 골라 보여줍니다. 게임 수정·삭제 및 상세 판매 통계는 이를 처리하는 서버 기능이 확인되지 않아 아직 제공하지 않습니다. 토큰은 GAMEHUB 내부 재화이며 현금 출금 기능은 없습니다.</div>`;
+      ${own.length?`<div class="dev-game-list">${own.map(g=>{const image=g.screenshots&&g.screenshots.length?shotUrl(g.screenshots[0]):'';const isPromoted=g.promotedUntil&&new Date(g.promotedUntil)>new Date();return `<article class="dev-game"><div class="dev-game-cover">${image?`<img src="${escapeHTML(image)}" alt="" loading="lazy">`:'🎮'}</div><div><h3>${escapeHTML(g.title)} ${isPromoted?'<span class="promoted-tag">홍보 중</span>':''}</h3><p>${escapeHTML(g.category||'기타')} · ${dateText(g.createdAt)} 등록 · ${g.priceTokens>0?`🪙 ${g.priceTokens}토큰`:'무료'}</p></div><div class="dev-game-actions"><button class="btn secondary small" data-open-game="${escapeHTML(g.id)}">게임 페이지</button><button class="btn secondary small" data-action="edit-game" data-id="${escapeHTML(g.id)}">수정</button><button class="btn small" data-action="developer-wallet">홍보 관리</button></div></article>`}).join('')}</div>`:`<div class="empty-state"><div class="empty-icon">🎮</div><h3>아직 등록한 게임이 없습니다</h3><p>첫 게임을 등록하면 이곳에서 목록과 홍보 상태를 확인할 수 있습니다.</p><button class="btn green" data-action="upload">첫 게임 등록하기</button></div>`}
+      <div class="dev-note">게임 정보(제목·설명·장르·태그·실행 링크·스크린샷)를 수정할 수 있습니다. HTML 원본 교체와 삭제 기능은 아직 지원하지 않습니다. 판매 가격은 기존 구매 내역 보호를 위해 수정할 수 없습니다. 토큰은 GAMEHUB 내부 재화이며 현금 출금 기능은 없습니다.</div>`;
   }
 
   function render() {
@@ -444,6 +444,57 @@
       if (error) console.warn('업로드 실패 파일 정리 실패',error);
     } catch (e) { console.warn('업로드 실패 파일 정리 실패',e); }
   }
+  function openEditGame(id) {
+    const g = getGame(id);
+    const user = currentUser();
+    if (!g || !user || g.creatorId !== user.id) { showToast('본인이 등록한 게임만 수정할 수 있습니다.'); return; }
+    const shots = (g.screenshots || []).map(shotUrl).filter(Boolean);
+    modalRoot.innerHTML = `<div class="overlay" id="editGameOverlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="editGameTitle"><div class="modal-head"><h2 id="editGameTitle">게임 정보 수정</h2><button class="close" data-close-modal aria-label="닫기">×</button></div><form id="editGameForm" data-game-id="${escapeHTML(g.id)}"><div class="modal-body"><div class="form-grid">
+      <div class="form-group full"><label for="editTitle">게임 제목 *</label><input class="field" id="editTitle" name="title" maxlength="60" required value="${escapeHTML(g.title)}"></div>
+      <div class="form-group full"><label for="editDescription">게임 설명 *</label><textarea class="field" id="editDescription" name="description" maxlength="5000" required>${escapeHTML(g.description)}</textarea></div>
+      <div class="form-group"><label for="editCategory">장르</label><select class="field" id="editCategory" name="category">${categories.filter(x=>x!=='전체').map(c=>`<option value="${escapeHTML(c)}" ${c===(g.category||'기타')?'selected':''}>${escapeHTML(c)}</option>`).join('')}</select></div>
+      <div class="form-group"><label for="editTags">태그 (쉼표로 구분)</label><input class="field" id="editTags" name="tags" maxlength="100" value="${escapeHTML((g.tags||[]).join(', '))}"></div>
+      <div class="form-group full"><label for="editExternalUrl">게임 실행 링크</label><input class="field" id="editExternalUrl" name="externalUrl" type="url" value="${escapeHTML(g.externalUrl||'')}" placeholder="https://example.com/game"><small>HTML 업로드 게임은 링크를 비워도 됩니다. 외부 링크 전용 게임은 링크가 필수입니다.</small></div>
+      <div class="form-group full"><label for="editScreenshots">스크린샷 URL (한 줄에 하나씩, 최대 8개)</label><textarea class="field" id="editScreenshots" name="screenshots" rows="4">${escapeHTML(shots.join('\n'))}</textarea><small>기존 스크린샷 URL 목록을 수정합니다. 이번 화면에서는 새 이미지 파일 업로드는 지원하지 않습니다.</small></div>
+      <div class="form-group full"><div class="notice">현재 판매 가격: ${g.priceTokens>0?`🪙 ${g.priceTokens} 토큰`:'무료'} · 구매 내역과 정산 기록을 보호하기 위해 가격은 수정할 수 없습니다. HTML 원본 파일 교체도 별도 업데이트 절차가 필요해 현재는 지원하지 않습니다.</div></div>
+    </div></div><div class="modal-foot"><small>수정 내용은 서버에서 소유자 계정을 확인한 뒤 저장됩니다.</small><div style="display:flex;gap:8px"><button type="button" class="btn secondary" data-close-modal>취소</button><button type="submit" class="btn green" id="saveGameEditBtn">변경사항 저장</button></div></div></form></section></div>`;
+    document.getElementById('editTitle').focus();
+  }
+
+  async function handleEditGame(event) {
+    event.preventDefault();
+    const form = event.target;
+    const id = form.dataset.gameId;
+    const fd = new FormData(form);
+    const title = String(fd.get('title')||'').trim();
+    const description = String(fd.get('description')||'').trim();
+    const externalRaw = String(fd.get('externalUrl')||'').trim();
+    const externalUrl = externalRaw ? safeUrl(externalRaw) : '';
+    const screenshots = String(fd.get('screenshots')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const screenshotUrls = screenshots.map(safeUrl);
+    if (!title || title.length>60 || !description || description.length>5000) { showToast('제목은 1~60자, 설명은 1~5000자로 입력해 주세요.'); return; }
+    if (externalRaw && !externalUrl) { showToast('실행 링크 주소를 확인해 주세요.'); return; }
+    if (screenshotUrls.length>8 || screenshotUrls.some(x=>!x)) { showToast('스크린샷은 올바른 http/https 주소로 최대 8개까지 입력해 주세요.'); return; }
+    const g=getGame(id);
+    if (!g || g.creatorId!==currentUser()?.id) { showToast('본인이 등록한 게임만 수정할 수 있습니다.'); return; }
+    if (!g.hasHtml && !externalUrl) { showToast('외부 링크 전용 게임은 실행 링크를 비울 수 없습니다.'); return; }
+    const btn=document.getElementById('saveGameEditBtn');
+    btn.disabled=true; btn.textContent='저장 중…';
+    try {
+      const {data,error}=await client.functions.invoke('clever-function-gateway',{body:{action:'update-game',gameId:id,metadata:{title,description,category:String(fd.get('category')||'기타'),tags:String(fd.get('tags')||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8),external_url:externalUrl||null,screenshot_urls:screenshotUrls}}});
+      if(error) throw new Error(await functionErrorText(error));
+      if(!data?.data?.updated) throw new Error('서버가 게임 정보 수정을 확인하지 못했습니다.');
+      modalRoot.innerHTML='';
+      await refreshGames();
+      if(page==='developer') renderDeveloper();
+      else if(page==='detail' && currentGameId===id) renderDetail();
+      showToast('게임 정보가 수정되었습니다.');
+    } catch(err) {
+      console.error(err); btn.disabled=false; btn.textContent='다시 저장';
+      showToast('게임 수정 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));
+    }
+  }
+
   function openUpload() {
     if (!currentUser()) { showToast('게임을 등록하려면 먼저 로그인해 주세요.'); openAuth('signin'); return; }
     modalRoot.innerHTML = `<div class="overlay" id="uploadOverlay"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle"><div class="modal-head"><h2 id="uploadTitle">새 게임 등록하기</h2><button class="close" data-close-modal aria-label="닫기">×</button></div><form id="uploadForm"><div class="modal-body"><div class="form-grid">
@@ -717,7 +768,7 @@
   app.addEventListener('click',async e=>{
     const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful]'); if(!target)return;
     if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
-    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'library':toggleLibrary(id);break;case'buy-game':purchaseGame(id);break;}return;}
+    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'edit-game':openEditGame(id);break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'library':toggleLibrary(id);break;case'buy-game':purchaseGame(id);break;}return;}
     if(target.dataset.category){activeCategory=target.dataset.category;render();return;}
     if(target.dataset.shot!==undefined){detailImageIndex=Number(target.dataset.shot)||0;renderDetail();return;}
     if(target.dataset.rating){selectedReviewRating=Number(target.dataset.rating);const picker=target.parentElement;picker.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.rating)<=selectedReviewRating));return;}
@@ -730,11 +781,11 @@
     if(e.target.closest('#googleAuthBtn')){signInWithGoogle();return;}
     const walletActionButton=e.target.closest('[data-wallet-action]');
     if(walletActionButton){handleWalletAction(walletActionButton.dataset.walletAction,walletActionButton.dataset.cosmeticId||'');return;}
-    if(e.target.id==='uploadOverlay'||e.target.id==='authOverlay'||e.target.id==='walletOverlay'||e.target.id==='emailPendingOverlay'||e.target.closest('[data-close-modal]')) modalRoot.innerHTML='';
+    if(e.target.id==='uploadOverlay'||e.target.id==='authOverlay'||e.target.id==='walletOverlay'||e.target.id==='editGameOverlay'||e.target.id==='emailPendingOverlay'||e.target.closest('[data-close-modal]')) modalRoot.innerHTML='';
     const sw=e.target.closest('[data-auth-switch]'); if(sw){openAuth(authMode==='signin'?'signup':'signin');}
     const resend=e.target.closest('[data-resend-confirmation]'); if(resend){resendConfirmation(resend.dataset.email);}
   });
-  modalRoot.addEventListener('submit',e=>{if(e.target.id==='uploadForm')handleUpload(e);if(e.target.id==='authForm')handleAuth(e);});
+  modalRoot.addEventListener('submit',e=>{if(e.target.id==='uploadForm')handleUpload(e);if(e.target.id==='editGameForm')handleEditGame(e);if(e.target.id==='authForm')handleAuth(e);});
   window.goHome=goHome;
 
   async function init() {
