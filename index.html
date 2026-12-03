@@ -17,6 +17,27 @@
 /* Developer center */
 .dev-hero{background:linear-gradient(115deg,#213c55,#172638);border:1px solid #3b5b77;padding:24px;margin-bottom:18px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.dev-hero h1{font-size:25px;margin:5px 0 8px}.dev-hero p{font-size:12px;color:#a9bfd2;margin:0;line-height:1.6}.dev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0 24px}.dev-stat{background:#1b2d40;border:1px solid #334d65;padding:16px;border-radius:4px}.dev-stat small{display:block;color:#8faac1;font-size:11px;margin-bottom:8px}.dev-stat strong{font-size:22px;color:#f0f6fb}.dev-game-list{display:grid;gap:10px}.dev-game{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:14px;background:#1a2b3d;border:1px solid #304a62;padding:11px;border-radius:4px}.dev-game-cover{width:76px;height:58px;border-radius:3px;overflow:hidden;background:#263f56;display:grid;place-items:center;font-size:25px}.dev-game-cover img{width:100%;height:100%;object-fit:cover}.dev-game h3{font-size:14px;margin:0 0 5px}.dev-game p{font-size:11px;color:#91a9bd;margin:0;line-height:1.5}.dev-game-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.dev-note{font-size:11px;color:#91a9bd;line-height:1.6;background:#142436;border:1px solid #304b64;padding:12px;margin-top:18px;border-radius:3px}
 @media(max-width:760px){.dev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dev-game{grid-template-columns:58px minmax(0,1fr)}.dev-game-cover{width:58px;height:52px}.dev-game-actions{grid-column:1/-1;justify-content:flex-start}}
+
+.community-ticker{height:34px;display:flex;align-items:center;gap:12px;overflow:hidden;border-top:1px solid #263c50;background:#101c29;padding:0 14px;cursor:pointer}
+.community-ticker-label{flex:0 0 auto;color:#8dcdf2;font-size:10px;font-weight:900;letter-spacing:1px}
+.community-ticker-window{min-width:0;flex:1;overflow:hidden;white-space:nowrap}
+.community-ticker-track{display:flex;width:max-content;align-items:center;animation:communityTickerRight 38s linear infinite}
+.community-ticker-track:hover{animation-play-state:paused}
+.community-ticker-group{display:flex;align-items:center;flex:0 0 auto}
+.community-ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 28px;color:#d9e8f5;font-size:11px}
+.community-ticker-item:before{content:'◆';font-size:7px;color:#65b8e8}
+.community-ticker-empty{color:#8097aa;font-size:11px}
+@keyframes communityTickerRight{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.community-post-form{display:grid;gap:10px;margin:16px 0}
+.community-post-form input,.community-post-form textarea{width:100%;background:#0e1a27;border:1px solid #3a536b;color:#e7edf4;border-radius:3px;padding:11px;font-size:13px}
+.community-post-form textarea{min-height:105px;resize:vertical}
+.community-post{background:#192a3b;border:1px solid #304960;padding:16px;margin-top:10px;border-radius:4px}
+.community-post-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:9px}
+.community-post-title{font-weight:800;font-size:14px;color:#eaf4fc}
+.community-post-meta{font-size:10px;color:#8ea7bd}
+.community-post-body{font-size:13px;color:#c4d3df;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){.community-ticker{height:32px;padding:0 9px}.community-ticker-label{font-size:9px}.community-ticker-item{padding:0 18px;font-size:10px}.community-post-head{align-items:flex-start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -28,7 +49,7 @@
       <button data-nav="new">신규 및 특집</button>
       <button data-nav="categories">카테고리</button>
       <button data-nav="library">내 라이브러리</button>
-      <button data-nav="reviews">커뮤니티</button>
+      <button data-nav="community">커뮤니티</button>
       <button data-nav="developer">개발자 센터</button>
     </nav>
     <div class="right-tools">
@@ -36,6 +57,10 @@
       <button class="btn ghost small wallet-chip" id="walletBtn">🪙 지갑</button><button class="btn ghost small" id="authBtn">로그인</button><button class="btn small" id="openUploadTop">게임 등록</button>
     </div>
   </header>
+  <div class="community-ticker" id="communityTicker" role="button" tabindex="0" aria-label="커뮤니티 게시글 보기">
+    <span class="community-ticker-label">COMMUNITY</span>
+    <div class="community-ticker-window" id="communityTickerWindow"><div class="community-ticker-track" id="communityTickerTrack"><span class="community-ticker-empty">커뮤니티 게시글을 불러오는 중입니다.</span></div></div>
+  </div>
 </div>
 <main class="page" id="app"></main>
 <div id="modalRoot"></div>
@@ -72,6 +97,7 @@
   let initialized = false;
   let walletInfo = null;
   let publicProfiles = new Map();
+  let communityPosts = [];
 
   const GAME_BUCKET = 'gamehub-games';
   const IMAGE_BUCKET = 'gamehub-images';
@@ -164,6 +190,54 @@
       <h3 style="font-size:14px;margin:20px 0 5px">내 게임 상단 홍보</h3><p style="font-size:11px;color:#91a9bd;margin:0 0 8px">${w.promotionPrice||100}토큰으로 ${w.promotionHours||24}시간 동안 상점 상단에 노출됩니다.</p>${ownGames.length?`<div class="economy-row"><select id="promoteGameSelect" class="field" style="flex:1;min-width:0">${ownGames.map(g=>`<option value="${g.id}">${escapeHTML(g.title)}</option>`).join('')}</select><button class="btn small" data-wallet-action="promote">상단 홍보</button></div>`:'<div class="notice">아직 등록한 게임이 없습니다. 게임을 등록하면 여기에서 홍보할 수 있습니다.</div>'}
       <div class="notice">게임 판매 수익은 제작자 ${100-(w.platformFeePercent??20)}%, GAMEHUB ${w.platformFeePercent??20}%로 배분됩니다. 이 토큰은 현재 GAMEHUB 내부 기능에 사용하는 가상 재화이며 현금 출금 기능은 없습니다.</div>
       </div></section></div>`;
+  }
+
+
+  async function refreshCommunityPosts() {
+    const {data,error} = await client.from('gamehub_community_posts')
+      .select('id,user_id,nickname,title,body,created_at')
+      .eq('is_published',true)
+      .order('created_at',{ascending:true})
+      .limit(100);
+    if (error) throw error;
+    communityPosts = data || [];
+    renderCommunityTicker();
+    if (page === 'community') renderCommunity();
+  }
+  function renderCommunityTicker() {
+    const track = document.getElementById('communityTickerTrack');
+    if (!track) return;
+    if (!communityPosts.length) {
+      track.innerHTML = '<span class="community-ticker-empty">아직 커뮤니티 게시글이 없습니다. 커뮤니티에서 첫 글을 작성해 보세요.</span>';
+      return;
+    }
+    const group = communityPosts.map(post =>
+      `<span class="community-ticker-item"><b>${escapeHTML(post.title)}</b>${escapeHTML(shortText(post.body,70))}</span>`
+    ).join('');
+    track.innerHTML = `<span class="community-ticker-group">${group}</span><span class="community-ticker-group" aria-hidden="true">${group}</span>`;
+  }
+  async function submitCommunityPost(event) {
+    event.preventDefault();
+    const user = currentUser();
+    if (!user) { showToast('게시글을 작성하려면 먼저 로그인해 주세요.'); openAuth('signin'); return; }
+    const form = event.target;
+    const title = String(new FormData(form).get('title') || '').trim();
+    const body = String(new FormData(form).get('body') || '').trim();
+    const nickname = String((user.email || 'GAMEHUB 사용자').split('@')[0]).slice(0,30);
+    if (!title || !body) { showToast('제목과 내용을 입력해 주세요.'); return; }
+    const submit = form.querySelector('button[type="submit"]');
+    if (submit) submit.disabled = true;
+    const {error} = await client.from('gamehub_community_posts').insert({
+      user_id:user.id, nickname, title:title.slice(0,100), body:body.slice(0,3000)
+    });
+    if (error) {
+      if (submit) submit.disabled = false;
+      console.error('커뮤니티 게시글 등록:', error);
+      showToast('게시글을 저장하지 못했습니다: ' + error.message);
+      return;
+    }
+    await refreshCommunityPosts();
+    showToast('커뮤니티 게시글을 등록했습니다.');
   }
 
   async function getAllGames() {
@@ -276,6 +350,16 @@
       </div></section>
       <div class="footer"><strong>GAMEHUB</strong> · 게임 등록 및 공유 플랫폼<br>계정·게임 정보·리뷰는 Supabase, HTML 게임 파일은 Tigris에 저장합니다. 이미지 파일은 Supabase Storage에 저장됩니다.</div>`;
   }
+  function renderCommunity() {
+    app.innerHTML = `<div class="toolbar"><div><div class="section-kicker">GAMEHUB COMMUNITY</div><h1>커뮤니티</h1><p style="color:#9eb2c5;font-size:13px;margin-top:8px">게시글을 작성하고 다른 플레이어와 소식을 나눠 보세요.</p></div></div>
+      <section class="reviews" style="margin-top:18px">
+        <h3>새 게시글 작성</h3>
+        ${currentUser() ? `<form id="communityPostForm" class="community-post-form"><input name="title" maxlength="100" placeholder="게시글 제목 (최대 100자)" required><textarea name="body" maxlength="3000" placeholder="커뮤니티에 공유할 내용을 작성해 주세요. (최대 3000자)" required></textarea><div style="display:flex;justify-content:flex-end"><button class="btn green small" type="submit">게시글 등록</button></div></form>` : `<div class="notice">게시글을 작성하려면 로그인해 주세요. <button class="btn small" data-action="developer-login">로그인</button></div>`}
+      </section>
+      <section class="reviews" style="margin-top:18px"><h3>커뮤니티 게시글 <span style="color:#8ea7bd;font-size:12px;font-weight:400">· ${communityPosts.length}개</span></h3>
+      ${communityPosts.length ? communityPosts.slice().reverse().map(post => `<article class="community-post"><div class="community-post-head"><div class="community-post-title">${escapeHTML(post.title)}</div><div class="community-post-meta">${escapeHTML(post.nickname)} · ${dateText(post.created_at)}</div></div><div class="community-post-body">${escapeHTML(post.body)}</div></article>`).join('') : '<div class="no-reviews">아직 등록된 게시글이 없습니다. 첫 게시글을 작성해 보세요.</div>'}</section>
+      <div class="footer"><strong>GAMEHUB</strong> · 플레이어 커뮤니티</div>`;
+  }
   function renderBrowse() {
     const list = filteredGames();
     const title = page==='library'?'내 라이브러리':page==='new'?'신규 및 특집':page==='categories'?'카테고리별 게임':'게임 둘러보기';
@@ -339,7 +423,7 @@
 
   function render() {
     document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page || (page==='home'&&b.dataset.nav==='home')));
-    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='home') renderHome(); else renderBrowse();
+    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='community') renderCommunity(); else if (page==='home') renderHome(); else renderBrowse();
   }
   function goHome() { page='home';currentGameId=null;activeCategory='전체';searchTerm='';document.getElementById('searchInput').value='';render();window.scrollTo({top:0,behavior:'smooth'}); }
   function openGame(id) { if(!getGame(id)) return;page='detail';currentGameId=id;detailImageIndex=0;render();window.scrollTo({top:0,behavior:'smooth'}); }
@@ -758,7 +842,6 @@
   document.getElementById('walletBtn').addEventListener('click',async()=>{try{await refreshWallet();openWallet();}catch(e){showToast(e.message||'지갑을 불러오지 못했습니다.');}});
   document.querySelectorAll('[data-nav]').forEach(btn=>btn.addEventListener('click',async()=>{
     page=btn.dataset.nav; currentGameId=null; searchTerm=''; document.getElementById('searchInput').value='';
-    if (page==='reviews') page='home';
     if(page==='developer' && currentUser()) { try{await refreshWallet();}catch(err){console.warn('개발자 지갑 정보:',err);} }
     render(); window.scrollTo({top:0,behavior:'smooth'});
   }));
@@ -775,7 +858,10 @@
   });
   app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open-game]')){e.preventDefault();openGame(e.target.dataset.openGame);}});
   app.addEventListener('change',e=>{if(e.target.id==='sortSelect'){sortMode=e.target.value;render();}});
-  app.addEventListener('submit',e=>{if(e.target.id==='reviewForm')submitReview(e);});
+  app.addEventListener('submit',e=>{if(e.target.id==='reviewForm')submitReview(e);if(e.target.id==='communityPostForm')submitCommunityPost(e);});
+  const communityTicker = document.getElementById('communityTicker');
+  communityTicker.addEventListener('click',()=>{page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});});
+  communityTicker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}});
   modalRoot.addEventListener('click',e=>{
     if(e.target.closest('#googleAuthBtn')){signInWithGoogle();return;}
     const walletActionButton=e.target.closest('[data-wallet-action]');
@@ -807,12 +893,18 @@
       setTimeout(async()=>{
         try { await refreshGames(); }
         catch(err) { console.error('게임 목록 갱신:',err); showToast('게임 목록을 불러오지 못했습니다.'); }
+        try { await refreshCommunityPosts(); }
+        catch(err) { console.error('커뮤니티 게시글 갱신:',err); }
         try { await refreshWallet(); }
         catch(err) { console.warn('지갑 조회:',err); }
         if(page==='developer') renderDeveloper();
       },0);
     });
-    try { await refreshGames(); initialized=true; }
+    try {
+      await refreshGames();
+      await refreshCommunityPosts();
+      initialized=true;
+    }
     catch(err) {
       console.error(err);
       app.innerHTML = `<div class="empty-state"><div class="empty-icon">⚠️</div><h3>서버에 연결하지 못했습니다</h3><p>${escapeHTML(err.message||'Supabase 설정과 SQL 적용 여부를 확인해 주세요.')}</p><p>설정 안내는 README.md를 확인해 주세요.</p></div>`;
