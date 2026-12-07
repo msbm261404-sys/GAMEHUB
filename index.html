@@ -77,7 +77,16 @@
 .gh-wishlist-grid{display:grid;gap:8px}.gh-wishlist-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #334b61;border-radius:5px;background:#172a3c}.gh-wishlist-open{display:grid;gap:5px;flex:1;text-align:left;background:none;border:0;color:#edf3f8;cursor:pointer}.gh-wishlist-open b{font-size:13px}.gh-wishlist-open small{font-size:10px;color:#9bb0c2}
 .gh-chat-modal{max-width:620px}.gh-chat-messages{height:min(52vh,440px);min-height:220px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:12px;background:#101e2c;border:1px solid #30485d;border-radius:5px}.gh-chat-bubble{max-width:82%;padding:9px 12px;border-radius:10px;overflow-wrap:anywhere}.gh-chat-bubble.mine{align-self:flex-end;background:#285b7b}.gh-chat-bubble.theirs{align-self:flex-start;background:#26394b}.gh-chat-bubble p{margin:0;font-size:12px;white-space:pre-wrap}.gh-chat-bubble time{display:block;margin-top:5px;text-align:right;font-size:9px;color:#b0c4d5}.gh-chat-form{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.gh-chat-form textarea{flex:1;min-width:0;resize:vertical;background:#122437;border:1px solid #405b72;border-radius:5px;color:#fff;padding:10px;font:inherit;font-size:12px}.gh-chat-note{display:block;margin-top:8px;color:#829db2;font-size:10px}
 @media(max-width:650px){.gh-chat-form{flex-direction:column;align-items:stretch}.gh-chat-form .btn{width:100%}.gh-wishlist-card{align-items:flex-start}}
-@media(max-width:680px){.right-tools>#wishlistBtn,.right-tools>#notificationsBtn{display:inline-block!important;padding:7px 8px!important;font-size:10px!important}.right-tools>#notificationsBtn{white-space:nowrap}.gh-notification-count{min-width:14px;height:14px;font-size:9px}}</style>
+@media(max-width:680px){.right-tools>#wishlistBtn,.right-tools>#notificationsBtn{display:inline-block!important;padding:7px 8px!important;font-size:10px!important}.right-tools>#notificationsBtn{white-space:nowrap}.gh-notification-count{min-width:14px;height:14px;font-size:9px}}
+  .gh-home-insights{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;margin:28px 0}
+  .gh-home-panel{background:linear-gradient(145deg,rgba(20,34,49,.96),rgba(12,22,34,.96));border:1px solid rgba(135,170,200,.16);border-radius:16px;padding:20px;min-width:0}
+  .gh-home-panel h2{font-size:19px;margin:0}.gh-home-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.gh-home-sub{font-size:12px;color:#8fa8be;margin-top:5px}
+  .gh-home-activity-list{display:grid;gap:10px}.gh-home-activity{display:flex;align-items:flex-start;gap:11px;padding:11px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(150,180,210,.09)}
+  .gh-home-activity-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:rgba(83,205,151,.12);font-size:17px}.gh-home-activity-copy{min-width:0;flex:1}.gh-home-activity-copy b{display:block;font-size:13px;color:#e9f2fb;line-height:1.45}.gh-home-activity-copy small{display:block;color:#8fa8be;font-size:11px;margin-top:4px;line-height:1.45}.gh-home-activity-action{border:0;background:none;color:#8ddbb4;font-size:11px;cursor:pointer;padding:3px 0;margin-top:4px}
+  .gh-home-recommend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gh-home-recommend-grid .game-card{min-width:0}.gh-home-recommend-grid .cover{height:112px}.gh-home-recommend-grid .card-content{padding:11px}.gh-home-recommend-grid .card-content h3{font-size:13px}.gh-home-recommend-grid .card-content p{font-size:11px;min-height:30px}
+  .gh-home-empty{color:#91a9bd;font-size:12px;padding:15px 4px;line-height:1.6}.gh-home-refresh{border:1px solid rgba(143,185,215,.22);background:rgba(255,255,255,.04);color:#a9c3d8;border-radius:8px;padding:6px 9px;font-size:11px;cursor:pointer}
+  @media(max-width:760px){.gh-home-insights{grid-template-columns:1fr}.gh-home-recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-home-panel{padding:15px}}
+</style>
 </head>
 <body>
 <div class="top-wrap">
@@ -144,6 +153,7 @@
   let presenceTimer = null;
   let notificationTimer = null;
   let attendancePopupShown = false;
+  let homeInsightsRequest = 0;
 
   const GAME_BUCKET = 'gamehub-games';
   const IMAGE_BUCKET = 'gamehub-images';
@@ -406,6 +416,7 @@
     communityPosts = data || [];
     renderCommunityTicker();
     if (page === 'community') renderCommunity();
+    else if (page === 'home') loadHomeInsights().catch(err=>console.warn('홈 활동 새로고침:',err));
   }
   function renderCommunityTicker() {
     const track = document.getElementById('communityTickerTrack');
@@ -542,9 +553,59 @@
     const image = g.screenshots&&g.screenshots.length ? `<img src="${escapeHTML(shotUrl(g.screenshots[0]))}" alt="${escapeHTML(g.title)}" referrerpolicy="no-referrer">` : '';
     return `<section class="hero"><div class="hero-art">${image||`<div class="hero-empty"><div class="orb">🎮</div><h2>${escapeHTML(g.title)}</h2><p>${escapeHTML(shortText(g.description,100))}</p></div>`}</div><div class="hero-info"><span class="mini-label">LATEST UPLOAD</span><h1>${escapeHTML(g.title)}</h1><p>${escapeHTML(shortText(g.description,150))}</p><div class="hero-actions"><button class="btn green" data-open-game="${g.id}">게임 페이지 보기</button><button class="btn secondary" data-action="upload">게임 등록</button></div><div class="hero-meta">${escapeHTML(g.category||'기타')} · ${dateText(g.createdAt)} 등록</div></div></section>`;
   }
+  async function loadHomeInsights() {
+    const root=document.getElementById('homeInsights');
+    if(!root||page!=='home')return;
+    const requestId=++homeInsightsRequest;
+    root.innerHTML='<div class="gh-home-panel"><div class="gh-home-empty">활동과 추천 게임을 불러오는 중…</div></div>';
+    let recentPlays=[],friends=[];
+    const user=currentUser();
+    if(user){
+      const [playsResult,friendsResult]=await Promise.all([
+        client.rpc('gamehub_get_my_recent_plays',{p_limit:12}),
+        client.rpc('gamehub_social_directory')
+      ]);
+      if(playsResult.error)console.warn('추천용 최근 플레이 기록:',playsResult.error.message);
+      else recentPlays=playsResult.data||[];
+      if(friendsResult.error)console.warn('친구 활동 조회:',friendsResult.error.message);
+      else friends=(friendsResult.data||[]).filter(x=>x.friend_status==='friend'&&x.online&&x.current_game_title);
+    }
+    if(requestId!==homeInsightsRequest||page!=='home'||!document.getElementById('homeInsights'))return;
+    const playedIds=new Set(recentPlays.map(x=>String(x.game_id)));
+    const categoryWeights=new Map(),tagWeights=new Map();
+    recentPlays.forEach((play,index)=>{
+      const game=getGame(play.game_id);if(!game)return;
+      const weight=Math.max(1,5-index);
+      const category=game.category||'기타';
+      categoryWeights.set(category,(categoryWeights.get(category)||0)+weight);
+      (game.tags||[]).forEach(tag=>tagWeights.set(tag,(tagWeights.get(tag)||0)+weight));
+    });
+    const recommendations=games.filter(g=>!playedIds.has(String(g.id))).map(g=>{
+      const categoryScore=(categoryWeights.get(g.category||'기타')||0)*3;
+      const tagScore=(g.tags||[]).reduce((sum,tag)=>sum+(tagWeights.get(tag)||0)*2,0);
+      const ratingScore=averageRating(g)*1.4;
+      const reviewScore=Math.min((g.reviews||[]).length,12)*.18;
+      const freshness=Math.max(0,1-(Date.now()-new Date(g.createdAt).getTime())/(1000*60*60*24*45));
+      return {game:g,score:categoryScore+tagScore+ratingScore+reviewScore+freshness};
+    }).sort((a,b)=>b.score-a.score||new Date(b.game.createdAt)-new Date(a.game.createdAt)).slice(0,4).map(x=>x.game);
+    const activity=[];
+    friends.forEach(friend=>activity.push({kind:'friend',time:Date.now(),icon:'🟢',title:friend.display_name+'님이 '+friend.current_game_title+' 플레이 중',sub:'친구가 현재 온라인입니다.',userId:friend.user_id,gameTitle:friend.current_game_title}));
+    (communityPosts||[]).slice(-6).forEach(post=>activity.push({kind:'post',time:new Date(post.created_at).getTime(),icon:'💬',title:post.title,sub:(post.nickname||'플레이어')+' · '+dateText(post.created_at),postId:post.id}));
+    [...games].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5).forEach(game=>activity.push({kind:'game',time:new Date(game.createdAt).getTime(),icon:'🎮',title:game.title+' 게임 등록',sub:(game.category||'기타')+' · '+dateText(game.createdAt),gameId:game.id}));
+    activity.sort((a,b)=>b.time-a.time);
+    const activityHtml=activity.slice(0,8).map(item=>`<div class="gh-home-activity"><span class="gh-home-activity-icon">${item.icon}</span><div class="gh-home-activity-copy"><b>${escapeHTML(item.title)}</b><small>${escapeHTML(item.sub)}</small>${item.userId?`<button class="gh-home-activity-action" data-view-profile="${item.userId}">프로필 보기</button>`:item.gameId?`<button class="gh-home-activity-action" data-open-game="${item.gameId}">게임 보기</button>`:item.postId?`<button class="gh-home-activity-action" data-home-community="1">게시글 보러 가기</button>`:''}</div></div>`).join('');
+    const recommendationNote=recentPlays.length?'최근 플레이한 장르와 태그를 바탕으로 추천합니다.':'아직 플레이 기록이 없어 평점과 리뷰가 좋은 게임을 먼저 보여줍니다.';
+    root.innerHTML=`<div class="gh-home-insights">
+      <section class="gh-home-panel"><div class="gh-home-panel-head"><div><h2>✨ 추천 게임</h2><div class="gh-home-sub">${recommendationNote}</div></div><button class="gh-home-refresh" data-home-refresh>새로고침</button></div>
+      ${recommendations.length?`<div class="gh-home-recommend-grid">${recommendations.map(cardMarkup).join('')}</div>`:'<div class="gh-home-empty">추천할 게임이 아직 부족합니다. 새로운 게임이 등록되면 여기에 표시됩니다.</div>'}</section>
+      <section class="gh-home-panel"><div class="gh-home-panel-head"><div><h2>📰 GAMEHUB 활동</h2><div class="gh-home-sub">친구의 플레이, 새 게임, 커뮤니티 소식</div></div></div>
+      <div class="gh-home-activity-list">${activityHtml||'<div class="gh-home-empty">아직 표시할 활동이 없습니다. 친구를 추가하거나 커뮤니티에 첫 글을 남겨보세요.</div>'}</div></section>
+      </div>`;
+  }
   function renderHome() {
     const list = filteredGames();
     app.innerHTML = `${heroMarkup()}
+      <div id="homeInsights"></div>
       <div class="feature-heading"><h2>등록된 게임</h2><span>${games.length}개의 게임</span></div>
       ${gridMarkup(list)}
       <section class="subsection"><div class="subsection-head"><h2>게임을 등록하는 방법</h2><p>3단계로 간단하게 등록</p></div><div class="game-grid">
@@ -553,6 +614,7 @@
         <div class="game-card" style="cursor:default"><div class="cover"><div class="cover-gradient"><span>⭐</span></div></div><div class="card-content"><h3>3. 플레이와 리뷰</h3><p>게임을 실행하고 별점과 리뷰를 남겨 다른 사용자와 의견을 나누세요.</p></div></div>
       </div></section>
       <div class="footer"><strong>GAMEHUB</strong> · 게임 등록 및 공유 플랫폼<br>계정·게임 정보·리뷰는 Supabase, HTML 게임 파일은 Tigris에 저장합니다. 이미지 파일은 Supabase Storage에 저장됩니다.</div>`;
+    loadHomeInsights().catch(error=>{console.warn('홈 활동/추천:',error);const root=document.getElementById('homeInsights');if(root)root.innerHTML='<div class="gh-home-panel"><div class="gh-home-empty">활동과 추천 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div></div>';});
   }
   function renderCommunity() {
     app.innerHTML = `<div class="toolbar"><div><div class="section-kicker">GAMEHUB COMMUNITY</div><h1>커뮤니티</h1><p style="color:#9eb2c5;font-size:13px;margin-top:8px">게시글을 작성하고 다른 플레이어와 소식을 나눠 보세요.</p></div></div>
@@ -1135,6 +1197,9 @@
   app.addEventListener('click',async e=>{
     const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful]'); if(!target)return;
     if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
+    if(target.dataset.viewProfile){openPublicProfile(target.dataset.viewProfile);return;}
+    if(target.dataset.homeCommunity){page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});return;}
+    if(target.dataset.homeRefresh){loadHomeInsights().catch(err=>showToast('새로고침 실패: '+(err.message||'')));return;}
     if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'edit-game':openEditGame(id);break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'report-game':openGameReport(id);break;case'library':toggleLibrary(id);break;case'wishlist-toggle':(async()=>{if(!currentUser()){openAuth('signin');return;}try{if(wishlistIds.has(id)){const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)throw error;wishlistIds.delete(id);showToast('찜 목록에서 제거했습니다.');}else{const {error}=await client.from('gamehub_wishlist').insert({user_id:currentUser().id,game_id:id});if(error)throw error;wishlistIds.add(id);showToast('찜 목록에 추가했습니다.');}renderDetail();}catch(err){showToast('찜 변경 실패: '+(err.message||''));}})();break;case'buy-game':purchaseGame(id);break;}return;}
     if(target.dataset.category){activeCategory=target.dataset.category;render();return;}
     if(target.dataset.shot!==undefined){detailImageIndex=Number(target.dataset.shot)||0;renderDetail();return;}
