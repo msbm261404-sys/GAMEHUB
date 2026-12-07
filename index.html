@@ -16,6 +16,7 @@
 
 /* Developer center */
 .dev-hero{background:linear-gradient(115deg,#213c55,#172638);border:1px solid #3b5b77;padding:24px;margin-bottom:18px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.dev-hero h1{font-size:25px;margin:5px 0 8px}.dev-hero p{font-size:12px;color:#a9bfd2;margin:0;line-height:1.6}.dev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0 24px}.dev-stat{background:#1b2d40;border:1px solid #334d65;padding:16px;border-radius:4px}.dev-stat small{display:block;color:#8faac1;font-size:11px;margin-bottom:8px}.dev-stat strong{font-size:22px;color:#f0f6fb}.dev-game-list{display:grid;gap:10px}.dev-game{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:14px;background:#1a2b3d;border:1px solid #304a62;padding:11px;border-radius:4px}.dev-game-cover{width:76px;height:58px;border-radius:3px;overflow:hidden;background:#263f56;display:grid;place-items:center;font-size:25px}.dev-game-cover img{width:100%;height:100%;object-fit:cover}.dev-game h3{font-size:14px;margin:0 0 5px}.dev-game p{font-size:11px;color:#91a9bd;margin:0;line-height:1.5}.dev-game-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.dev-note{font-size:11px;color:#91a9bd;line-height:1.6;background:#142436;border:1px solid #304b64;padding:12px;margin-top:18px;border-radius:3px}
+.gh-collection-card{margin:0 0 14px}.gh-collection-games{display:grid;gap:7px;margin-top:15px}.gh-collection-game{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#1d3043;border:1px solid #2a4157}.gh-collection-game>button:first-child{flex:1;text-align:left;border:0;background:none;color:#e5f0f8;cursor:pointer}.gh-collection-game small{display:block;color:#91a9bd;margin-top:4px;font-size:11px}.gh-collection-assign{display:grid;gap:7px}.gh-collection-assign-item{display:flex;gap:10px;align-items:center;padding:12px;background:#1d3043;border:1px solid #2a4157;color:#e5f0f8;text-align:left;cursor:pointer}.gh-collection-assign-item small{margin-left:auto;color:#91a9bd}.gh-analytics-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:16px 0}.gh-analytics-grid .dev-stat strong{font-size:18px}
 @media(max-width:760px){.dev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dev-game{grid-template-columns:58px minmax(0,1fr)}.dev-game-cover{width:58px;height:52px}.dev-game-actions{grid-column:1/-1;justify-content:flex-start}}
 
 .community-ticker{height:34px;display:flex;align-items:center;gap:12px;overflow:hidden;border-top:1px solid #263c50;background:#101c29;padding:0 14px;cursor:pointer}
@@ -680,6 +681,7 @@
     const promoted=own.filter(g=>g.promotedUntil && new Date(g.promotedUntil)>new Date()).length;
     app.innerHTML=`
       <section class="dev-hero"><div><div class="section-kicker">GAMEHUB CREATOR CENTER</div><h1>개발자 센터</h1><p>${escapeHTML(user.email||'로그인 사용자')}<br>내 게임과 제작자 토큰 현황을 확인하세요.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" data-action="developer-refresh">↻ 새로고침</button><button class="btn green" data-action="upload">＋ 새 게임 등록</button></div></section>
+      <div id="developerAnalytics" class="dev-analytics"><div class="gh-home-empty">개발자 통계를 불러오는 중…</div></div>
       <div class="dev-stats">
         <div class="dev-stat"><small>내가 등록한 게임</small><strong>${own.length.toLocaleString('ko-KR')}개</strong></div>
         <div class="dev-stat"><small>보유 토큰</small><strong>${walletInfo?`🪙 ${Number(wallet.balance||0).toLocaleString('ko-KR')}`:'확인 불가'}</strong></div>
@@ -689,6 +691,112 @@
       <div class="feature-heading"><h2>내 게임 관리</h2><span>${own.length}개 등록</span></div>
       ${own.length?`<div class="dev-game-list">${own.map(g=>{const image=g.screenshots&&g.screenshots.length?shotUrl(g.screenshots[0]):'';const isPromoted=g.promotedUntil&&new Date(g.promotedUntil)>new Date();return `<article class="dev-game"><div class="dev-game-cover">${image?`<img src="${escapeHTML(image)}" alt="" loading="lazy">`:'🎮'}</div><div><h3>${escapeHTML(g.title)} ${isPromoted?'<span class="promoted-tag">홍보 중</span>':''}</h3><p>${escapeHTML(g.category||'기타')} · ${dateText(g.createdAt)} 등록 · ${g.priceTokens>0?`🪙 ${g.priceTokens}토큰`:'무료'}</p></div><div class="dev-game-actions"><button class="btn secondary small" data-open-game="${escapeHTML(g.id)}">게임 페이지</button><button class="btn secondary small" data-action="edit-game" data-id="${escapeHTML(g.id)}">수정</button><button class="btn small" data-action="developer-wallet">홍보 관리</button></div></article>`}).join('')}</div>`:`<div class="empty-state"><div class="empty-icon">🎮</div><h3>아직 등록한 게임이 없습니다</h3><p>첫 게임을 등록하면 이곳에서 목록과 홍보 상태를 확인할 수 있습니다.</p><button class="btn green" data-action="upload">첫 게임 등록하기</button></div>`}
       <div class="dev-note">게임 정보(제목·설명·장르·태그·실행 링크·스크린샷)를 수정할 수 있습니다. HTML 원본 교체와 삭제 기능은 아직 지원하지 않습니다. 판매 가격은 기존 구매 내역 보호를 위해 수정할 수 없습니다. 토큰은 GAMEHUB 내부 재화이며 현금 출금 기능은 없습니다.</div>`;
+    loadDeveloperAnalytics(developerStatsDays);
+  }
+
+
+  function renderCollections(){
+    app.innerHTML='<div class="toolbar"><div><div class="section-kicker">GAMEHUB COLLECTIONS</div><h1>게임 컬렉션</h1><p style="color:#9eb2c5;font-size:13px">게임을 폴더처럼 모아 정리하고 다른 플레이어와 공유하세요.</p></div><button class="btn secondary" data-action="collections-refresh">↻ 새로고침</button></div><div id="collectionsContent"><div class="gh-home-panel"><div class="gh-home-empty">컬렉션을 불러오는 중…</div></div></div>';
+    loadCollections();
+  }
+  async function loadCollections(){
+    try{
+      const result=await client.from('gamehub_collections').select('id,user_id,name,description,is_public,created_at').order('created_at',{ascending:false});
+      if(result.error)throw result.error;
+      collectionRows=result.data||[];
+      const ids=collectionRows.map(x=>x.id);
+      if(ids.length){
+        const links=await client.from('gamehub_collection_games').select('collection_id,game_id,added_at').in('collection_id',ids).order('added_at',{ascending:false});
+        if(links.error)throw links.error;
+        collectionGameRows=links.data||[];
+      }else collectionGameRows=[];
+      if(page==='collections')renderCollectionsContent();
+    }catch(err){
+      console.error('컬렉션 불러오기:',err);
+      const root=document.getElementById('collectionsContent');
+      if(root)root.innerHTML='<div class="empty-state"><h3>컬렉션을 불러오지 못했습니다.</h3><p>'+escapeHTML(err.message||'잠시 후 다시 시도해 주세요.')+'</p></div>';
+    }
+  }
+  function renderCollectionsContent(){
+    const root=document.getElementById('collectionsContent');if(!root)return;
+    const user=currentUser();
+    const mine=collectionRows.filter(c=>c.user_id===(user&&user.id));
+    const publicOthers=collectionRows.filter(c=>c.is_public&&c.user_id!==(user&&user.id));
+    let html='';
+    if(user){
+      html+='<form id="collectionCreateForm" class="reviews" style="margin:0 0 20px"><h3>새 컬렉션 만들기</h3><div class="form-grid" style="grid-template-columns:1fr 1fr"><div class="form-group"><label>컬렉션 이름</label><input class="field" name="name" maxlength="40" placeholder="예: 주말에 할 게임" required></div><div class="form-group"><label>설명 (선택)</label><input class="field" name="description" maxlength="240" placeholder="컬렉션에 대한 설명"></div></div><label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12px"><input type="checkbox" name="is_public"> 다른 플레이어에게 공개</label><div style="margin-top:12px"><button class="btn green" type="submit">＋ 컬렉션 만들기</button></div></form>';
+    }else{
+      html+='<div class="reviews"><p>컬렉션을 만들려면 로그인해 주세요.</p><button class="btn green" data-action="developer-login">로그인</button></div>';
+    }
+    const renderCard=(c,owner)=>{
+      const items=collectionGameRows.filter(x=>x.collection_id===c.id).map(x=>getGame(x.game_id)).filter(Boolean);
+      let buttons='';
+      if(owner)buttons='<div class="dev-game-actions"><button class="btn secondary small" data-action="collection-edit" data-id="'+c.id+'">이름 수정</button><button class="btn secondary small" data-action="collection-visibility" data-id="'+c.id+'">'+(c.is_public?'비공개로':'공개로')+'</button><button class="btn ghost small" data-action="collection-delete" data-id="'+c.id+'">삭제</button></div>';
+      let gamesHtml=items.map(g=>'<article class="gh-collection-game"><button data-open-game="'+g.id+'"><b>'+escapeHTML(g.title)+'</b><small>'+escapeHTML(g.category||'기타')+' · '+(g.priceTokens>0?g.priceTokens+' 토큰':'무료')+'</small></button>'+(owner?'<button class="btn ghost small" data-action="collection-remove" data-id="'+g.id+'" data-collection-id="'+c.id+'">제거</button>':'')+'</article>').join('');
+      if(!gamesHtml)gamesHtml='<div class="gh-home-empty">아직 게임이 없습니다. 게임 상세 페이지에서 ‘컬렉션에 추가’를 눌러 보세요.</div>';
+      return '<section class="reviews gh-collection-card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap"><div><h3 style="margin:0 0 5px">'+escapeHTML(c.name)+' '+(c.is_public?'<span class="promoted-tag">공개</span>':'<span class="mini-label">비공개</span>')+'</h3><p style="color:#91a9bd;font-size:12px;margin:0">'+escapeHTML(c.description||'설명 없음')+' · '+items.length+'개 게임</p></div>'+buttons+'</div><div class="gh-collection-games">'+gamesHtml+'</div></section>';
+    };
+    html+='<div class="feature-heading"><h2>내 컬렉션</h2><span>'+mine.length+'개</span></div>';
+    html+=mine.map(c=>renderCard(c,true)).join('')||'<div class="empty-state"><h3>아직 컬렉션이 없습니다</h3><p>위에서 첫 컬렉션을 만들어 게임을 정리해 보세요.</p></div>';
+    if(publicOthers.length)html+='<div class="feature-heading" style="margin-top:28px"><h2>공개 컬렉션</h2><span>'+publicOthers.length+'개</span></div>'+publicOthers.map(c=>renderCard(c,false)).join('');
+    html+='<div class="footer"><strong>GAMEHUB</strong> · 컬렉션은 계정에 저장됩니다.</div>';
+    root.innerHTML=html;
+  }
+  async function createCollection(event){
+    event.preventDefault();
+    if(!currentUser()){openAuth('signin');return;}
+    const fd=new FormData(event.target),name=String(fd.get('name')||'').trim(),description=String(fd.get('description')||'').trim();
+    if(!name){showToast('컬렉션 이름을 입력해 주세요.');return;}
+    const result=await client.from('gamehub_collections').insert({user_id:currentUser().id,name,description,is_public:fd.has('is_public')});
+    if(result.error){showToast(result.error.code==='23505'?'같은 이름의 컬렉션이 이미 있습니다.':'컬렉션 생성 실패: '+result.error.message);return;}
+    await loadCollections();showToast('새 컬렉션을 만들었습니다.');
+  }
+  async function openAddToCollection(gameId){
+    if(!currentUser()){openAuth('signin');return;}
+    try{
+      const result=await client.from('gamehub_collections').select('id,name,is_public').eq('user_id',currentUser().id).order('created_at',{ascending:false});
+      if(result.error)throw result.error;
+      const rows=result.data||[],ids=rows.map(x=>x.id);let links=[];
+      if(ids.length){const q=await client.from('gamehub_collection_games').select('collection_id').eq('game_id',gameId).in('collection_id',ids);if(q.error)throw q.error;links=q.data||[];}
+      const selected=new Set(links.map(x=>x.collection_id));
+      const items=rows.map(c=>'<button class="gh-collection-assign-item" data-collection-assign="'+c.id+'" data-game-id="'+gameId+'" data-selected="'+selected.has(c.id)+'"><span>'+(selected.has(c.id)?'☑':'□')+'</span><b>'+escapeHTML(c.name)+'</b><small>'+(c.is_public?'공개':'비공개')+'</small></button>').join('')||'<p class="empty-state">먼저 컬렉션을 만들어 주세요.</p>';
+      modalRoot.innerHTML='<div class="overlay" id="collectionAssignOverlay"><section class="modal" style="max-width:520px"><div class="modal-head"><h2>컬렉션에 추가</h2><button class="close" data-close-modal>×</button></div><div class="modal-body"><p style="color:#9eb2c5;font-size:12px">이 게임을 넣을 컬렉션을 선택하세요. 다시 누르면 제거됩니다.</p><div class="gh-collection-assign">'+items+'</div><button class="btn green" style="margin-top:14px" id="goCollectionsFromAssign">컬렉션 관리</button></div></section></div>';
+    }catch(err){showToast('컬렉션 목록 오류: '+(err.message||''));}
+  }
+  async function toggleCollectionGame(collectionId,gameId,selected){
+    const result=selected
+      ?await client.from('gamehub_collection_games').delete().eq('collection_id',collectionId).eq('game_id',gameId)
+      :await client.from('gamehub_collection_games').insert({collection_id:collectionId,game_id:gameId});
+    if(result.error)showToast('컬렉션 변경 실패: '+result.error.message);
+    else{await openAddToCollection(gameId);if(page==='collections')await loadCollections();}
+  }
+  async function loadDeveloperAnalytics(days){
+    const root=document.getElementById('developerAnalytics');if(!root||!currentUser())return;
+    developerStatsDays=days||0;
+    root.innerHTML='<div class="gh-home-panel"><div class="gh-home-empty">게임 실행·판매 통계를 집계하는 중…</div></div>';
+    const result=await client.rpc('gamehub_get_my_developer_stats',{p_days:developerStatsDays});
+    if(result.error){
+      console.error('개발자 통계 RPC:',result.error);
+      if(root.isConnected)root.innerHTML='<div class="reviews"><h3>통계를 불러오지 못했습니다.</h3><p style="color:#a9bfd2;font-size:12px">'+escapeHTML(result.error.message||'권한 또는 네트워크 오류')+'</p></div>';
+      return;
+    }
+    if(!root.isConnected)return;
+    const rows=result.data||[];
+    const totals=rows.reduce((a,r)=>({
+      launch:a.launch+Number(r.launch_count||0),wish:a.wish+Number(r.wishlist_count||0),
+      reviews:a.reviews+Number(r.review_count||0),sales:a.sales+Number(r.sales_count||0),
+      gross:a.gross+Number(r.gross_tokens||0),fee:a.fee+Number(r.platform_fee_tokens||0),
+      earned:a.earned+Number(r.creator_earned_tokens||0),
+      ratingSum:a.ratingSum+Number(r.average_rating||0)*Number(r.review_count||0)
+    }),{launch:0,wish:0,reviews:0,sales:0,gross:0,fee:0,earned:0,ratingSum:0});
+    const avg=totals.reviews?totals.ratingSum/totals.reviews:0,period=developerStatsDays===0?'전체 기간':'최근 '+developerStatsDays+'일';
+    const stats=[['게임 실행',totals.launch.toLocaleString('ko-KR')+'회'],['찜 수',totals.wish.toLocaleString('ko-KR')+'개'],['리뷰 / 평균 평점',totals.reviews.toLocaleString('ko-KR')+'개 · '+(totals.reviews?avg.toFixed(2):'—')+'/5'],['판매 건수',totals.sales.toLocaleString('ko-KR')+'건'],['총 판매 토큰',totals.gross.toLocaleString('ko-KR')+'🪙'],['플랫폼 수수료',totals.fee.toLocaleString('ko-KR')+'🪙'],['제작자 적립',totals.earned.toLocaleString('ko-KR')+'🪙']];
+    const statHtml=stats.map(x=>'<div class="dev-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
+    const gameHtml=rows.map(r=>{
+      const g=games.find(x=>x.id===r.game_id);
+      return '<article class="dev-game"><div><h3>'+escapeHTML(g?g.title:'게임')+'</h3><p>실행 '+Number(r.launch_count||0).toLocaleString('ko-KR')+'회 · 찜 '+Number(r.wishlist_count||0)+'개 · 리뷰 '+Number(r.review_count||0)+'개 · 평점 '+(Number(r.review_count||0)?Number(r.average_rating||0).toFixed(2):'—')+'</p><p>판매 '+Number(r.sales_count||0)+'건 · 제작자 적립 '+Number(r.creator_earned_tokens||0).toLocaleString('ko-KR')+'토큰</p></div></article>';
+    }).join('')||'<div class="gh-home-empty">집계할 등록 게임이 없습니다.</div>';
+    root.innerHTML='<section class="reviews"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">개발자 통계</h3><small style="color:#8fa8bd">서버 실행 기록과 구매 내역 기준 · '+period+'</small></div><select id="developerStatsPeriod" class="field" style="width:auto"><option value="0" '+(developerStatsDays===0?'selected':'')+'>전체 기간</option><option value="7" '+(developerStatsDays===7?'selected':'')+'>최근 7일</option><option value="30" '+(developerStatsDays===30?'selected':'')+'>최근 30일</option><option value="90" '+(developerStatsDays===90?'selected':'')+'>최근 90일</option></select></div><div class="dev-stats gh-analytics-grid">'+statHtml+'</div><div class="dev-game-list">'+gameHtml+'</div><p class="dev-note">실행 수는 서버에 저장된 실행 이벤트 기준입니다. 토큰 판매는 구매 기록 기준이며 현금 수익이나 출금 가능 금액을 뜻하지 않습니다.</p></section>';
   }
 
   function render() {
