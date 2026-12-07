@@ -54,7 +54,7 @@
     </nav>
     <div class="right-tools">
       <div class="search"><input id="searchInput" type="search" placeholder="게임 검색" aria-label="게임 검색"><button id="searchBtn" aria-label="검색">⌕</button></div>
-      <button class="btn ghost small wallet-chip" id="walletBtn">🪙 지갑</button><button class="btn ghost small" id="authBtn">로그인</button><button class="btn small" id="openUploadTop">게임 등록</button>
+      <button class="btn ghost small wallet-chip" id="walletBtn">🪙 지갑</button><button class="btn ghost small" id="profileBtn">👤 프로필</button><button class="btn ghost small" id="authBtn">로그인</button><button class="btn small" id="openUploadTop">게임 등록</button>
     </div>
   </header>
   <div class="community-ticker" id="communityTicker" role="button" tabindex="0" aria-label="커뮤니티 게시글 보기">
@@ -98,6 +98,11 @@
   let walletInfo = null;
   let publicProfiles = new Map();
   let communityPosts = [];
+  let socialProfile = null;
+  let socialDirectory = [];
+  let playingGameId = null;
+  let presenceTimer = null;
+  let attendancePopupShown = false;
 
   const GAME_BUCKET = 'gamehub-games';
   const IMAGE_BUCKET = 'gamehub-images';
@@ -186,6 +191,47 @@
     if (walletInfo?.profile?.equipped_theme_id) document.body.dataset.profileTheme = String(walletInfo.profile.equipped_theme_id).replace('theme-','');
     else delete document.body.dataset.profileTheme;
   }
+  async function refreshSocialProfile() {
+    if (!currentUser()) { socialProfile=null; return; }
+    const {data,error}=await client.from('gamehub_social_profiles').select('user_id,username,display_name,nickname_change_count,username_changed_at').eq('user_id',currentUser().id).single();
+    if(error) throw error;
+    socialProfile=data;
+  }
+  async function pingPresence(gameId=playingGameId) {
+    if(!currentUser()) return;
+    const {error}=await client.rpc('gamehub_presence_ping',{p_game_id:gameId||null});
+    if(error) console.warn('presence:',error.message);
+  }
+  function startPresence() {
+    if(presenceTimer) clearInterval(presenceTimer);
+    if(!currentUser()) return;
+    pingPresence();
+    presenceTimer=setInterval(()=>pingPresence(),30000);
+  }
+  async function openSocial() {
+    if(!currentUser()){openAuth('signin');return;}
+    try {
+      await refreshSocialProfile();
+      const {data,error}=await client.rpc('gamehub_social_directory');
+      if(error) throw error;
+      socialDirectory=data||[];
+      const {data:requests,error:requestError}=await client.from('gamehub_friend_requests').select('id,sender_id,created_at').eq('receiver_id',currentUser().id).eq('status','pending').order('created_at',{ascending:false});
+      if(requestError) throw requestError;
+      const incoming=requests||[];
+      const byId=new Map(socialDirectory.map(x=>[x.user_id,x]));
+      modalRoot.innerHTML=`<div class="overlay" id="socialOverlay"><section class="modal" style="max-width:700px"><div class="modal-head"><h2>내 프로필 · 친구</h2><button class="close" data-close-modal>×</button></div><div class="modal-body">
+      <div class="economy-card"><div style="font-size:11px;color:#8fb4d2">내 GAMEHUB 아이디 · 변경 불가</div><div style="font-size:22px;font-weight:900;margin:5px 0 12px">@${escapeHTML(socialProfile.username)}</div><div class="form-group"><label>닉네임 변경</label><input class="field" id="socialNickname" value="${escapeHTML(socialProfile.display_name)}" maxlength="20"><small style="color:#91a9bd">첫 변경 무료, 이후 25토큰</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn green small" id="saveSocialNickname">닉네임 저장</button></div></div>
+      <h3 style="font-size:14px">친구 요청 ${incoming.length?`(${incoming.length})`:''}</h3>${incoming.length?incoming.map(r=>{const u=byId.get(r.sender_id);return `<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${escapeHTML(u?.display_name||'GAMEHUB 사용자')} (@${escapeHTML(u?.username||'unknown')})</span><span><button class="btn green small" data-friend-accept="${r.id}">수락</button> <button class="btn ghost small" data-friend-decline="${r.id}">거절</button></span></div>`}).join(''):'<p style="color:#91a9bd;font-size:12px">받은 친구 요청이 없습니다.</p>'}
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px"><h3 style="font-size:14px;margin:0">친구 찾아보기 · 가입자 ${socialDirectory.length}명</h3><button class="btn small" id="sendAllFriendRequests">전체에게 친구 요청 보내기</button></div><p style="font-size:11px;color:#91a9bd">온라인 여부와 현재 플레이 중인 게임을 표시합니다. 이미 친구이거나 요청을 보낸 사용자에게는 중복 요청하지 않습니다.</p>
+      <div style="display:grid;gap:8px;margin-top:10px">${socialDirectory.map(u=>`<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><div><b>${escapeHTML(u.display_name)}</b> <span style="color:#8faac1;font-size:11px">@${escapeHTML(u.username)}</span><div style="font-size:11px;color:${u.online?'#a4d007':'#8194a6'};margin-top:4px">${u.online?'● 온라인':'○ 오프라인'}${u.current_game_title?' · 🎮 '+escapeHTML(u.current_game_title):''}</div></div><div>${u.friend_status==='friend'?'<span style="color:#a4d007;font-size:11px">친구</span>':u.friend_status==='sent'?'<span style="color:#91a9bd;font-size:11px">요청 보냄</span>':u.friend_status==='received'?'<span style="color:#f4c95d;font-size:11px">요청 받음</span>':`<button class="btn small" data-friend-send="${u.user_id}">친구 추가</button>`}</div></div>`).join('')||'<p style="color:#91a9bd">아직 가입한 다른 사용자가 없습니다.</p>'}</div>
+      </div></section></div>`;
+    } catch(e){showToast('프로필을 불러오지 못했습니다: '+(e.message||''));}
+  }
+  async function showAttendancePopup() {
+    if(attendancePopupShown||!currentUser()||!walletInfo||walletInfo.attendanceClaimed) return;
+    attendancePopupShown=true;
+    modalRoot.innerHTML=`<div class="overlay" id="attendanceOverlay"><section class="modal" style="max-width:390px"><div class="modal-head"><h2>오늘의 출석 체크</h2><button class="close" data-close-modal>×</button></div><div class="modal-body" style="text-align:center;padding:30px 22px"><div style="font-size:42px">🎁</div><h3 style="margin:12px 0 6px">오늘도 GAMEHUB에 오신 걸 환영해요!</h3><p style="color:#a9bfd2;font-size:13px">출석 체크하고 <b style="color:#f4d16b">+${Number(walletInfo.attendanceReward||10)} 토큰</b>을 받아보세요.</p><button class="btn green" id="claimAttendanceNow" style="width:100%;margin-top:10px">출석 체크하고 토큰 받기</button></div></section></div>`;
+  }
   function openWallet() {
     if (!currentUser()) { showToast('토큰 지갑을 사용하려면 로그인해 주세요.'); openAuth('signin'); return; }
     const w = walletInfo || {balance:0,totalEarned:0,totalSpent:0,attendanceClaimed:false,attendanceReward:10,promotionPrice:100,promotionHours:24,platformFeePercent:20,cosmetics:[],ownedCosmeticIds:[],profile:{},purchasedGameIds:[]};
@@ -201,8 +247,7 @@
   }
 
 
-  async function refreshCommunityPosts() {
-    const {data,error} = await client.from('gamehub_community_posts')
+  async function refreshCommunityPosts() {    const {data,error} = await client.from('gamehub_community_posts')
       .select('id,user_id,nickname,title,body,created_at')
       .eq('is_published',true)
       .order('created_at',{ascending:true})
@@ -451,8 +496,7 @@
       const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo}});
       if(error) throw error;
     } catch(err) {
-      console.error('Google OAuth:',err);
-      showToast('Google 로그인 실패: '+(err.message||'Supabase Google 설정과 Callback URL을 확인해 주세요.'));
+      console.error('Google OAuth:',err);      showToast('Google 로그인 실패: '+(err.message||'Supabase Google 설정과 Callback URL을 확인해 주세요.'));
       if(btn){btn.disabled=false;btn.innerHTML='<span style="font-weight:900;background:#fff;color:#4285f4;border-radius:50%;width:19px;height:19px;display:inline-grid;place-items:center">G</span> Google 계정으로 계속하기';}
     }
   }
@@ -701,8 +745,7 @@
         }
       }
 
-      await checkStorageQuota(imageFiles);
-      const shots = [];
+      await checkStorageQuota(imageFiles);      const shots = [];
       if (coverUrl) shots.push(coverUrl);
       for (const url of screenshotUrls) shots.push(url);
       for (const file of imageFiles) {
@@ -814,11 +857,12 @@
       catch(e) { showToast(e.message||'먼저 게임을 구매해 주세요.'); return; }
     }
     if (link && !forceHtml) {
+      if(currentUser()){playingGameId=id;pingPresence(id);}
       const w = window.open('about:blank','_blank');
       if (!w) { showToast('팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
       w.opener=null; w.location.replace(link); return;
     }
-    if (!g.hasHtml) { if(link){window.open(link,'_blank','noopener,noreferrer');} else showToast('실행할 HTML 파일이나 링크가 없습니다.'); return; }
+    if (!g.hasHtml) { if(link){if(currentUser()){playingGameId=id;pingPresence(id);}window.open(link,'_blank','noopener,noreferrer');} else showToast('실행할 HTML 파일이나 링크가 없습니다.'); return; }
     if (!currentUser()) { showToast('업로드한 HTML 게임은 로그인 후 실행할 수 있습니다.'); openAuth('signin'); return; }
     const w = window.open('about:blank','_blank');
     if (!w) { showToast('팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
@@ -828,6 +872,7 @@
       if (error) throw new Error(await functionErrorText(error));
       const result = data?.data;
       if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
+      playingGameId=id; pingPresence(id);
       const pageHtml = viewerHTML(g.title,result.html,result.traceCode);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -876,6 +921,7 @@
     } else openAuth('signin');
   });
   document.getElementById('openUploadTop').addEventListener('click',openUpload);
+  document.getElementById('profileBtn').addEventListener('click',openSocial);
   document.getElementById('walletBtn').addEventListener('click',async()=>{try{await refreshWallet();openWallet();}catch(e){showToast(e.message||'지갑을 불러오지 못했습니다.');}});
   // Use one delegated navigation handler so the community item cannot fall through
   // to the shop when the header is re-rendered or a child element is clicked.
@@ -911,15 +957,26 @@
   const communityTicker = document.getElementById('communityTicker');
   communityTicker.addEventListener('click',()=>{page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});});
   communityTicker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}});
-  modalRoot.addEventListener('click',e=>{
+  modalRoot.addEventListener('click',async e=>{
     if(e.target.closest('#googleAuthBtn')){signInWithGoogle();return;}
+    if(e.target.closest('#claimAttendanceNow')){try{const result=await economyAction('check-in');await refreshWallet();modalRoot.innerHTML='';showToast(result?.claimed?`출석 완료! ${result.reward}토큰을 받았습니다.`:'오늘은 이미 출석했습니다.');}catch(err){showToast('출석 체크 실패: '+(err.message||''));}return;}
+    const send=e.target.closest('[data-friend-send]');
+    if(send){try{const {error}=await client.rpc('gamehub_send_friend_request',{p_receiver:send.dataset.friendSend});if(error)throw error;showToast('친구 요청을 보냈습니다.');await openSocial();}catch(err){showToast(err.message||'친구 요청 실패');}return;}
+    const accept=e.target.closest('[data-friend-accept]');
+    if(accept){try{const {error}=await client.rpc('gamehub_respond_friend_request',{p_request_id:accept.dataset.friendAccept,p_accept:true});if(error)throw error;await openSocial();showToast('친구가 되었습니다.');}catch(err){showToast(err.message||'요청 처리 실패');}return;}
+    const decline=e.target.closest('[data-friend-decline]');
+    if(decline){try{const {error}=await client.rpc('gamehub_respond_friend_request',{p_request_id:decline.dataset.friendDecline,p_accept:false});if(error)throw error;await openSocial();}catch(err){showToast(err.message||'요청 처리 실패');}return;}
+    if(e.target.closest('#sendAllFriendRequests')){const targets=socialDirectory.filter(x=>x.friend_status==='none');if(!targets.length){showToast('새로 요청할 사용자가 없습니다.');return;}if(!confirm(`${targets.length}명에게 친구 요청을 보낼까요?`))return;let sent=0;for(const u of targets){const {error}=await client.rpc('gamehub_send_friend_request',{p_receiver:u.user_id});if(!error)sent++;}showToast(`${sent}명에게 친구 요청을 보냈습니다.`);await openSocial();return;}
+    if(e.target.closest('#saveSocialNickname')){try{const name=document.getElementById('socialNickname').value.trim();const {data,error}=await client.rpc('gamehub_change_nickname',{p_display_name:name});if(error)throw error;await refreshWallet();await openSocial();showToast(data?.[0]?.charged_tokens?`닉네임 변경 완료 · 25토큰 사용`:'첫 닉네임 변경을 무료로 완료했습니다.');}catch(err){showToast(err.message||'닉네임 변경 실패');}return;}
     const walletActionButton=e.target.closest('[data-wallet-action]');
     if(walletActionButton){handleWalletAction(walletActionButton.dataset.walletAction,walletActionButton.dataset.cosmeticId||'');return;}
-    if(e.target.id==='uploadOverlay'||e.target.id==='authOverlay'||e.target.id==='walletOverlay'||e.target.id==='editGameOverlay'||e.target.id==='emailPendingOverlay'||e.target.closest('[data-close-modal]')) modalRoot.innerHTML='';
+    if(['uploadOverlay','authOverlay','walletOverlay','editGameOverlay','emailPendingOverlay','socialOverlay','attendanceOverlay'].includes(e.target.id)||e.target.closest('[data-close-modal]')) modalRoot.innerHTML='';
     const sw=e.target.closest('[data-auth-switch]'); if(sw){openAuth(authMode==='signin'?'signup':'signin');}
     const resend=e.target.closest('[data-resend-confirmation]'); if(resend){resendConfirmation(resend.dataset.email);}
   });
   modalRoot.addEventListener('submit',e=>{if(e.target.id==='uploadForm')handleUpload(e);if(e.target.id==='editGameForm')handleEditGame(e);if(e.target.id==='authForm')handleAuth(e);});
+  window.addEventListener('focus',()=>{if(currentUser())pingPresence();});
+  document.addEventListener('visibilitychange',()=>{if(currentUser()&&!document.hidden)pingPresence();});
   window.goHome=goHome;
 
   async function init() {
@@ -934,18 +991,17 @@
     if (error) console.warn(error);
     currentSession = data?.session || null;
     refreshAuthButton();
-    if (currentUser()) refreshWallet().catch(err=>console.warn('지갑 조회:',err));
+    if (currentUser()) refreshWallet().then(async()=>{try{await refreshSocialProfile();startPresence();await showAttendancePopup();}catch(err){console.warn('프로필/출석:',err);}}).catch(err=>console.warn('지갑 조회:',err));
     client.auth.onAuthStateChange((_event,session)=>{
       currentSession=session;
-      walletInfo = session ? walletInfo : null;
-      refreshAuthButton();
+      walletInfo = session ? walletInfo : null;      refreshAuthButton();
       setTimeout(async()=>{
         try { await refreshGames(); }
         catch(err) { console.error('게임 목록 갱신:',err); showToast('게임 목록을 불러오지 못했습니다.'); }
         try { await refreshCommunityPosts(); }
         catch(err) { console.error('커뮤니티 게시글 갱신:',err); }
-        try { await refreshWallet(); }
-        catch(err) { console.warn('지갑 조회:',err); }
+        try { await refreshWallet(); if(currentUser()){await refreshSocialProfile();startPresence();await showAttendancePopup();}else{socialProfile=null;if(presenceTimer)clearInterval(presenceTimer);}}
+        catch(err) { console.warn('계정 정보 조회:',err); }
         if(page==='developer') renderDeveloper();
       },0);
     });
