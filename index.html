@@ -125,6 +125,7 @@
   let currentSession = null;
   let games = [];
   let libraryIds = new Set();
+  let wishlistIds = new Set();
   let page = 'home';
   let currentGameId = null;
   let activeCategory = '전체';
@@ -141,6 +142,7 @@
   let socialDirectory = [];
   let playingGameId = null;
   let presenceTimer = null;
+  let notificationTimer = null;
   let attendancePopupShown = false;
 
   const GAME_BUCKET = 'gamehub-games';
