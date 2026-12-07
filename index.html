@@ -1248,10 +1248,14 @@
       catch(e) { showToast(e.message||'먼저 게임을 구매해 주세요.'); return; }
     }
     if (link && !forceHtml) {
-      if(currentUser()){playingGameId=id;pingPresence(id);}
       const w = window.open('about:blank','_blank');
       if (!w) { showToast('팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
-      w.opener=null; w.location.replace(link); return;
+      w.opener=null; w.location.replace(link);
+      if(currentUser()){
+        playingGameId=id;pingPresence(id);
+        client.rpc('gamehub_record_external_launch',{p_game_id:id}).then(({error})=>{if(error)console.warn('외부 게임 실행 기록 실패:',error.message);}).catch(err=>console.warn('외부 게임 실행 기록 실패:',err));
+      }
+      return;
     }
     if (!g.hasHtml) { if(link){if(currentUser()){playingGameId=id;pingPresence(id);}window.open(link,'_blank','noopener,noreferrer');} else showToast('실행할 HTML 파일이나 링크가 없습니다.'); return; }
     if (!currentUser()) { showToast('업로드한 HTML 게임은 로그인 후 실행할 수 있습니다.'); openAuth('signin'); return; }
