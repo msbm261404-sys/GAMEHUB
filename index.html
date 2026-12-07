@@ -38,6 +38,17 @@
 .community-post-body{font-size:13px;color:#c4d3df;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){.community-ticker{height:32px;padding:0 9px}.community-ticker-label{font-size:9px}.community-ticker-item{padding:0 18px;font-size:10px}.community-post-head{align-items:flex-start;flex-direction:column}}
 
+
+/* Header spacing refinement */
+.topbar{max-width:none;width:100%;padding:0 clamp(16px,2.4vw,36px);gap:clamp(14px,2vw,28px)}
+.brand{flex:0 0 185px;min-width:185px}
+.nav{justify-content:space-evenly;gap:clamp(10px,1.2vw,18px);min-width:0}
+.nav button{white-space:nowrap;word-break:keep-all;flex:0 0 auto;font-size:12px}
+.right-tools{flex:0 0 auto;gap:8px}
+.search{width:clamp(125px,14vw,185px);flex:0 1 auto}
+.right-tools>.btn{padding:9px 11px;white-space:nowrap;font-size:12px}
+@media(max-width:1100px){.topbar{height:auto;min-height:72px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:8px 18px}.brand{flex:0 0 175px}.right-tools{margin-left:auto}.nav{order:3;flex:1 0 100%;justify-content:space-between;gap:10px;padding:2px 0}.nav button{padding:7px 0}}
+@media(max-width:680px){.topbar{gap:8px}.brand{flex:0 0 auto}.nav{order:3}.right-tools{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}.search{width:130px}}
 </style>
 </head>
 <body>
@@ -220,10 +231,10 @@
       const incoming=requests||[];
       const byId=new Map(socialDirectory.map(x=>[x.user_id,x]));
       modalRoot.innerHTML=`<div class="overlay" id="socialOverlay"><section class="modal" style="max-width:700px"><div class="modal-head"><h2>내 프로필 · 친구</h2><button class="close" data-close-modal>×</button></div><div class="modal-body">
-      <div class="economy-card"><div style="font-size:11px;color:#8fb4d2">내 GAMEHUB 아이디 · 변경 불가</div><div style="font-size:22px;font-weight:900;margin:5px 0 12px">@${escapeHTML(socialProfile.username)}</div><div class="form-group"><label>닉네임 변경</label><input class="field" id="socialNickname" value="${escapeHTML(socialProfile.display_name)}" maxlength="20"><small style="color:#91a9bd">첫 변경 무료, 이후 25토큰</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn green small" id="saveSocialNickname">닉네임 저장</button></div></div>
-      <h3 style="font-size:14px">친구 요청 ${incoming.length?`(${incoming.length})`:''}</h3>${incoming.length?incoming.map(r=>{const u=byId.get(r.sender_id);return `<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${escapeHTML(u?.display_name||'GAMEHUB 사용자')} (@${escapeHTML(u?.username||'unknown')})</span><span><button class="btn green small" data-friend-accept="${r.id}">수락</button> <button class="btn ghost small" data-friend-decline="${r.id}">거절</button></span></div>`}).join(''):'<p style="color:#91a9bd;font-size:12px">받은 친구 요청이 없습니다.</p>'}
+      <div class="economy-card"><div style="font-size:11px;color:#8fb4d2">내 GAMEHUB 아이디 · 로그인 이메일 · 변경 불가</div><div style="font-size:22px;font-weight:900;margin:5px 0 12px">${escapeHTML(currentUser().email||"이메일 정보 없음")}</div><div class="form-group"><label>닉네임 변경</label><input class="field" id="socialNickname" value="${escapeHTML(socialProfile.display_name)}" maxlength="20"><small style="color:#91a9bd">첫 변경 무료, 이후 25토큰</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn green small" id="saveSocialNickname">닉네임 저장</button></div></div>
+      <h3 style="font-size:14px">친구 요청 ${incoming.length?`(${incoming.length})`:''}</h3>${incoming.length?incoming.map(r=>{const u=byId.get(r.sender_id);return `<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${escapeHTML(u?.display_name||'GAMEHUB 사용자')} </span><span><button class="btn green small" data-friend-accept="${r.id}">수락</button> <button class="btn ghost small" data-friend-decline="${r.id}">거절</button></span></div>`}).join(''):'<p style="color:#91a9bd;font-size:12px">받은 친구 요청이 없습니다.</p>'}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px"><h3 style="font-size:14px;margin:0">친구 찾아보기 · 가입자 ${socialDirectory.length}명</h3><button class="btn small" id="sendAllFriendRequests">전체에게 친구 요청 보내기</button></div><p style="font-size:11px;color:#91a9bd">온라인 여부와 현재 플레이 중인 게임을 표시합니다. 이미 친구이거나 요청을 보낸 사용자에게는 중복 요청하지 않습니다.</p>
-      <div style="display:grid;gap:8px;margin-top:10px">${socialDirectory.map(u=>`<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><div><b>${escapeHTML(u.display_name)}</b> <span style="color:#8faac1;font-size:11px">@${escapeHTML(u.username)}</span><div style="font-size:11px;color:${u.online?'#a4d007':'#8194a6'};margin-top:4px">${u.online?'● 온라인':'○ 오프라인'}${u.current_game_title?' · 🎮 '+escapeHTML(u.current_game_title):''}</div></div><div>${u.friend_status==='friend'?'<span style="color:#a4d007;font-size:11px">친구</span>':u.friend_status==='sent'?'<span style="color:#91a9bd;font-size:11px">요청 보냄</span>':u.friend_status==='received'?'<span style="color:#f4c95d;font-size:11px">요청 받음</span>':`<button class="btn small" data-friend-send="${u.user_id}">친구 추가</button>`}</div></div>`).join('')||'<p style="color:#91a9bd">아직 가입한 다른 사용자가 없습니다.</p>'}</div>
+      <div style="display:grid;gap:8px;margin-top:10px">${socialDirectory.map(u=>`<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><div><b>${escapeHTML(u.display_name)}</b><div style="font-size:11px;color:${u.online?'#a4d007':'#8194a6'};margin-top:4px">${u.online?'● 온라인':'○ 오프라인'}${u.current_game_title?' · 🎮 '+escapeHTML(u.current_game_title):''}</div></div><div>${u.friend_status==='friend'?'<span style="color:#a4d007;font-size:11px">친구</span>':u.friend_status==='sent'?'<span style="color:#91a9bd;font-size:11px">요청 보냄</span>':u.friend_status==='received'?'<span style="color:#f4c95d;font-size:11px">요청 받음</span>':`<button class="btn small" data-friend-send="${u.user_id}">친구 추가</button>`}</div></div>`).join('')||'<p style="color:#91a9bd">아직 가입한 다른 사용자가 없습니다.</p>'}</div>
       </div></section></div>`;
     } catch(e){showToast('프로필을 불러오지 못했습니다: '+(e.message||''));}
   }
