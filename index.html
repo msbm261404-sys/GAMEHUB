@@ -159,6 +159,7 @@
   let collectionRows = [];
   let collectionGameRows = [];
   let developerStatsDays = 0;
+  let developerStatsRequest = 0;
 
   const GAME_BUCKET = 'gamehub-games';
   const IMAGE_BUCKET = 'gamehub-images';
@@ -802,8 +803,10 @@
   async function loadDeveloperAnalytics(days){
     const root=document.getElementById('developerAnalytics');if(!root||!currentUser())return;
     developerStatsDays=days||0;
+    const requestId=++developerStatsRequest;
     root.innerHTML='<div class="gh-home-panel"><div class="gh-home-empty">게임 실행·판매 통계를 집계하는 중…</div></div>';
     const result=await client.rpc('gamehub_get_my_developer_stats',{p_days:developerStatsDays});
+    if(requestId!==developerStatsRequest)return;
     if(result.error){
       console.error('개발자 통계 RPC:',result.error);
       if(root.isConnected)root.innerHTML='<div class="reviews"><h3>통계를 불러오지 못했습니다.</h3><p style="color:#a9bfd2;font-size:12px">'+escapeHTML(result.error.message||'권한 또는 네트워크 오류')+'</p></div>';
@@ -825,7 +828,7 @@
       const g=games.find(x=>x.id===r.game_id);
       return '<article class="dev-game"><div><h3>'+escapeHTML(g?g.title:'게임')+'</h3><p>실행 '+Number(r.launch_count||0).toLocaleString('ko-KR')+'회 · 찜 '+Number(r.wishlist_count||0)+'개 · 리뷰 '+Number(r.review_count||0)+'개 · 평점 '+(Number(r.review_count||0)?Number(r.average_rating||0).toFixed(2):'—')+'</p><p>판매 '+Number(r.sales_count||0)+'건 · 제작자 적립 '+Number(r.creator_earned_tokens||0).toLocaleString('ko-KR')+'토큰</p></div></article>';
     }).join('')||'<div class="gh-home-empty">집계할 등록 게임이 없습니다.</div>';
-    root.innerHTML='<section class="reviews"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">개발자 통계</h3><small style="color:#8fa8bd">서버 실행 기록과 구매 내역 기준 · '+period+'</small></div><select id="developerStatsPeriod" class="field" style="width:auto"><option value="0" '+(developerStatsDays===0?'selected':'')+'>전체 기간</option><option value="7" '+(developerStatsDays===7?'selected':'')+'>최근 7일</option><option value="30" '+(developerStatsDays===30?'selected':'')+'>최근 30일</option><option value="90" '+(developerStatsDays===90?'selected':'')+'>최근 90일</option></select></div><div class="dev-stats gh-analytics-grid">'+statHtml+'</div><div class="dev-game-list">'+gameHtml+'</div><p class="dev-note">실행 수는 서버에 저장된 실행 이벤트 기준입니다. 토큰 판매는 구매 기록 기준이며 현금 수익이나 출금 가능 금액을 뜻하지 않습니다.</p></section>';
+    root.innerHTML='<section class="reviews"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">개발자 통계</h3><small style="color:#8fa8bd">서버 실행 기록과 구매 내역 기준 · '+period+'</small></div><select id="developerStatsPeriod" class="field" style="width:auto"><option value="0" '+(developerStatsDays===0?'selected':'')+'>전체 기간</option><option value="7" '+(developerStatsDays===7?'selected':'')+'>최근 7일</option><option value="30" '+(developerStatsDays===30?'selected':'')+'>최근 30일</option><option value="90" '+(developerStatsDays===90?'selected':'')+'>최근 90일</option></select></div><div class="dev-stats gh-analytics-grid">'+statHtml+'</div><div class="dev-game-list">'+gameHtml+'</div><p class="dev-note">실행 수는 서버 실행 이벤트 기준입니다. 외부 링크 게임은 로그인한 사용자의 실행만 집계되며 비로그인 실행은 포함되지 않습니다. 토큰 판매는 구매 기록 기준이며 현금 수익이나 출금 가능 금액을 뜻하지 않습니다.</p></section>';
   }
 
   function render() {
