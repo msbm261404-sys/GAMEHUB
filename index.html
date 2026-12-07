@@ -1195,7 +1195,7 @@
   document.getElementById('searchBtn').addEventListener('click',()=>{searchTerm=document.getElementById('searchInput').value.trim();page='home';render();});
   document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){searchTerm=e.currentTarget.value.trim();page='home';render();}});
   app.addEventListener('click',async e=>{
-    const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful]'); if(!target)return;
+    const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful],[data-view-profile],[data-home-community],[data-home-refresh]'); if(!target)return;
     if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
     if(target.dataset.viewProfile){openPublicProfile(target.dataset.viewProfile);return;}
     if(target.dataset.homeCommunity){page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});return;}
