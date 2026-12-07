@@ -71,6 +71,12 @@
 .gh-link-button{display:block;border:0;background:none;color:#80c8f1;padding:5px 0 0;font-size:10px;cursor:pointer}
 .gh-public-hero h3{margin:0;font-size:20px}.gh-public-hero p{font-size:12px;color:#c0cedb;line-height:1.6;margin:6px 0}.gh-public-hero small{font-size:10px;color:#819bb1}
 @media(max-width:600px){.gh-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-achievement-grid{grid-template-columns:1fr}.gh-profile-games{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-profile-identity{align-items:flex-start}.gh-avatar-preview{width:62px;height:62px;flex-basis:62px}}
+
+.gh-notification-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:12px;background:#d94c4c;color:#fff;font-size:10px;font-weight:800}
+.gh-notification-list{display:grid;gap:7px}.gh-notification-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px;text-align:left;border:1px solid #334b61;border-radius:5px;background:#172a3c;color:#e9f0f6;cursor:pointer}.gh-notification-item.unread{background:#20394f;border-color:#4c7897}.gh-notification-icon{font-size:22px}.gh-notification-copy{display:grid;gap:4px;flex:1;min-width:0}.gh-notification-copy b{font-size:12px}.gh-notification-copy small,.gh-notification-copy time{font-size:10px;color:#9db2c4}.gh-notification-item>i{width:8px;height:8px;border-radius:50%;background:#59b9f0}
+.gh-wishlist-grid{display:grid;gap:8px}.gh-wishlist-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #334b61;border-radius:5px;background:#172a3c}.gh-wishlist-open{display:grid;gap:5px;flex:1;text-align:left;background:none;border:0;color:#edf3f8;cursor:pointer}.gh-wishlist-open b{font-size:13px}.gh-wishlist-open small{font-size:10px;color:#9bb0c2}
+.gh-chat-modal{max-width:620px}.gh-chat-messages{height:min(52vh,440px);min-height:220px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:12px;background:#101e2c;border:1px solid #30485d;border-radius:5px}.gh-chat-bubble{max-width:82%;padding:9px 12px;border-radius:10px;overflow-wrap:anywhere}.gh-chat-bubble.mine{align-self:flex-end;background:#285b7b}.gh-chat-bubble.theirs{align-self:flex-start;background:#26394b}.gh-chat-bubble p{margin:0;font-size:12px;white-space:pre-wrap}.gh-chat-bubble time{display:block;margin-top:5px;text-align:right;font-size:9px;color:#b0c4d5}.gh-chat-form{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.gh-chat-form textarea{flex:1;min-width:0;resize:vertical;background:#122437;border:1px solid #405b72;border-radius:5px;color:#fff;padding:10px;font:inherit;font-size:12px}.gh-chat-note{display:block;margin-top:8px;color:#829db2;font-size:10px}
+@media(max-width:650px){.gh-chat-form{flex-direction:column;align-items:stretch}.gh-chat-form .btn{width:100%}.gh-wishlist-card{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -279,7 +285,7 @@
       <section class="gh-section"><div class="gh-section-head"><h3>내가 등록한 게임</h3><span>${(myProfile.games||[]).length}개</span></div><div class="gh-profile-games">${(myProfile.games||[]).map(g=>{const cover=Array.isArray(g.screenshot_urls)&&g.screenshot_urls.length?shotUrl(g.screenshot_urls[0]):'';return `<button class="gh-profile-game" data-open-profile-game="${g.id}">${cover?'<img src="'+escapeHTML(cover)+'" alt="">':'<span>🎮</span>'}<b>${escapeHTML(g.title)}</b><small>${escapeHTML(g.category||'기타')}</small></button>`;}).join('')||'<p>아직 공개한 게임이 없습니다.</p>'}</div></section>
       <h3 style="font-size:14px">친구 요청 ${incoming.length?`(${incoming.length})`:''}</h3>${incoming.length?incoming.map(r=>{const u=byId.get(r.sender_id);return `<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${escapeHTML(u?.display_name||'GAMEHUB 사용자')} </span><span><button class="btn green small" data-friend-accept="${r.id}">수락</button> <button class="btn ghost small" data-friend-decline="${r.id}">거절</button></span></div>`}).join(''):'<p style="color:#91a9bd;font-size:12px">받은 친구 요청이 없습니다.</p>'}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px"><h3 style="font-size:14px;margin:0">친구 찾아보기 · 가입자 ${socialDirectory.length}명</h3><button class="btn small" id="sendAllFriendRequests">전체에게 친구 요청 보내기</button></div><p style="font-size:11px;color:#91a9bd">온라인 여부와 현재 플레이 중인 게임을 표시합니다. 이미 친구이거나 요청을 보낸 사용자에게는 중복 요청하지 않습니다.</p>
-      <div style="display:grid;gap:8px;margin-top:10px">${socialDirectory.map(u=>`<div class="community-post gh-friend-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><div><b>${escapeHTML(u.display_name)}</b><div style="font-size:11px;color:${u.online?'#a4d007':'#8194a6'};margin-top:4px">${u.online?'● 온라인':'○ 오프라인'}${u.current_game_title?' · 🎮 '+escapeHTML(u.current_game_title):''}</div><button class="gh-link-button" data-view-profile="${u.user_id}">프로필 보기</button></div><div>${u.friend_status==='friend'?'<span style="color:#a4d007;font-size:11px">친구</span>':u.friend_status==='sent'?'<span style="color:#91a9bd;font-size:11px">요청 보냄</span>':u.friend_status==='received'?'<span style="color:#f4c95d;font-size:11px">요청 받음</span>':`<button class="btn small" data-friend-send="${u.user_id}">친구 추가</button>`}</div></div>`).join('')||'<p style="color:#91a9bd">아직 가입한 다른 사용자가 없습니다.</p>'}</div>
+      <div style="display:grid;gap:8px;margin-top:10px">${socialDirectory.map(u=>`<div class="community-post gh-friend-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><div><b>${escapeHTML(u.display_name)}</b><div style="font-size:11px;color:${u.online?'#a4d007':'#8194a6'};margin-top:4px">${u.online?'● 온라인':'○ 오프라인'}${u.current_game_title?' · 🎮 '+escapeHTML(u.current_game_title):''}</div><button class="gh-link-button" data-view-profile="${u.user_id}">프로필 보기</button></div><div>${u.friend_status==='friend'?'<span style="display:flex;align-items:center;gap:7px"><span style="color:#a4d007;font-size:11px">친구</span><button class="btn small" data-chat-user="${u.user_id}" data-chat-name="${escapeHTML(u.display_name)}">메시지</button></span>':u.friend_status==='sent'?'<span style="color:#91a9bd;font-size:11px">요청 보냄</span>':u.friend_status==='received'?'<span style="color:#f4c95d;font-size:11px">요청 받음</span>':`<button class="btn small" data-friend-send="${u.user_id}">친구 추가</button>`}</div></div>`).join('')||'<p style="color:#91a9bd">아직 가입한 다른 사용자가 없습니다.</p>'}</div>
       </div></section></div>`;
     } catch(e){showToast('프로필을 불러오지 못했습니다: '+(e.message||''));}
   }
@@ -517,7 +523,7 @@
       <section class="description"><h3>게임 소개</h3><p>${escapeHTML(g.description)}</p>${tags?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px">${tags}</div>`:''}</section>
       ${reviewMarkup(g)}</div>
       <aside class="side-card"><div class="side-cover">${shots.length?`<img src="${escapeHTML(shotUrl(shots[0]))}" alt="" referrerpolicy="no-referrer">`:`<div class="cover-gradient"><span>🎮</span></div>`}</div><p class="side-desc">${escapeHTML(shortText(g.description,185))}</p><div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:12px"><span style="color:#8da8be">사용자 평가</span><span>${count?`<b style="color:#f0c65b">${avg.toFixed(1)} / 5</b> (${count})`:'평가 없음'}</span></div>
-        <div class="side-cta">${g.priceTokens>0&&!hasAccess?`<div class="economy-card"><b class="price-tag">🪙 ${g.priceTokens} 토큰</b><p style="font-size:11px;color:#a9bfd2;line-height:1.5">이 게임은 유료 게임입니다. 구매하면 GAMEHUB 라이브러리에 추가됩니다.</p><button class="btn green" data-action="buy-game" data-id="${g.id}">게임 구매하기</button></div>`:`<button class="btn green" data-action="launch" data-id="${g.id}">${link?'링크로 바로 이동':'HTML 게임 실행'}　➜</button>`}${hasAccess&&link&&g.hasHtml?`<button class="btn secondary" data-action="launch-html" data-id="${g.id}">업로드한 HTML 실행</button>`:''}<button class="btn secondary" data-action="library" data-id="${g.id}">${libraryIds.has(g.id)?'✓ 라이브러리에 추가됨':'＋ 내 라이브러리에 추가'}</button>${isOwner?`<button class="btn secondary" data-action="edit-game" data-id="${g.id}">✎ 내 게임 정보 수정</button>`:''}${link&&hasAccess?`<a class="btn ghost" style="text-align:center" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">등록된 링크 열기 ↗</a>`:''}</div>
+        <div class="side-cta">${g.priceTokens>0&&!hasAccess?`<div class="economy-card"><b class="price-tag">🪙 ${g.priceTokens} 토큰</b><p style="font-size:11px;color:#a9bfd2;line-height:1.5">이 게임은 유료 게임입니다. 구매하면 GAMEHUB 라이브러리에 추가됩니다.</p><button class="btn green" data-action="buy-game" data-id="${g.id}">게임 구매하기</button></div>`:`<button class="btn green" data-action="launch" data-id="${g.id}">${link?'링크로 바로 이동':'HTML 게임 실행'}　➜</button>`}${hasAccess&&link&&g.hasHtml?`<button class="btn secondary" data-action="launch-html" data-id="${g.id}">업로드한 HTML 실행</button>`:''}<button class="btn secondary" data-action="library" data-id="${g.id}">${libraryIds.has(g.id)?'✓ 라이브러리에 추가됨':'＋ 내 라이브러리에 추가'}</button><button class="btn secondary" data-action="wishlist-toggle" data-id="${g.id}">${wishlistIds.has(g.id)?'♥ 찜 해제':'♡ 찜하기'}</button>${isOwner?`<button class="btn secondary" data-action="edit-game" data-id="${g.id}">✎ 내 게임 정보 수정</button>`:''}${link&&hasAccess?`<a class="btn ghost" style="text-align:center" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">등록된 링크 열기 ↗</a>`:''}</div>
         <div class="info-table"><div class="info-line"><span>가격</span><span>${g.priceTokens>0?`🪙 ${g.priceTokens} 토큰 ${hasAccess?'· 구매 완료':''}`:'무료'}</span></div><div class="info-line"><span>등록 날짜</span><span>${dateText(g.createdAt)}</span></div><div class="info-line"><span>장르</span><span>${escapeHTML(g.category||'기타')}</span></div><div class="info-line"><span>실행 방식</span><span>${g.hasHtml?'비공개 HTML 파일':''}${g.hasHtml&&link?' · ':''}${link?'외부 웹 링크':''}</span></div><div class="info-line"><span>파일 크기</span><span>${g.hasHtml?'GAMEHUB 보안 실행':'웹 링크'}</span></div></div>
         <div class="notice">업로드 HTML은 Tigris 비공개 저장소에 보관되고, 서버가 로그인 계정과 파일 서명을 검증한 뒤 실행본을 전달합니다. 실행할 때마다 추적 코드가 삽입되고 기록됩니다. 브라우저로 전달된 HTML의 복사 자체를 완전히 막을 수는 없습니다.</div>
       </aside></div><div class="footer"><strong>GAMEHUB</strong> · 게임 상세 페이지</div>`;
@@ -992,6 +998,8 @@
   });
   document.getElementById('openUploadTop').addEventListener('click',openUpload);
   document.getElementById('profileBtn').addEventListener('click',openSocial);
+  document.getElementById('wishlistBtn').addEventListener('click',openWishlist);
+  document.getElementById('notificationsBtn').addEventListener('click',openNotifications);
   document.getElementById('walletBtn').addEventListener('click',async()=>{try{await refreshWallet();openWallet();}catch(e){showToast(e.message||'지갑을 불러오지 못했습니다.');}});
   // Use one delegated navigation handler so the community item cannot fall through
   // to the shop when the header is re-rendered or a child element is clicked.
@@ -1015,7 +1023,7 @@
   app.addEventListener('click',async e=>{
     const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful]'); if(!target)return;
     if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
-    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'edit-game':openEditGame(id);break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'library':toggleLibrary(id);break;case'buy-game':purchaseGame(id);break;}return;}
+    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'edit-game':openEditGame(id);break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'library':toggleLibrary(id);break;case'wishlist-toggle':(async()=>{if(!currentUser()){openAuth('signin');return;}try{if(wishlistIds.has(id)){const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)throw error;wishlistIds.delete(id);showToast('찜 목록에서 제거했습니다.');}else{const {error}=await client.from('gamehub_wishlist').insert({user_id:currentUser().id,game_id:id});if(error)throw error;wishlistIds.add(id);showToast('찜 목록에 추가했습니다.');}renderDetail();}catch(err){showToast('찜 변경 실패: '+(err.message||''));}})();break;case'buy-game':purchaseGame(id);break;}return;}
     if(target.dataset.category){activeCategory=target.dataset.category;render();return;}
     if(target.dataset.shot!==undefined){detailImageIndex=Number(target.dataset.shot)||0;renderDetail();return;}
     if(target.dataset.rating){selectedReviewRating=Number(target.dataset.rating);const picker=target.parentElement;picker.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.rating)<=selectedReviewRating));return;}
@@ -1029,6 +1037,15 @@
   communityTicker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}});
   modalRoot.addEventListener('click',async e=>{
     if(e.target.closest('#googleAuthBtn')){signInWithGoogle();return;}
+    if(e.target.closest('#markAllNotificationsRead')){const {error}=await client.from('gamehub_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(error)showToast('알림 읽음 처리 실패: '+error.message);else{await refreshNotificationBadge();await openNotifications();}return;}
+    const notification=e.target.closest('[data-notification-id]');
+    if(notification){const id=notification.dataset.notificationId,gid=notification.dataset.notificationGame;await client.from('gamehub_notifications').update({read_at:new Date().toISOString()}).eq('id',id);await refreshNotificationBadge();if(gid){modalRoot.innerHTML='';openGame(gid);}else{modalRoot.innerHTML='';const actor=(await client.from('gamehub_notifications').select('actor_id').eq('id',id).maybeSingle()).data?.actor_id;if(actor){await refreshSocialProfile();const {data}=await client.rpc('gamehub_social_directory');socialDirectory=data||[];const peer=socialDirectory.find(x=>x.user_id===actor);if(peer?.friend_status==='friend')openChat(actor,peer.display_name);else showToast('알림을 읽었습니다.');}}return;}
+    const chatButton=e.target.closest('[data-chat-user]');
+    if(chatButton){await openChat(chatButton.dataset.chatUser,chatButton.dataset.chatName);return;}
+    const wishOpen=e.target.closest('[data-wishlist-open]');
+    if(wishOpen){const id=wishOpen.dataset.wishlistOpen;modalRoot.innerHTML='';openGame(id);return;}
+    const wishRemove=e.target.closest('[data-wishlist-remove]');
+    if(wishRemove){const id=wishRemove.dataset.wishlistRemove;const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)showToast('찜 해제 실패: '+error.message);else{wishlistIds.delete(id);await openWishlist();showToast('찜을 해제했습니다.');}return;}
     if(e.target.closest('#claimAttendanceNow')){try{const result=await economyAction('check-in');await refreshWallet();modalRoot.innerHTML='';showToast(result?.claimed?`출석 완료! ${result.reward}토큰을 받았습니다.`:'오늘은 이미 출석했습니다.');}catch(err){showToast('출석 체크 실패: '+(err.message||''));}return;}
     const send=e.target.closest('[data-friend-send]');
     if(send){try{const {error}=await client.rpc('gamehub_send_friend_request',{p_receiver:send.dataset.friendSend});if(error)throw error;showToast('친구 요청을 보냈습니다.');await openSocial();}catch(err){showToast(err.message||'친구 요청 실패');}return;}
@@ -1054,11 +1071,23 @@
     if(e.target.closest('#saveSocialNickname')){try{const name=document.getElementById('socialNickname').value.trim();const {data,error}=await client.rpc('gamehub_change_nickname',{p_display_name:name});if(error)throw error;await refreshWallet();await openSocial();showToast(data?.[0]?.charged_tokens?`닉네임 변경 완료 · 25토큰 사용`:'첫 닉네임 변경을 무료로 완료했습니다.');}catch(err){showToast(err.message||'닉네임 변경 실패');}return;}
     const walletActionButton=e.target.closest('[data-wallet-action]');
     if(walletActionButton){handleWalletAction(walletActionButton.dataset.walletAction,walletActionButton.dataset.cosmeticId||'');return;}
-    if(['uploadOverlay','authOverlay','walletOverlay','editGameOverlay','emailPendingOverlay','socialOverlay','attendanceOverlay'].includes(e.target.id)||e.target.closest('[data-close-modal]')) modalRoot.innerHTML='';
+    if(['uploadOverlay','authOverlay','walletOverlay','editGameOverlay','emailPendingOverlay','socialOverlay','attendanceOverlay','chatOverlay','notificationsOverlay','wishlistOverlay','publicProfileOverlay'].includes(e.target.id)||e.target.closest('[data-close-modal]')) {modalRoot.innerHTML='';if(chatRefreshTimer)clearInterval(chatRefreshTimer);activeChatUser=null;}
     const sw=e.target.closest('[data-auth-switch]'); if(sw){openAuth(authMode==='signin'?'signup':'signin');}
     const resend=e.target.closest('[data-resend-confirmation]'); if(resend){resendConfirmation(resend.dataset.email);}
   });
-  modalRoot.addEventListener('submit',e=>{if(e.target.id==='uploadForm')handleUpload(e);if(e.target.id==='editGameForm')handleEditGame(e);if(e.target.id==='authForm')handleAuth(e);});
+  modalRoot.addEventListener('submit',async e=>{
+    if(e.target.id==='uploadForm')handleUpload(e);
+    if(e.target.id==='editGameForm')handleEditGame(e);
+    if(e.target.id==='authForm')handleAuth(e);
+    if(e.target.id==='chatForm'){
+      e.preventDefault();
+      const input=document.getElementById('chatMessageInput'),body=input?.value.trim();
+      if(!body||!activeChatUser)return;
+      const {error}=await client.from('gamehub_messages').insert({sender_id:currentUser().id,receiver_id:activeChatUser.id,body});
+      if(error){showToast('메시지 전송 실패: '+error.message);return;}
+      input.value='';await loadChatMessages();await refreshNotificationBadge();
+    }
+  });
   window.addEventListener('focus',()=>{if(currentUser())pingPresence();});
   document.addEventListener('visibilitychange',()=>{if(currentUser()&&!document.hidden)pingPresence();});
   window.goHome=goHome;
@@ -1075,7 +1104,7 @@
     if (error) console.warn(error);
     currentSession = data?.session || null;
     refreshAuthButton();
-    if (currentUser()) refreshWallet().then(async()=>{try{await refreshSocialProfile();startPresence();await showAttendancePopup();}catch(err){console.warn('프로필/출석:',err);}}).catch(err=>console.warn('지갑 조회:',err));
+    if (currentUser()) refreshWallet().then(async()=>{try{await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();notificationTimer=setInterval(refreshNotificationBadge,30000);}catch(err){console.warn('프로필/출석:',err);}}).catch(err=>console.warn('지갑 조회:',err));
     client.auth.onAuthStateChange((_event,session)=>{
       currentSession=session;
       walletInfo = session ? walletInfo : null;      refreshAuthButton();
@@ -1084,7 +1113,7 @@
         catch(err) { console.error('게임 목록 갱신:',err); showToast('게임 목록을 불러오지 못했습니다.'); }
         try { await refreshCommunityPosts(); }
         catch(err) { console.error('커뮤니티 게시글 갱신:',err); }
-        try { await refreshWallet(); if(currentUser()){await refreshSocialProfile();startPresence();await showAttendancePopup();}else{socialProfile=null;if(presenceTimer)clearInterval(presenceTimer);}}
+        try { await refreshWallet(); if(currentUser()){await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();if(notificationTimer)clearInterval(notificationTimer);notificationTimer=setInterval(refreshNotificationBadge,30000);}else{socialProfile=null;wishlistIds=new Set();if(presenceTimer)clearInterval(presenceTimer);if(notificationTimer)clearInterval(notificationTimer);}}
         catch(err) { console.warn('계정 정보 조회:',err); }
         if(page==='developer') renderDeveloper();
       },0);
