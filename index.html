@@ -1146,6 +1146,15 @@
     if(e.target.id==='uploadForm')handleUpload(e);
     if(e.target.id==='editGameForm')handleEditGame(e);
     if(e.target.id==='authForm')handleAuth(e);
+    if(e.target.id==='gameReportForm'){
+      e.preventDefault();
+      if(!currentUser()){openAuth('signin');return;}
+      const form=e.target,gameId=form.dataset.gameId,reason=form.elements.reason.value,details=form.elements.details.value.trim();
+      const submit=form.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
+      const {error}=await client.from('gamehub_game_reports').insert({game_id:gameId,reporter_id:currentUser().id,reason,details});
+      if(error){if(submit)submit.disabled=false;const msg=error.code==='23505'?'이미 이 게임을 신고했습니다.':error.message||'신고를 접수하지 못했습니다.';showToast(msg);return;}
+      modalRoot.innerHTML='';showToast('신고가 접수되었습니다. 검토 대기 상태로 저장되었습니다.');
+    }
     if(e.target.id==='chatForm'){
       e.preventDefault();
       const input=document.getElementById('chatMessageInput'),body=input?.value.trim();
