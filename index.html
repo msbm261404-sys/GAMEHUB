@@ -97,6 +97,7 @@
       <button data-nav="new">신규 및 특집</button>
       <button data-nav="categories">카테고리</button>
       <button data-nav="library">내 라이브러리</button>
+      <button data-nav="collections">컬렉션</button>
       <button type="button" data-nav="community">커뮤니티</button>
       <button data-nav="developer">개발자 센터</button>
     </nav>
@@ -154,6 +155,9 @@
   let notificationTimer = null;
   let attendancePopupShown = false;
   let homeInsightsRequest = 0;
+  let collectionRows = [];
+  let collectionGameRows = [];
+  let developerStatsDays = 0;
 
   const GAME_BUCKET = 'gamehub-games';
   const IMAGE_BUCKET = 'gamehub-images';
@@ -659,7 +663,7 @@
       <section class="description"><h3>게임 소개</h3><p>${escapeHTML(g.description)}</p>${tags?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px">${tags}</div>`:''}</section>
       ${reviewMarkup(g)}</div>
       <aside class="side-card"><div class="side-cover">${shots.length?`<img src="${escapeHTML(shotUrl(shots[0]))}" alt="" referrerpolicy="no-referrer">`:`<div class="cover-gradient"><span>🎮</span></div>`}</div><p class="side-desc">${escapeHTML(shortText(g.description,185))}</p><div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:12px"><span style="color:#8da8be">사용자 평가</span><span>${count?`<b style="color:#f0c65b">${avg.toFixed(1)} / 5</b> (${count})`:'평가 없음'}</span></div>
-        <div class="side-cta">${g.priceTokens>0&&!hasAccess?`<div class="economy-card"><b class="price-tag">🪙 ${g.priceTokens} 토큰</b><p style="font-size:11px;color:#a9bfd2;line-height:1.5">이 게임은 유료 게임입니다. 구매하면 GAMEHUB 라이브러리에 추가됩니다.</p><button class="btn green" data-action="buy-game" data-id="${g.id}">게임 구매하기</button></div>`:`<button class="btn green" data-action="launch" data-id="${g.id}">${link?'링크로 바로 이동':'HTML 게임 실행'}　➜</button>`}${hasAccess&&link&&g.hasHtml?`<button class="btn secondary" data-action="launch-html" data-id="${g.id}">업로드한 HTML 실행</button>`:''}<button class="btn secondary" data-action="library" data-id="${g.id}">${libraryIds.has(g.id)?'✓ 라이브러리에 추가됨':'＋ 내 라이브러리에 추가'}</button><button class="btn secondary" data-action="wishlist-toggle" data-id="${g.id}">${wishlistIds.has(g.id)?'♥ 찜 해제':'♡ 찜하기'}</button>${isOwner?`<button class="btn secondary" data-action="edit-game" data-id="${g.id}">✎ 내 게임 정보 수정</button>`:`<button class="btn ghost" data-action="report-game" data-id="${g.id}">⚑ 이 게임 신고</button>`}${link&&hasAccess?`<a class="btn ghost" style="text-align:center" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">등록된 링크 열기 ↗</a>`:''}</div>
+        <div class="side-cta">${g.priceTokens>0&&!hasAccess?`<div class="economy-card"><b class="price-tag">🪙 ${g.priceTokens} 토큰</b><p style="font-size:11px;color:#a9bfd2;line-height:1.5">이 게임은 유료 게임입니다. 구매하면 GAMEHUB 라이브러리에 추가됩니다.</p><button class="btn green" data-action="buy-game" data-id="${g.id}">게임 구매하기</button></div>`:`<button class="btn green" data-action="launch" data-id="${g.id}">${link?'링크로 바로 이동':'HTML 게임 실행'}　➜</button>`}${hasAccess&&link&&g.hasHtml?`<button class="btn secondary" data-action="launch-html" data-id="${g.id}">업로드한 HTML 실행</button>`:''}<button class="btn secondary" data-action="library" data-id="${g.id}">${libraryIds.has(g.id)?'✓ 라이브러리에 추가됨':'＋ 내 라이브러리에 추가'}</button><button class="btn secondary" data-action="wishlist-toggle" data-id="${g.id}">${wishlistIds.has(g.id)?'♥ 찜 해제':'♡ 찜하기'}</button><button class="btn secondary" data-action="collection-add" data-id="${g.id}">▣ 컬렉션에 추가</button>${isOwner?`<button class="btn secondary" data-action="edit-game" data-id="${g.id}">✎ 내 게임 정보 수정</button>`:`<button class="btn ghost" data-action="report-game" data-id="${g.id}">⚑ 이 게임 신고</button>`}${link&&hasAccess?`<a class="btn ghost" style="text-align:center" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer">등록된 링크 열기 ↗</a>`:''}</div>
         <div class="info-table"><div class="info-line"><span>가격</span><span>${g.priceTokens>0?`🪙 ${g.priceTokens} 토큰 ${hasAccess?'· 구매 완료':''}`:'무료'}</span></div><div class="info-line"><span>등록 날짜</span><span>${dateText(g.createdAt)}</span></div><div class="info-line"><span>장르</span><span>${escapeHTML(g.category||'기타')}</span></div><div class="info-line"><span>실행 방식</span><span>${g.hasHtml?'비공개 HTML 파일':''}${g.hasHtml&&link?' · ':''}${link?'외부 웹 링크':''}</span></div><div class="info-line"><span>파일 크기</span><span>${g.hasHtml?'GAMEHUB 보안 실행':'웹 링크'}</span></div></div>
         <div class="notice">업로드 HTML은 Tigris 비공개 저장소에 보관되고, 서버가 로그인 계정과 파일 서명을 검증한 뒤 실행본을 전달합니다. 실행할 때마다 추적 코드가 삽입되고 기록됩니다. 브라우저로 전달된 HTML의 복사 자체를 완전히 막을 수는 없습니다.</div>
       </aside></div><div class="footer"><strong>GAMEHUB</strong> · 게임 상세 페이지</div>`;
@@ -689,7 +693,7 @@
 
   function render() {
     document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page || (page==='home'&&b.dataset.nav==='home')));
-    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='community') renderCommunity(); else if (page==='home') renderHome(); else renderBrowse();
+    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='collections') renderCollections(); else if (page==='community') renderCommunity(); else if (page==='home') renderHome(); else renderBrowse();
   }
   function goHome() { page='home';currentGameId=null;activeCategory='전체';searchTerm='';document.getElementById('searchInput').value='';render();window.scrollTo({top:0,behavior:'smooth'}); }
   function openGame(id) {
@@ -1182,7 +1186,7 @@
     if(!btn) return;
     event.preventDefault();
     const destination=btn.dataset.nav;
-    if(!['home','new','categories','library','community','developer'].includes(destination)) return;
+    if(!['home','new','categories','library','collections','community','developer'].includes(destination)) return;
     page=destination;
     currentGameId=null;
     searchTerm='';
@@ -1200,19 +1204,21 @@
     if(target.dataset.viewProfile){openPublicProfile(target.dataset.viewProfile);return;}
     if(target.dataset.homeCommunity){page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});return;}
     if(target.dataset.homeRefresh){loadHomeInsights().catch(err=>showToast('새로고침 실패: '+(err.message||'')));return;}
-    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'edit-game':openEditGame(id);break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'report-game':openGameReport(id);break;case'library':toggleLibrary(id);break;case'wishlist-toggle':(async()=>{if(!currentUser()){openAuth('signin');return;}try{if(wishlistIds.has(id)){const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)throw error;wishlistIds.delete(id);showToast('찜 목록에서 제거했습니다.');}else{const {error}=await client.from('gamehub_wishlist').insert({user_id:currentUser().id,game_id:id});if(error)throw error;wishlistIds.add(id);showToast('찜 목록에 추가했습니다.');}renderDetail();}catch(err){showToast('찜 변경 실패: '+(err.message||''));}})();break;case'buy-game':purchaseGame(id);break;}return;}
+    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'collection-add':openAddToCollection(id);break;case'collections-refresh':loadCollections();break;case'edit-game':openEditGame(id);break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'report-game':openGameReport(id);break;case'library':toggleLibrary(id);break;case'wishlist-toggle':(async()=>{if(!currentUser()){openAuth('signin');return;}try{if(wishlistIds.has(id)){const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)throw error;wishlistIds.delete(id);showToast('찜 목록에서 제거했습니다.');}else{const {error}=await client.from('gamehub_wishlist').insert({user_id:currentUser().id,game_id:id});if(error)throw error;wishlistIds.add(id);showToast('찜 목록에 추가했습니다.');}renderDetail();}catch(err){showToast('찜 변경 실패: '+(err.message||''));}})();break;case'buy-game':purchaseGame(id);break;}return;}
     if(target.dataset.category){activeCategory=target.dataset.category;render();return;}
     if(target.dataset.shot!==undefined){detailImageIndex=Number(target.dataset.shot)||0;renderDetail();return;}
     if(target.dataset.rating){selectedReviewRating=Number(target.dataset.rating);const picker=target.parentElement;picker.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.rating)<=selectedReviewRating));return;}
     if(target.dataset.helpful){toggleHelpful(target.dataset.helpful);return;}
   });
   app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open-game]')){e.preventDefault();openGame(e.target.dataset.openGame);}});
-  app.addEventListener('change',e=>{if(e.target.id==='sortSelect'){sortMode=e.target.value;render();}});
-  app.addEventListener('submit',e=>{if(e.target.id==='reviewForm')submitReview(e);if(e.target.id==='communityPostForm')submitCommunityPost(e);});
+  app.addEventListener('change',e=>{if(e.target.id==='sortSelect'){sortMode=e.target.value;render();}if(e.target.id==='developerStatsPeriod'){loadDeveloperAnalytics(Number(e.target.value)||0);}});
+  app.addEventListener('submit',e=>{if(e.target.id==='reviewForm')submitReview(e);if(e.target.id==='communityPostForm')submitCommunityPost(e);if(e.target.id==='collectionCreateForm'){e.preventDefault();createCollection(e);}});
   const communityTicker = document.getElementById('communityTicker');
   communityTicker.addEventListener('click',()=>{page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});});
   communityTicker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}});
   modalRoot.addEventListener('click',async e=>{
+    const assign=e.target.closest('[data-collection-assign]');if(assign){await toggleCollectionGame(assign.dataset.collectionAssign,assign.dataset.gameId,assign.dataset.selected==='true');return;}
+    if(e.target.closest('#goCollectionsFromAssign')){modalRoot.innerHTML='';page='collections';currentGameId=null;render();return;}
     if(e.target.closest('#googleAuthBtn')){signInWithGoogle();return;}
     if(e.target.closest('#markAllNotificationsRead')){const {error}=await client.from('gamehub_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(error)showToast('알림 읽음 처리 실패: '+error.message);else{await refreshNotificationBadge();await openNotifications();}return;}
     const notification=e.target.closest('[data-notification-id]');
