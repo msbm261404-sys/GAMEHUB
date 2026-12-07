@@ -49,6 +49,28 @@
 .right-tools>.btn{padding:9px 11px;white-space:nowrap;font-size:12px}
 @media(max-width:1100px){.topbar{height:auto;min-height:72px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:8px 18px}.brand{flex:0 0 175px}.right-tools{margin-left:auto}.nav{order:3;flex:1 0 100%;justify-content:space-between;gap:10px;padding:2px 0}.nav button{padding:7px 0}}
 @media(max-width:680px){.topbar{gap:8px}.brand{flex:0 0 auto}.nav{order:3}.right-tools{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}.search{width:130px}}
+
+/* Profile and achievement system */
+.gh-profile-editor{background:linear-gradient(135deg,#1b3449,#172638);border:1px solid #3b5871;border-radius:6px;padding:18px;margin-bottom:14px}
+.gh-profile-identity,.gh-public-hero{display:flex;align-items:center;gap:15px;margin-bottom:16px}
+.gh-avatar-preview{width:76px;height:76px;flex:0 0 76px;border-radius:50%;overflow:hidden;border:2px solid #6ba9cf;background:linear-gradient(145deg,#315b78,#15283b);display:grid;place-items:center;font-size:32px}
+.gh-avatar-preview img{width:100%;height:100%;object-fit:cover}
+.gh-eyebrow{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#80b9dc;margin-bottom:4px}
+.gh-email,.gh-id-label{font-size:10px;color:#9db3c7;margin-top:4px;overflow-wrap:anywhere}
+.gh-profile-actions,.gh-nickname-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gh-profile-actions span{font-size:10px;color:#91a9bd}
+.gh-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:13px 0}
+.gh-stat{background:#192d40;border:1px solid #344f68;border-radius:4px;padding:13px;text-align:center}
+.gh-stat b{display:block;font-size:22px;color:#f3d77a}.gh-stat small{display:block;color:#9cb2c5;font-size:10px;margin-top:5px}
+.gh-section{margin-top:18px}.gh-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.gh-section-head h3{font-size:14px;margin:0}.gh-section-head span{font-size:10px;color:#8fa9be}
+.gh-achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gh-achievement{display:flex;align-items:center;gap:9px;background:#1a2d40;border:1px solid #344d63;padding:10px;border-radius:4px;min-width:0}
+.gh-achievement.locked{opacity:.52;filter:saturate(.45)}.gh-achievement.unlocked{border-color:#7c713f;background:#302d25}
+.gh-achievement-icon{font-size:24px;flex:0 0 28px}.gh-achievement-copy{min-width:0;flex:1}.gh-achievement-copy b{display:block;font-size:11px}.gh-achievement-copy small{display:block;font-size:9px;color:#9db1c3;line-height:1.4;margin-top:3px}.gh-achievement-points{font-size:9px;color:#f3d77a;white-space:nowrap}
+.gh-profile-games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.gh-profile-game{min-width:0;text-align:left;background:#1a2e42;border:1px solid #35516b;color:#e7edf4;border-radius:4px;padding:0 0 8px;overflow:hidden}.gh-profile-game img{width:100%;height:78px;object-fit:cover;display:block}.gh-profile-game>span{height:78px;display:grid;place-items:center;font-size:27px;background:#243d53}.gh-profile-game b,.gh-profile-game small{display:block;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gh-profile-game b{font-size:10px;margin-top:7px}.gh-profile-game small{font-size:9px;color:#91a9bd;margin-top:3px}
+.gh-link-button{display:block;border:0;background:none;color:#80c8f1;padding:5px 0 0;font-size:10px;cursor:pointer}
+.gh-public-hero h3{margin:0;font-size:20px}.gh-public-hero p{font-size:12px;color:#c0cedb;line-height:1.6;margin:6px 0}.gh-public-hero small{font-size:10px;color:#819bb1}
+@media(max-width:600px){.gh-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-achievement-grid{grid-template-columns:1fr}.gh-profile-games{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-profile-identity{align-items:flex-start}.gh-avatar-preview{width:62px;height:62px;flex-basis:62px}}
 </style>
 </head>
 <body>
@@ -204,7 +226,7 @@
   }
   async function refreshSocialProfile() {
     if (!currentUser()) { socialProfile=null; return; }
-    const {data,error}=await client.from('gamehub_social_profiles').select('user_id,username,display_name,nickname_change_count,username_changed_at').eq('user_id',currentUser().id).single();
+    const {data,error}=await client.from('gamehub_social_profiles').select('user_id,username,display_name,nickname_change_count,username_changed_at,avatar_url,bio').eq('user_id',currentUser().id).single();
     if(error) throw error;
     socialProfile=data;
   }
@@ -226,18 +248,54 @@
       const {data,error}=await client.rpc('gamehub_social_directory');
       if(error) throw error;
       socialDirectory=data||[];
+      const {error:syncError}=await client.rpc('gamehub_sync_achievements');
+      if(syncError) throw syncError;
+      const {data:myProfile,error:myProfileError}=await client.rpc('gamehub_get_public_profile',{p_user_id:currentUser().id});
+      if(myProfileError) throw myProfileError;
+      const {data:achievementCatalog,error:catalogError}=await client.from('gamehub_achievement_catalog').select('id,title,description,icon,points,sort_order').order('sort_order');
+      if(catalogError) throw catalogError;
+      const {data:unlockedRows,error:unlockedError}=await client.from('gamehub_user_achievements').select('achievement_id,unlocked_at').eq('user_id',currentUser().id);
+      if(unlockedError) throw unlockedError;
+      const unlockedMap=new Map((unlockedRows||[]).map(x=>[x.achievement_id,x.unlocked_at]));
+      const achievementHtml=(achievementCatalog||[]).map(a=>{
+        const unlocked=unlockedMap.has(a.id);
+        return `<div class="gh-achievement ${unlocked?'unlocked':'locked'}"><span class="gh-achievement-icon">${escapeHTML(a.icon)}</span><div class="gh-achievement-copy"><b>${escapeHTML(a.title)}</b><small>${escapeHTML(a.description)}</small></div><span class="gh-achievement-points">${unlocked?'✓':'🔒'} ${Number(a.points)}P</span></div>`;
+      }).join('');
       const {data:requests,error:requestError}=await client.from('gamehub_friend_requests').select('id,sender_id,created_at').eq('receiver_id',currentUser().id).eq('status','pending').order('created_at',{ascending:false});
       if(requestError) throw requestError;
       const incoming=requests||[];
       const byId=new Map(socialDirectory.map(x=>[x.user_id,x]));
       modalRoot.innerHTML=`<div class="overlay" id="socialOverlay"><section class="modal" style="max-width:700px"><div class="modal-head"><h2>내 프로필 · 친구</h2><button class="close" data-close-modal>×</button></div><div class="modal-body">
-      <div class="economy-card"><div style="font-size:11px;color:#8fb4d2">내 GAMEHUB 아이디 · 로그인 이메일 · 변경 불가</div><div style="font-size:22px;font-weight:900;margin:5px 0 12px">${escapeHTML(currentUser().email||"이메일 정보 없음")}</div><div class="form-group"><label>닉네임 변경</label><input class="field" id="socialNickname" value="${escapeHTML(socialProfile.display_name)}" maxlength="20"><small style="color:#91a9bd">첫 변경 무료, 이후 25토큰</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn green small" id="saveSocialNickname">닉네임 저장</button></div></div>
+      <div class="gh-profile-editor">
+        <div class="gh-profile-identity"><div class="gh-avatar-preview">${myProfile.avatar_url?'<img src="'+escapeHTML(myProfile.avatar_url)+'" alt="프로필 이미지">':'<span>👤</span>'}</div><div><div class="gh-eyebrow">MY GAMEHUB PROFILE</div><b>${escapeHTML(myProfile.nickname||socialProfile.display_name)}</b><div class="gh-email">${escapeHTML(currentUser().email||'이메일 정보 없음')}</div><div class="gh-id-label">로그인 이메일 · 계정 식별용</div></div></div>
+        <div class="form-grid"><div class="form-group full"><label for="profileAvatarUrl">프로필 이미지 URL</label><input class="field" id="profileAvatarUrl" type="url" maxlength="500" value="${escapeHTML(myProfile.avatar_url||'')}" placeholder="https://example.com/avatar.png"><small>이미지 주소만 저장합니다. 외부 URL은 해당 사이트 정책에 따라 표시되지 않을 수 있습니다.</small></div><div class="form-group full"><label for="profileBio">자기소개</label><textarea class="field" id="profileBio" maxlength="240" rows="3" placeholder="나를 소개해 보세요.">${escapeHTML(myProfile.bio||'')}</textarea><small>최대 240자</small></div></div>
+        <div class="gh-profile-actions"><button class="btn green small" id="saveExtendedProfile">프로필 저장</button><span>닉네임 변경은 기존 정책대로 첫 1회 무료, 이후 25토큰</span></div>
+        <div class="form-group" style="margin-top:15px"><label>닉네임 변경</label><div class="gh-nickname-row"><input class="field" id="socialNickname" value="${escapeHTML(socialProfile.display_name)}" maxlength="20"><button class="btn small" id="saveSocialNickname">닉네임 저장</button></div><small>첫 변경 무료, 이후 25토큰</small></div>
+      </div>
+      <div class="gh-stat-grid">
+        <div class="gh-stat"><b>${Number(myProfile.play_count||0)}</b><small>검증된 플레이</small></div><div class="gh-stat"><b>${Number(myProfile.game_count||0)}</b><small>등록 게임</small></div><div class="gh-stat"><b>${Number(myProfile.review_count||0)}</b><small>작성 리뷰</small></div><div class="gh-stat"><b>${Number(myProfile.friend_count||0)}</b><small>친구</small></div>
+      </div>
+      <section class="gh-section"><div class="gh-section-head"><h3>내 업적</h3><span>${unlockedMap.size}/${(achievementCatalog||[]).length} 달성</span></div><div class="gh-achievement-grid">${achievementHtml||'<p>업적이 없습니다.</p>'}</div></section>
+      <section class="gh-section"><div class="gh-section-head"><h3>내가 등록한 게임</h3><span>${(myProfile.games||[]).length}개</span></div><div class="gh-profile-games">${(myProfile.games||[]).map(g=>{const cover=Array.isArray(g.screenshot_urls)&&g.screenshot_urls.length?shotUrl(g.screenshot_urls[0]):'';return `<button class="gh-profile-game" data-open-profile-game="${g.id}">${cover?'<img src="'+escapeHTML(cover)+'" alt="">':'<span>🎮</span>'}<b>${escapeHTML(g.title)}</b><small>${escapeHTML(g.category||'기타')}</small></button>`;}).join('')||'<p>아직 공개한 게임이 없습니다.</p>'}</div></section>
       <h3 style="font-size:14px">친구 요청 ${incoming.length?`(${incoming.length})`:''}</h3>${incoming.length?incoming.map(r=>{const u=byId.get(r.sender_id);return `<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${escapeHTML(u?.display_name||'GAMEHUB 사용자')} </span><span><button class="btn green small" data-friend-accept="${r.id}">수락</button> <button class="btn ghost small" data-friend-decline="${r.id}">거절</button></span></div>`}).join(''):'<p style="color:#91a9bd;font-size:12px">받은 친구 요청이 없습니다.</p>'}
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px"><h3 style="font-size:14px;margin:0">친구 찾아보기 · 가입자 ${socialDirectory.length}명</h3><button class="btn small" id="sendAllFriendRequests">전체에게 친구 요청 보내기</button></div><p style="font-size:11px;color:#91a9bd">온라인 여부와 현재 플레이 중인 게임을 표시합니다. 이미 친구이거나 요청을 보낸 사용자에게는 중복 요청하지 않습니다.</p>
-      <div style="display:grid;gap:8px;margin-top:10px">${socialDirectory.map(u=>`<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><div><b>${escapeHTML(u.display_name)}</b><div style="font-size:11px;color:${u.online?'#a4d007':'#8194a6'};margin-top:4px">${u.online?'● 온라인':'○ 오프라인'}${u.current_game_title?' · 🎮 '+escapeHTML(u.current_game_title):''}</div></div><div>${u.friend_status==='friend'?'<span style="color:#a4d007;font-size:11px">친구</span>':u.friend_status==='sent'?'<span style="color:#91a9bd;font-size:11px">요청 보냄</span>':u.friend_status==='received'?'<span style="color:#f4c95d;font-size:11px">요청 받음</span>':`<button class="btn small" data-friend-send="${u.user_id}">친구 추가</button>`}</div></div>`).join('')||'<p style="color:#91a9bd">아직 가입한 다른 사용자가 없습니다.</p>'}</div>
+      <div style="display:grid;gap:8px;margin-top:10px">${socialDirectory.map(u=>`<div class="community-post gh-friend-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><div><b>${escapeHTML(u.display_name)}</b><div style="font-size:11px;color:${u.online?'#a4d007':'#8194a6'};margin-top:4px">${u.online?'● 온라인':'○ 오프라인'}${u.current_game_title?' · 🎮 '+escapeHTML(u.current_game_title):''}</div><button class="gh-link-button" data-view-profile="${u.user_id}">프로필 보기</button></div><div>${u.friend_status==='friend'?'<span style="color:#a4d007;font-size:11px">친구</span>':u.friend_status==='sent'?'<span style="color:#91a9bd;font-size:11px">요청 보냄</span>':u.friend_status==='received'?'<span style="color:#f4c95d;font-size:11px">요청 받음</span>':`<button class="btn small" data-friend-send="${u.user_id}">친구 추가</button>`}</div></div>`).join('')||'<p style="color:#91a9bd">아직 가입한 다른 사용자가 없습니다.</p>'}</div>
       </div></section></div>`;
     } catch(e){showToast('프로필을 불러오지 못했습니다: '+(e.message||''));}
   }
+  async function openPublicProfile(userId) {
+    try{
+      const {data,error}=await client.rpc('gamehub_get_public_profile',{p_user_id:userId});
+      if(error) throw error;
+      const p=data||{};
+      modalRoot.innerHTML=`<div class="overlay" id="publicProfileOverlay"><section class="modal" style="max-width:620px"><div class="modal-head"><h2>플레이어 프로필</h2><button class="close" data-close-modal>×</button></div><div class="modal-body">
+        <div class="gh-public-hero"><div class="gh-avatar-preview">${p.avatar_url?'<img src="'+escapeHTML(p.avatar_url)+'" alt="프로필 이미지">':'<span>👤</span>'}</div><div><div class="gh-eyebrow">GAMEHUB PLAYER</div><h3>${escapeHTML(p.nickname||'플레이어')}</h3><p>${escapeHTML(p.bio||'자기소개가 없습니다.')}</p><small>가입일 ${p.joined_at?dateText(p.joined_at):'-'}</small></div></div>
+        <div class="gh-stat-grid"><div class="gh-stat"><b>${Number(p.play_count||0)}</b><small>검증된 플레이</small></div><div class="gh-stat"><b>${Number(p.game_count||0)}</b><small>등록 게임</small></div><div class="gh-stat"><b>${Number(p.review_count||0)}</b><small>작성 리뷰</small></div><div class="gh-stat"><b>${Number(p.friend_count||0)}</b><small>친구</small></div></div>
+        <section class="gh-section"><div class="gh-section-head"><h3>등록한 게임</h3><span>${(p.games||[]).length}개</span></div><div class="gh-profile-games">${(p.games||[]).map(g=>{const cover=Array.isArray(g.screenshot_urls)&&g.screenshot_urls.length?shotUrl(g.screenshot_urls[0]):'';return `<button class="gh-profile-game" data-open-profile-game="${g.id}">${cover?'<img src="'+escapeHTML(cover)+'" alt="">':'<span>🎮</span>'}<b>${escapeHTML(g.title)}</b><small>${escapeHTML(g.category||'기타')}</small></button>`;}).join('')||'<p>공개된 게임이 없습니다.</p>'}</div></section>
+      </div></section></div>`;
+    }catch(err){showToast('프로필을 불러오지 못했습니다: '+(err.message||''));}
+  }
+
   async function showAttendancePopup() {
     if(attendancePopupShown||!currentUser()||!walletInfo||walletInfo.attendanceClaimed) return;
     attendancePopupShown=true;
@@ -978,6 +1036,20 @@
     const decline=e.target.closest('[data-friend-decline]');
     if(decline){try{const {error}=await client.rpc('gamehub_respond_friend_request',{p_request_id:decline.dataset.friendDecline,p_accept:false});if(error)throw error;await openSocial();}catch(err){showToast(err.message||'요청 처리 실패');}return;}
     if(e.target.closest('#sendAllFriendRequests')){const targets=socialDirectory.filter(x=>x.friend_status==='none');if(!targets.length){showToast('새로 요청할 사용자가 없습니다.');return;}if(!confirm(`${targets.length}명에게 친구 요청을 보낼까요?`))return;let sent=0;for(const u of targets){const {error}=await client.rpc('gamehub_send_friend_request',{p_receiver:u.user_id});if(!error)sent++;}showToast(`${sent}명에게 친구 요청을 보냈습니다.`);await openSocial();return;}
+    if(e.target.closest('#saveExtendedProfile')){
+      try{
+        const avatar=document.getElementById('profileAvatarUrl')?.value.trim()||null;
+        const bio=document.getElementById('profileBio')?.value.trim()||'';
+        const {error}=await client.rpc('gamehub_update_profile',{p_avatar_url:avatar,p_bio:bio});
+        if(error) throw error;
+        await refreshSocialProfile(); await openSocial(); showToast('프로필을 저장했습니다.');
+      }catch(err){showToast('프로필 저장 실패: '+(err.message||''));}
+      return;
+    }
+    const viewProfile=e.target.closest('[data-view-profile]');
+    if(viewProfile){await openPublicProfile(viewProfile.dataset.viewProfile);return;}
+    const openProfileGame=e.target.closest('[data-open-profile-game]');
+    if(openProfileGame){const gid=openProfileGame.dataset.openProfileGame;modalRoot.innerHTML='';openGame(gid);return;}
     if(e.target.closest('#saveSocialNickname')){try{const name=document.getElementById('socialNickname').value.trim();const {data,error}=await client.rpc('gamehub_change_nickname',{p_display_name:name});if(error)throw error;await refreshWallet();await openSocial();showToast(data?.[0]?.charged_tokens?`닉네임 변경 완료 · 25토큰 사용`:'첫 닉네임 변경을 무료로 완료했습니다.');}catch(err){showToast(err.message||'닉네임 변경 실패');}return;}
     const walletActionButton=e.target.closest('[data-wallet-action]');
     if(walletActionButton){handleWalletAction(walletActionButton.dataset.walletAction,walletActionButton.dataset.cosmeticId||'');return;}
