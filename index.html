@@ -17,6 +17,7 @@
 /* Developer center */
 .dev-hero{background:linear-gradient(115deg,#213c55,#172638);border:1px solid #3b5b77;padding:24px;margin-bottom:18px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.dev-hero h1{font-size:25px;margin:5px 0 8px}.dev-hero p{font-size:12px;color:#a9bfd2;margin:0;line-height:1.6}.dev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0 24px}.dev-stat{background:#1b2d40;border:1px solid #334d65;padding:16px;border-radius:4px}.dev-stat small{display:block;color:#8faac1;font-size:11px;margin-bottom:8px}.dev-stat strong{font-size:22px;color:#f0f6fb}.dev-game-list{display:grid;gap:10px}.dev-game{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:14px;background:#1a2b3d;border:1px solid #304a62;padding:11px;border-radius:4px}.dev-game-cover{width:76px;height:58px;border-radius:3px;overflow:hidden;background:#263f56;display:grid;place-items:center;font-size:25px}.dev-game-cover img{width:100%;height:100%;object-fit:cover}.dev-game h3{font-size:14px;margin:0 0 5px}.dev-game p{font-size:11px;color:#91a9bd;margin:0;line-height:1.5}.dev-game-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.dev-note{font-size:11px;color:#91a9bd;line-height:1.6;background:#142436;border:1px solid #304b64;padding:12px;margin-top:18px;border-radius:3px}
 .gh-collection-card{margin:0 0 14px}.gh-collection-games{display:grid;gap:7px;margin-top:15px}.gh-collection-game{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#1d3043;border:1px solid #2a4157}.gh-collection-game>button:first-child{flex:1;text-align:left;border:0;background:none;color:#e5f0f8;cursor:pointer}.gh-collection-game small{display:block;color:#91a9bd;margin-top:4px;font-size:11px}.gh-collection-assign{display:grid;gap:7px}.gh-collection-assign-item{display:flex;gap:10px;align-items:center;padding:12px;background:#1d3043;border:1px solid #2a4157;color:#e5f0f8;text-align:left;cursor:pointer}.gh-collection-assign-item small{margin-left:auto;color:#91a9bd}.gh-analytics-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:16px 0}.gh-analytics-grid .dev-stat strong{font-size:18px}
+.gh-analytics-section{margin-top:24px}.gh-analytics-section>h3{margin:0 0 10px}.gh-launch-chart{width:100%;overflow:hidden;background:#17293a;border:1px solid #2a4055;border-radius:12px;padding:10px}.gh-launch-chart svg{display:block;width:100%;height:auto}.gh-sales-scroll{overflow-x:auto;max-width:100%;border:1px solid #2a4055;border-radius:10px}.gh-sales-table{width:100%;min-width:780px;border-collapse:collapse;font-size:12px}.gh-sales-table th,.gh-sales-table td{padding:11px 12px;border-bottom:1px solid #2a4055;text-align:left;white-space:nowrap}.gh-sales-table th{color:#91a9bd;background:#17293a}.gh-sales-table td small{display:block;color:#91a9bd;font-size:10px;margin-top:3px}.gh-sales-table .gh-number{text-align:right;font-variant-numeric:tabular-nums}.gh-sales-table .gh-earned{color:#75d7b0;font-weight:700}.gh-buyer-id{font-family:monospace}
 @media(max-width:760px){.dev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dev-game{grid-template-columns:58px minmax(0,1fr)}.dev-game-cover{width:58px;height:52px}.dev-game-actions{grid-column:1/-1;justify-content:flex-start}}
 
 .community-ticker{height:34px;display:flex;align-items:center;gap:12px;overflow:hidden;border-top:1px solid #263c50;background:#101c29;padding:0 14px;cursor:pointer}
@@ -799,20 +800,53 @@
     }
   }
 
+
+  function buildDeveloperLaunchChart(series){
+    const rows=Array.isArray(series)?series:[];
+    if(!rows.length)return '<div class="gh-home-empty">아직 실행 기록이 없습니다.</div>';
+    const W=920,H=270,L=52,R=24,T=20,B=42,plotW=W-L-R,plotH=H-T-B;
+    const values=rows.map(r=>Math.max(0,Number(r.launch_count)||0));
+    const max=Math.max(1,...values),top=Math.ceil(max/4)*4||1;
+    const x=i=>L+(rows.length<=1?plotW/2:i/(rows.length-1)*plotW);
+    const y=v=>T+plotH-(v/top)*plotH;
+    const points=values.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+    const grid=[0,1,2,3,4].map(i=>{
+      const val=top*i/4,yy=y(val);
+      return '<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#2a4055" stroke-width="1"/><text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end" fill="#91a9bd" font-size="11">'+Math.round(val)+'</text>';
+    }).join('');
+    const labelIndexes=[...new Set([0,Math.floor((rows.length-1)/4),Math.floor((rows.length-1)/2),Math.floor((rows.length-1)*3/4),rows.length-1])];
+    const labels=labelIndexes.map(i=>{
+      const d=String(rows[i].launch_date||'').slice(5);
+      return '<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle" fill="#91a9bd" font-size="11">'+escapeHTML(d)+'</text>';
+    }).join('');
+    const dots=values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="#75d7b0"><title>'+escapeHTML(String(rows[i].launch_date||''))+' · '+v+'회</title></circle>').join('');
+    return '<div class="gh-launch-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="날짜별 게임 실행 횟수 그래프">'+grid+'<polyline points="'+points+'" fill="none" stroke="#75d7b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg></div>';
+  }
+  function formatDeveloperDate(value){
+    const d=new Date(value);
+    return Number.isNaN(d.getTime())?'날짜 확인 불가':d.toLocaleString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  }
+
   async function loadDeveloperAnalytics(days){
     const root=document.getElementById('developerAnalytics');if(!root||!currentUser())return;
     developerStatsDays=days||0;
     const requestId=++developerStatsRequest;
-    root.innerHTML='<div class="gh-home-panel"><div class="gh-home-empty">게임 실행·판매 통계를 집계하는 중…</div></div>';
-    const result=await client.rpc('gamehub_get_my_developer_stats',{p_days:developerStatsDays});
+    root.innerHTML='<div class="gh-home-panel"><div class="gh-home-empty">판매 내역과 플레이 기록을 불러오는 중…</div></div>';
+    const [statsResult,salesResult,seriesResult]=await Promise.all([
+      client.rpc('gamehub_get_my_developer_stats',{p_days:developerStatsDays}),
+      client.rpc('gamehub_get_my_developer_sales',{p_days:developerStatsDays}),
+      client.rpc('gamehub_get_my_developer_launch_series',{p_days:developerStatsDays})
+    ]);
     if(requestId!==developerStatsRequest)return;
-    if(result.error){
-      console.error('개발자 통계 RPC:',result.error);
-      if(root.isConnected)root.innerHTML='<div class="reviews"><h3>통계를 불러오지 못했습니다.</h3><p style="color:#a9bfd2;font-size:12px">'+escapeHTML(result.error.message||'권한 또는 네트워크 오류')+'</p></div>';
+    if(statsResult.error){
+      console.error('개발자 통계 RPC:',statsResult.error);
+      if(root.isConnected)root.innerHTML='<div class="reviews"><h3>통계를 불러오지 못했습니다.</h3><p style="color:#a9bfd2;font-size:12px">'+escapeHTML(statsResult.error.message||'권한 또는 네트워크 오류')+'</p></div>';
       return;
     }
     if(!root.isConnected)return;
-    const rows=result.data||[];
+    const rows=statsResult.data||[],sales=salesResult.error?[]:(salesResult.data||[]),series=seriesResult.error?[]:(seriesResult.data||[]);
+    if(salesResult.error)console.error('판매 내역 불러오기:',salesResult.error);
+    if(seriesResult.error)console.error('플레이 그래프 불러오기:',seriesResult.error);
     const totals=rows.reduce((a,r)=>({
       launch:a.launch+Number(r.launch_count||0),wish:a.wish+Number(r.wishlist_count||0),
       reviews:a.reviews+Number(r.review_count||0),sales:a.sales+Number(r.sales_count||0),
@@ -825,9 +859,18 @@
     const statHtml=stats.map(x=>'<div class="dev-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
     const gameHtml=rows.map(r=>{
       const g=games.find(x=>x.id===r.game_id);
-      return '<article class="dev-game"><div><h3>'+escapeHTML(g?g.title:'게임')+'</h3><p>실행 '+Number(r.launch_count||0).toLocaleString('ko-KR')+'회 · 찜 '+Number(r.wishlist_count||0)+'개 · 리뷰 '+Number(r.review_count||0)+'개 · 평점 '+(Number(r.review_count||0)?Number(r.average_rating||0).toFixed(2):'—')+'</p><p>판매 '+Number(r.sales_count||0)+'건 · 제작자 적립 '+Number(r.creator_earned_tokens||0).toLocaleString('ko-KR')+'토큰</p></div></article>';
+      return '<article class="dev-game"><div><h3>'+escapeHTML(g?g.title:'게임')+'</h3><p>실행 '+Number(r.launch_count||0).toLocaleString('ko-KR')+'회 · 찜 '+Number(r.wishlist_count||0).toLocaleString('ko-KR')+'개 · 리뷰 '+Number(r.review_count||0).toLocaleString('ko-KR')+'개 · 평점 '+(Number(r.review_count||0)?Number(r.average_rating||0).toFixed(2):'—')+'</p><p>판매 '+Number(r.sales_count||0).toLocaleString('ko-KR')+'건 · 총 판매 '+Number(r.gross_tokens||0).toLocaleString('ko-KR')+'토큰 · 제작자 적립 '+Number(r.creator_earned_tokens||0).toLocaleString('ko-KR')+'토큰</p></div></article>';
     }).join('')||'<div class="gh-home-empty">집계할 등록 게임이 없습니다.</div>';
-    root.innerHTML='<section class="reviews"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">개발자 통계</h3><small style="color:#8fa8bd">서버 실행 기록과 구매 내역 기준 · '+period+'</small></div><select id="developerStatsPeriod" class="field" style="width:auto"><option value="0" '+(developerStatsDays===0?'selected':'')+'>전체 기간</option><option value="7" '+(developerStatsDays===7?'selected':'')+'>최근 7일</option><option value="30" '+(developerStatsDays===30?'selected':'')+'>최근 30일</option><option value="90" '+(developerStatsDays===90?'selected':'')+'>최근 90일</option></select></div><div class="dev-stats gh-analytics-grid">'+statHtml+'</div><div class="dev-game-list">'+gameHtml+'</div><p class="dev-note">실행 수는 서버 실행 이벤트 기준입니다. 외부 링크 게임은 로그인한 사용자의 실행만 집계되며 비로그인 실행은 포함되지 않습니다. 토큰 판매는 구매 기록 기준이며 현금 수익이나 출금 가능 금액을 뜻하지 않습니다.</p></section>';
+    const salesHtml=sales.map(p=>'<tr><td>'+escapeHTML(p.game_title||'삭제된 게임')+'</td><td><b>'+escapeHTML(p.buyer_nickname||'알 수 없는 사용자')+'</b><small class="gh-buyer-id">'+escapeHTML(p.buyer_gamehub_id||'')+'</small></td><td class="gh-number">'+Number(p.price_tokens||0).toLocaleString('ko-KR')+' 🪙</td><td class="gh-number">'+Number(p.platform_fee||0).toLocaleString('ko-KR')+' 🪙</td><td class="gh-number gh-earned">'+Number(p.creator_earning||0).toLocaleString('ko-KR')+' 🪙</td><td>'+escapeHTML(formatDeveloperDate(p.purchased_at))+'</td></tr>').join('');
+    const salesTable=salesResult.error
+      ?'<div class="gh-home-empty">구매 내역 오류: '+escapeHTML(salesResult.error.message||'조회 실패')+'</div>'
+      :salesHtml
+        ?'<div class="gh-sales-scroll"><table class="gh-sales-table"><thead><tr><th>게임</th><th>구매자</th><th>결제 금액</th><th>플랫폼 수수료</th><th>내 적립</th><th>구매 시각</th></tr></thead><tbody>'+salesHtml+'</tbody></table></div><p class="dev-note">최근 구매 '+sales.length+'건을 표시합니다. 구매자 이메일은 개인정보 보호를 위해 표시하지 않습니다.</p>'
+        :'<div class="gh-home-empty">선택한 기간에 구매 내역이 없습니다.</div>';
+    const chart=seriesResult.error
+      ?'<div class="gh-home-empty">플레이 그래프 오류: '+escapeHTML(seriesResult.error.message||'조회 실패')+'</div>'
+      :buildDeveloperLaunchChart(series);
+    root.innerHTML='<section class="reviews"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">개발자 통계</h3><small style="color:#8fa8bd">서버 실행 기록과 구매 내역 기준 · '+period+'</small></div><select id="developerStatsPeriod" class="field" style="width:auto"><option value="0" '+(developerStatsDays===0?'selected':'')+'>전체 기간</option><option value="7" '+(developerStatsDays===7?'selected':'')+'>최근 7일</option><option value="30" '+(developerStatsDays===30?'selected':'')+'>최근 30일</option><option value="90" '+(developerStatsDays===90?'selected':'')+'>최근 90일</option></select></div><div class="dev-stats gh-analytics-grid">'+statHtml+'</div><div class="gh-analytics-section"><h3>일별 플레이 추이</h3><p class="dev-note">하루 동안 내 게임이 실행된 횟수입니다. 사용자 수나 플레이 시간과는 다른 지표입니다.</p>'+chart+'</div><div class="gh-analytics-section"><h3>게임별 성과</h3><div class="dev-game-list">'+gameHtml+'</div></div><div class="gh-analytics-section"><h3>최근 구매 내역</h3>'+salesTable+'</div><p class="dev-note">외부 링크 게임은 로그인한 사용자의 실행만 집계됩니다. 구매 내역은 결제 기록에 저장된 토큰 금액과 실제 제작자 적립액을 사용합니다. 현금 수익이나 출금 가능 금액을 뜻하지 않습니다.</p></section>';
   }
 
   function render() {
