@@ -236,6 +236,62 @@
     if(error) throw error;
     socialProfile=data;
   }
+  async function refreshWishlist() {
+    if(!currentUser()){wishlistIds=new Set();return;}
+    const {data,error}=await client.from('gamehub_wishlist').select('game_id').eq('user_id',currentUser().id);
+    if(error) throw error;
+    wishlistIds=new Set((data||[]).map(x=>x.game_id));
+  }
+  async function refreshNotificationBadge() {
+    const badge=document.getElementById('notificationCount');
+    if(!badge||!currentUser()){if(badge)badge.hidden=true;return;}
+    const {count,error}=await client.from('gamehub_notifications').select('id',{count:'exact',head:true}).is('read_at',null);
+    if(error){console.warn('알림 개수:',error.message);return;}
+    badge.textContent=String(count||0);badge.hidden=!count;
+  }
+  async function openNotifications() {
+    if(!currentUser()){openAuth('signin');return;}
+    try{
+      const {data,error}=await client.from('gamehub_notifications').select('id,type,title,body,game_id,actor_id,created_at,read_at').order('created_at',{ascending:false}).limit(50);
+      if(error)throw error;
+      const rows=data||[];
+      modalRoot.innerHTML=\`<div class="overlay" id="notificationsOverlay"><section class="modal" style="max-width:620px"><div class="modal-head"><h2>알림</h2><div><button class="btn ghost small" id="markAllNotificationsRead">모두 읽음</button> <button class="close" data-close-modal>×</button></div></div><div class="modal-body"><div class="gh-notification-list">\${rows.map(n=>\`<button class="gh-notification-item \${n.read_at?'read':'unread'}" data-notification-id="\${n.id}" data-notification-game="\${n.game_id||''}"><span class="gh-notification-icon">\${n.type==='message'?'💬':'♡'}</span><span class="gh-notification-copy"><b>\${escapeHTML(n.title)}</b><small>\${escapeHTML(n.body)}</small><time>\${dateText(n.created_at)}</time></span>\${n.read_at?'':'<i></i>'}</button>\`).join('')||'<p class="empty-state">새 알림이 없습니다.</p>'}</div></div></section></div>\`;
+    }catch(err){showToast('알림을 불러오지 못했습니다: '+(err.message||''));}
+  }
+  async function openWishlist() {
+    if(!currentUser()){openAuth('signin');return;}
+    try{
+      const {data,error}=await client.from('gamehub_wishlist').select('game_id,created_at').eq('user_id',currentUser().id).order('created_at',{ascending:false});
+      if(error)throw error;
+      const rows=(data||[]).map(x=>getGame(x.game_id)).filter(Boolean);
+      modalRoot.innerHTML=\`<div class="overlay" id="wishlistOverlay"><section class="modal" style="max-width:680px"><div class="modal-head"><h2>찜 목록</h2><button class="close" data-close-modal>×</button></div><div class="modal-body"><div class="gh-wishlist-grid">\${rows.map(g=>\`<article class="gh-wishlist-card"><button class="gh-wishlist-open" data-wishlist-open="\${g.id}"><b>\${escapeHTML(g.title)}</b><small>\${g.priceTokens>0?'🪙 '+g.priceTokens+' 토큰':'무료'} · \${escapeHTML(g.category||'기타')}</small></button><button class="btn ghost small" data-wishlist-remove="\${g.id}">찜 해제</button></article>\`).join('')||'<p class="empty-state">아직 찜한 게임이 없습니다.</p>'}</div></div></section></div>\`;
+    }catch(err){showToast('찜 목록을 불러오지 못했습니다: '+(err.message||''));}
+  }
+  async function openChat(userId,userName) {
+    if(!currentUser()){openAuth('signin');return;}
+    if(!socialDirectory.length){const {data,error}=await client.rpc('gamehub_social_directory');if(error){showToast('친구 정보를 불러오지 못했습니다.');return;}socialDirectory=data||[];}
+    const friend=socialDirectory.find(x=>x.user_id===userId);
+    if(!friend||friend.friend_status!=='friend'){showToast('친구와만 메시지를 주고받을 수 있습니다.');return;}
+    activeChatUser={id:userId,name:userName||friend.display_name};
+    if(chatRefreshTimer)clearInterval(chatRefreshTimer);
+    modalRoot.innerHTML=\`<div class="overlay" id="chatOverlay"><section class="modal gh-chat-modal"><div class="modal-head"><h2>💬 \${escapeHTML(activeChatUser.name)}</h2><button class="close" data-close-modal>×</button></div><div class="modal-body"><div id="chatMessages" class="gh-chat-messages"><p class="empty-state">메시지를 불러오는 중...</p></div><form id="chatForm" class="gh-chat-form"><textarea id="chatMessageInput" maxlength="2000" rows="2" placeholder="메시지를 입력하세요. (최대 2,000자)" required></textarea><button class="btn green" type="submit">보내기</button></form><small class="gh-chat-note">친구 관계인 사용자끼리만 대화할 수 있습니다. 메시지는 서버에 저장됩니다.</small></div></section></div>\`;
+    await loadChatMessages();
+    chatRefreshTimer=setInterval(()=>loadChatMessages(true),5000);
+  }
+  async function loadChatMessages(silent=false) {
+    if(!activeChatUser||!currentUser())return;
+    const peer=activeChatUser.id, me=currentUser().id;
+    const filter=\`and(sender_id.eq.\${me},receiver_id.eq.\${peer}),and(sender_id.eq.\${peer},receiver_id.eq.\${me})\`;
+    const {data,error}=await client.from('gamehub_messages').select('id,sender_id,receiver_id,body,created_at,read_at').or(filter).order('created_at',{ascending:false}).limit(200);
+    if(error){if(!silent)showToast('대화 불러오기 실패: '+error.message);return;}
+    const messages=(data||[]).reverse();
+    const box=document.getElementById('chatMessages');if(!box)return;
+    box.innerHTML=messages.map(m=>\`<div class="gh-chat-bubble \${m.sender_id===me?'mine':'theirs'}"><p>\${escapeHTML(m.body)}</p><time>\${new Date(m.created_at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}\${m.sender_id===me?(m.read_at?' · 읽음':' · 전송됨'):''}</time></div>\`).join('')||'<p class="empty-state">아직 메시지가 없습니다. 먼저 인사해 보세요!</p>';
+    box.scrollTop=box.scrollHeight;
+    const unread=messages.filter(m=>m.receiver_id===me&&!m.read_at).map(m=>m.id);
+    if(unread.length){const {error:readError}=await client.from('gamehub_messages').update({read_at:new Date().toISOString()}).in('id',unread);if(readError)console.warn('읽음 처리:',readError.message);}
+    await refreshNotificationBadge();
+  }
   async function pingPresence(gameId=playingGameId) {
     if(!currentUser()) return;
     const {error}=await client.rpc('gamehub_presence_ping',{p_game_id:gameId||null});
