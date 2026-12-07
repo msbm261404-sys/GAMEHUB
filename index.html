@@ -770,6 +770,35 @@
     if(result.error)showToast('컬렉션 변경 실패: '+result.error.message);
     else{await openAddToCollection(gameId);if(page==='collections')await loadCollections();}
   }
+
+  async function handleCollectionAction(action,id,collectionId){
+    if(!currentUser())return;
+    const collection=collectionRows.find(x=>x.id===(action==='remove'?collectionId:id));
+    if(!collection)return;
+    if(action==='edit'){
+      const name=prompt('새 컬렉션 이름을 입력하세요.',collection.name);
+      if(name===null)return;
+      const clean=name.trim();
+      if(!clean||clean.length>40){showToast('이름은 1~40자로 입력해 주세요.');return;}
+      const result=await client.from('gamehub_collections').update({name:clean,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUser().id);
+      if(result.error)showToast('이름 변경 실패: '+result.error.message);
+      else{await loadCollections();showToast('컬렉션 이름을 변경했습니다.');}
+    }else if(action==='visibility'){
+      const result=await client.from('gamehub_collections').update({is_public:!collection.is_public,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',currentUser().id);
+      if(result.error)showToast('공개 설정 변경 실패: '+result.error.message);
+      else{await loadCollections();showToast(collection.is_public?'비공개로 변경했습니다.':'공개 컬렉션으로 전환했습니다.');}
+    }else if(action==='delete'){
+      if(!confirm('"'+collection.name+'" 컬렉션을 삭제할까요? 게임 자체는 삭제되지 않습니다.'))return;
+      const result=await client.from('gamehub_collections').delete().eq('id',id).eq('user_id',currentUser().id);
+      if(result.error)showToast('삭제 실패: '+result.error.message);
+      else{await loadCollections();showToast('컬렉션을 삭제했습니다.');}
+    }else if(action==='remove'){
+      const result=await client.from('gamehub_collection_games').delete().eq('collection_id',collectionId).eq('game_id',id);
+      if(result.error)showToast('게임 제거 실패: '+result.error.message);
+      else{await loadCollections();showToast('컬렉션에서 게임을 제거했습니다.');}
+    }
+  }
+
   async function loadDeveloperAnalytics(days){
     const root=document.getElementById('developerAnalytics');if(!root||!currentUser())return;
     developerStatsDays=days||0;
@@ -1312,7 +1341,7 @@
     if(target.dataset.viewProfile){openPublicProfile(target.dataset.viewProfile);return;}
     if(target.dataset.homeCommunity){page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});return;}
     if(target.dataset.homeRefresh){loadHomeInsights().catch(err=>showToast('새로고침 실패: '+(err.message||'')));return;}
-    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'collection-add':openAddToCollection(id);break;case'collections-refresh':loadCollections();break;case'edit-game':openEditGame(id);break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'report-game':openGameReport(id);break;case'library':toggleLibrary(id);break;case'wishlist-toggle':(async()=>{if(!currentUser()){openAuth('signin');return;}try{if(wishlistIds.has(id)){const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)throw error;wishlistIds.delete(id);showToast('찜 목록에서 제거했습니다.');}else{const {error}=await client.from('gamehub_wishlist').insert({user_id:currentUser().id,game_id:id});if(error)throw error;wishlistIds.add(id);showToast('찜 목록에 추가했습니다.');}renderDetail();}catch(err){showToast('찜 변경 실패: '+(err.message||''));}})();break;case'buy-game':purchaseGame(id);break;}return;}
+    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'collection-add':openAddToCollection(id);break;case'collections-refresh':loadCollections();break;case'collection-edit':handleCollectionAction('edit',id);break;case'collection-visibility':handleCollectionAction('visibility',id);break;case'collection-delete':handleCollectionAction('delete',id);break;case'collection-remove':handleCollectionAction('remove',id,target.dataset.collectionId);break;case'edit-game':openEditGame(id);break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'report-game':openGameReport(id);break;case'library':toggleLibrary(id);break;case'wishlist-toggle':(async()=>{if(!currentUser()){openAuth('signin');return;}try{if(wishlistIds.has(id)){const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)throw error;wishlistIds.delete(id);showToast('찜 목록에서 제거했습니다.');}else{const {error}=await client.from('gamehub_wishlist').insert({user_id:currentUser().id,game_id:id});if(error)throw error;wishlistIds.add(id);showToast('찜 목록에 추가했습니다.');}renderDetail();}catch(err){showToast('찜 변경 실패: '+(err.message||''));}})();break;case'buy-game':purchaseGame(id);break;}return;}
     if(target.dataset.category){activeCategory=target.dataset.category;render();return;}
     if(target.dataset.shot!==undefined){detailImageIndex=Number(target.dataset.shot)||0;renderDetail();return;}
     if(target.dataset.rating){selectedReviewRating=Number(target.dataset.rating);const picker=target.parentElement;picker.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.rating)<=selectedReviewRating));return;}
