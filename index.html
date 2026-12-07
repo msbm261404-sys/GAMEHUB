@@ -316,6 +316,9 @@
       if(myProfileError) throw myProfileError;
       const {data:achievementCatalog,error:catalogError}=await client.from('gamehub_achievement_catalog').select('id,title,description,icon,points,sort_order').order('sort_order');
       if(catalogError) throw catalogError;
+      const {data:recentPlays,error:recentPlaysError}=await client.rpc('gamehub_get_my_recent_plays',{p_limit:10});
+      if(recentPlaysError) throw recentPlaysError;
+      const recentPlayHtml=(recentPlays||[]).map(p=>{const game=getGame(p.game_id);const cover=game?.screenshots?.length?shotUrl(game.screenshots[0]):'';return `<button class="gh-profile-game" data-open-profile-game="${p.game_id}">${cover?'<img src="'+escapeHTML(cover)+'" alt="">':'<span>🎮</span>'}<b>${escapeHTML(p.game_title)}</b><small>${dateText(p.played_at)} · ${Number(p.play_count)}회 실행</small></button>`;}).join('');
       const {data:unlockedRows,error:unlockedError}=await client.from('gamehub_user_achievements').select('achievement_id,unlocked_at').eq('user_id',currentUser().id);
       if(unlockedError) throw unlockedError;
       const unlockedMap=new Map((unlockedRows||[]).map(x=>[x.achievement_id,x.unlocked_at]));
@@ -337,6 +340,7 @@
       <div class="gh-stat-grid">
         <div class="gh-stat"><b>${Number(myProfile.play_count||0)}</b><small>검증된 플레이</small></div><div class="gh-stat"><b>${Number(myProfile.game_count||0)}</b><small>등록 게임</small></div><div class="gh-stat"><b>${Number(myProfile.review_count||0)}</b><small>작성 리뷰</small></div><div class="gh-stat"><b>${Number(myProfile.friend_count||0)}</b><small>친구</small></div>
       </div>
+      <section class="gh-section"><div class="gh-section-head"><h3>최근 플레이</h3><span>보안 실행 기록 기준</span></div><div class="gh-profile-games">${recentPlayHtml||'<p>아직 기록된 게임 실행이 없습니다.</p>'}</div></section>
       <section class="gh-section"><div class="gh-section-head"><h3>내 업적</h3><span>${unlockedMap.size}/${(achievementCatalog||[]).length} 달성</span></div><div class="gh-achievement-grid">${achievementHtml||'<p>업적이 없습니다.</p>'}</div></section>
       <section class="gh-section"><div class="gh-section-head"><h3>내가 등록한 게임</h3><span>${(myProfile.games||[]).length}개</span></div><div class="gh-profile-games">${(myProfile.games||[]).map(g=>{const cover=Array.isArray(g.screenshot_urls)&&g.screenshot_urls.length?shotUrl(g.screenshot_urls[0]):'';return `<button class="gh-profile-game" data-open-profile-game="${g.id}">${cover?'<img src="'+escapeHTML(cover)+'" alt="">':'<span>🎮</span>'}<b>${escapeHTML(g.title)}</b><small>${escapeHTML(g.category||'기타')}</small></button>`;}).join('')||'<p>아직 공개한 게임이 없습니다.</p>'}</div></section>
       <h3 style="font-size:14px">친구 요청 ${incoming.length?`(${incoming.length})`:''}</h3>${incoming.length?incoming.map(r=>{const u=byId.get(r.sender_id);return `<div class="community-post" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${escapeHTML(u?.display_name||'GAMEHUB 사용자')} </span><span><button class="btn green small" data-friend-accept="${r.id}">수락</button> <button class="btn ghost small" data-friend-decline="${r.id}">거절</button></span></div>`}).join(''):'<p style="color:#91a9bd;font-size:12px">받은 친구 요청이 없습니다.</p>'}
