@@ -17,6 +17,7 @@
 /* Developer center */
 .dev-hero{background:linear-gradient(115deg,#213c55,#172638);border:1px solid #3b5b77;padding:24px;margin-bottom:18px;border-radius:5px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.dev-hero h1{font-size:25px;margin:5px 0 8px}.dev-hero p{font-size:12px;color:#a9bfd2;margin:0;line-height:1.6}.dev-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:15px 0 24px}.dev-stat{background:#1b2d40;border:1px solid #334d65;padding:16px;border-radius:4px}.dev-stat small{display:block;color:#8faac1;font-size:11px;margin-bottom:8px}.dev-stat strong{font-size:22px;color:#f0f6fb}.dev-game-list{display:grid;gap:10px}.dev-game{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:14px;background:#1a2b3d;border:1px solid #304a62;padding:11px;border-radius:4px}.dev-game-cover{width:76px;height:58px;border-radius:3px;overflow:hidden;background:#263f56;display:grid;place-items:center;font-size:25px}.dev-game-cover img{width:100%;height:100%;object-fit:cover}.dev-game h3{font-size:14px;margin:0 0 5px}.dev-game p{font-size:11px;color:#91a9bd;margin:0;line-height:1.5}.dev-game-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.dev-note{font-size:11px;color:#91a9bd;line-height:1.6;background:#142436;border:1px solid #304b64;padding:12px;margin-top:18px;border-radius:3px}
 .gh-collection-card{margin:0 0 14px}.gh-collection-games{display:grid;gap:7px;margin-top:15px}.gh-collection-game{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#1d3043;border:1px solid #2a4157}.gh-collection-game>button:first-child{flex:1;text-align:left;border:0;background:none;color:#e5f0f8;cursor:pointer}.gh-collection-game small{display:block;color:#91a9bd;margin-top:4px;font-size:11px}.gh-collection-assign{display:grid;gap:7px}.gh-collection-assign-item{display:flex;gap:10px;align-items:center;padding:12px;background:#1d3043;border:1px solid #2a4157;color:#e5f0f8;text-align:left;cursor:pointer}.gh-collection-assign-item small{margin-left:auto;color:#91a9bd}.gh-analytics-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:16px 0}.gh-analytics-grid .dev-stat strong{font-size:18px}
+.gh-launch-legend{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0;color:#a9bfd2;font-size:11px}.gh-launch-legend span{display:flex;align-items:center;gap:7px}.gh-launch-legend i{display:inline-block;width:18px;height:3px;border-radius:3px}.gh-legend-play{background:#75d7b0}.gh-legend-users{background:#82b5ff}
 .gh-analytics-section{margin-top:24px}.gh-analytics-section>h3{margin:0 0 10px}.gh-launch-chart{width:100%;overflow:hidden;background:#17293a;border:1px solid #2a4055;border-radius:12px;padding:10px}.gh-launch-chart svg{display:block;width:100%;height:auto}.gh-sales-scroll{overflow-x:auto;max-width:100%;border:1px solid #2a4055;border-radius:10px}.gh-sales-table{width:100%;min-width:780px;border-collapse:collapse;font-size:12px}.gh-sales-table th,.gh-sales-table td{padding:11px 12px;border-bottom:1px solid #2a4055;text-align:left;white-space:nowrap}.gh-sales-table th{color:#91a9bd;background:#17293a}.gh-sales-table td small{display:block;color:#91a9bd;font-size:10px;margin-top:3px}.gh-sales-table .gh-number{text-align:right;font-variant-numeric:tabular-nums}.gh-sales-table .gh-earned{color:#75d7b0;font-weight:700}.gh-buyer-id{font-family:monospace}
 @media(max-width:760px){.dev-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dev-game{grid-template-columns:58px minmax(0,1fr)}.dev-game-cover{width:58px;height:52px}.dev-game-actions{grid-column:1/-1;justify-content:flex-start}}
 
@@ -805,22 +806,21 @@
     const rows=Array.isArray(series)?series:[];
     if(!rows.length)return '<div class="gh-home-empty">아직 실행 기록이 없습니다.</div>';
     const W=920,H=270,L=52,R=24,T=20,B=42,plotW=W-L-R,plotH=H-T-B;
-    const values=rows.map(r=>Math.max(0,Number(r.launch_count)||0));
-    const max=Math.max(1,...values),top=Math.ceil(max/4)*4||1;
+    const plays=rows.map(r=>Math.max(0,Number(r.launch_count)||0));
+    const players=rows.map(r=>Math.max(0,Number(r.unique_players)||0));
+    const max=Math.max(1,...plays,...players),top=Math.ceil(max/4)*4||1;
     const x=i=>L+(rows.length<=1?plotW/2:i/(rows.length-1)*plotW);
     const y=v=>T+plotH-(v/top)*plotH;
-    const points=values.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+    const playPoints=plays.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+    const playerPoints=players.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
     const grid=[0,1,2,3,4].map(i=>{
       const val=top*i/4,yy=y(val);
       return '<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#2a4055" stroke-width="1"/><text x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end" fill="#91a9bd" font-size="11">'+Math.round(val)+'</text>';
     }).join('');
     const labelIndexes=[...new Set([0,Math.floor((rows.length-1)/4),Math.floor((rows.length-1)/2),Math.floor((rows.length-1)*3/4),rows.length-1])];
-    const labels=labelIndexes.map(i=>{
-      const d=String(rows[i].launch_date||'').slice(5);
-      return '<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle" fill="#91a9bd" font-size="11">'+escapeHTML(d)+'</text>';
-    }).join('');
-    const dots=values.map((v,i)=>'<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="#75d7b0"><title>'+escapeHTML(String(rows[i].launch_date||''))+' · '+v+'회</title></circle>').join('');
-    return '<div class="gh-launch-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="날짜별 게임 실행 횟수 그래프">'+grid+'<polyline points="'+points+'" fill="none" stroke="#75d7b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg></div>';
+    const labels=labelIndexes.map(i=>'<text x="'+x(i)+'" y="'+(H-12)+'" text-anchor="middle" fill="#91a9bd" font-size="11">'+escapeHTML(String(rows[i].launch_date||'').slice(5))+'</text>').join('');
+    const dots=rows.map((r,i)=>'<circle cx="'+x(i)+'" cy="'+y(plays[i])+'" r="3.2" fill="#75d7b0"><title>'+escapeHTML(String(r.launch_date||''))+' · 실행 '+plays[i]+'회</title></circle><circle cx="'+x(i)+'" cy="'+y(players[i])+'" r="3.2" fill="#82b5ff"><title>'+escapeHTML(String(r.launch_date||''))+' · 플레이어 '+players[i]+'명</title></circle>').join('');
+    return '<div class="gh-launch-legend"><span><i class="gh-legend-play"></i>실행 횟수</span><span><i class="gh-legend-users"></i>고유 플레이어</span></div><div class="gh-launch-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="날짜별 실행 횟수와 고유 플레이어 그래프">'+grid+'<polyline points="'+playPoints+'" fill="none" stroke="#75d7b0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+playerPoints+'" fill="none" stroke="#82b5ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+dots+labels+'</svg></div>';
   }
   function formatDeveloperDate(value){
     const d=new Date(value);
@@ -1398,6 +1398,7 @@
   });
   app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open-game]')){e.preventDefault();openGame(e.target.dataset.openGame);}});
   app.addEventListener('change',e=>{if(e.target.id==='sortSelect'){sortMode=e.target.value;render();}if(e.target.id==='developerStatsPeriod'){loadDeveloperAnalytics(Number(e.target.value)||0);}});
+  app.addEventListener('change',e=>{if(e.target.id==='developerStatsPeriod')loadDeveloperAnalytics(Number(e.target.value));});
   app.addEventListener('submit',e=>{if(e.target.id==='reviewForm')submitReview(e);if(e.target.id==='communityPostForm')submitCommunityPost(e);if(e.target.id==='collectionCreateForm'){e.preventDefault();createCollection(e);}});
   const communityTicker = document.getElementById('communityTicker');
   communityTicker.addEventListener('click',()=>{page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});});
