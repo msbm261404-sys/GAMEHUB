@@ -314,29 +314,33 @@
   }
   async function openSocial() {
     if(!currentUser()){openAuth('signin');return;}
+    modalRoot.innerHTML='<div class="overlay" id="socialOverlay"><section class="modal" style="max-width:700px"><div class="modal-head"><h2>내 프로필 · 친구</h2><button class="close" data-close-modal>×</button></div><div class="modal-body" style="text-align:center;padding:38px 20px;color:#a9bfd2">프로필 정보를 불러오는 중…</div></section></div>';
     try {
-      await refreshSocialProfile();
-      const {data,error}=await client.rpc('gamehub_social_directory');
-      if(error) throw error;
-      socialDirectory=data||[];
-      const {error:syncError}=await client.rpc('gamehub_sync_achievements');
-      if(syncError) throw syncError;
-      const {data:myProfile,error:myProfileError}=await client.rpc('gamehub_get_public_profile',{p_user_id:currentUser().id});
-      if(myProfileError) throw myProfileError;
-      const {data:achievementCatalog,error:catalogError}=await client.from('gamehub_achievement_catalog').select('id,title,description,icon,points,sort_order').order('sort_order');
-      if(catalogError) throw catalogError;
-      const {data:recentPlays,error:recentPlaysError}=await client.rpc('gamehub_get_my_recent_plays',{p_limit:10});
-      if(recentPlaysError) throw recentPlaysError;
+      const results=await Promise.all([
+        refreshSocialProfile(),
+        client.rpc('gamehub_social_directory'),
+        client.rpc('gamehub_sync_achievements'),
+        client.rpc('gamehub_get_public_profile',{p_user_id:currentUser().id}),
+        client.from('gamehub_achievement_catalog').select('id,title,description,icon,points,sort_order').order('sort_order'),
+        client.rpc('gamehub_get_my_recent_plays',{p_limit:10}),
+        client.from('gamehub_user_achievements').select('achievement_id,unlocked_at').eq('user_id',currentUser().id),
+        client.from('gamehub_friend_requests').select('id,sender_id,created_at').eq('receiver_id',currentUser().id).eq('status','pending').order('created_at',{ascending:false})
+      ]);
+      const [,,syncResult,profileResult,catalogResult,recentResult,unlockedResult,requestResult]=results;
+      for(const result of [syncResult,profileResult,catalogResult,recentResult,unlockedResult,requestResult]) if(result.error) throw result.error;
+      if(results[1].error) throw results[1].error;
+      socialDirectory=results[1].data||[];
+      const myProfile=profileResult.data;
+      const achievementCatalog=catalogResult.data;
+      const recentPlays=recentResult.data;
+      const unlockedRows=unlockedResult.data;
+      const requests=requestResult.data;
       const recentPlayHtml=(recentPlays||[]).map(p=>{const game=getGame(p.game_id);const cover=game?.screenshots?.length?shotUrl(game.screenshots[0]):'';return `<button class="gh-profile-game" data-open-profile-game="${p.game_id}">${cover?'<img src="'+escapeHTML(cover)+'" alt="">':'<span>🎮</span>'}<b>${escapeHTML(p.game_title)}</b><small>${dateText(p.played_at)} · ${Number(p.play_count)}회 실행</small></button>`;}).join('');
-      const {data:unlockedRows,error:unlockedError}=await client.from('gamehub_user_achievements').select('achievement_id,unlocked_at').eq('user_id',currentUser().id);
-      if(unlockedError) throw unlockedError;
       const unlockedMap=new Map((unlockedRows||[]).map(x=>[x.achievement_id,x.unlocked_at]));
       const achievementHtml=(achievementCatalog||[]).map(a=>{
         const unlocked=unlockedMap.has(a.id);
         return `<div class="gh-achievement ${unlocked?'unlocked':'locked'}"><span class="gh-achievement-icon">${escapeHTML(a.icon)}</span><div class="gh-achievement-copy"><b>${escapeHTML(a.title)}</b><small>${escapeHTML(a.description)}</small></div><span class="gh-achievement-points">${unlocked?'✓':'🔒'} ${Number(a.points)}P</span></div>`;
       }).join('');
-      const {data:requests,error:requestError}=await client.from('gamehub_friend_requests').select('id,sender_id,created_at').eq('receiver_id',currentUser().id).eq('status','pending').order('created_at',{ascending:false});
-      if(requestError) throw requestError;
       const incoming=requests||[];
       const byId=new Map(socialDirectory.map(x=>[x.user_id,x]));
       modalRoot.innerHTML=`<div class="overlay" id="socialOverlay"><section class="modal" style="max-width:700px"><div class="modal-head"><h2>내 프로필 · 친구</h2><button class="close" data-close-modal>×</button></div><div class="modal-body">
