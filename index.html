@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261208.4" />
+<meta name="gh-build-version" content="20261208.5" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -207,6 +207,21 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+/* GAMEHUB runtime performance pass 20261208.5 */
+/* Avoid a large continuously blurred sticky layer on lower-powered devices. */
+.top-wrap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+/* Reduce expensive paint effects during scrolling and pointer movement. */
+.hero{box-shadow:0 7px 22px rgba(0,0,0,.2)}
+.game-card{transition:border-color .14s ease!important;box-shadow:none!important}
+.game-card:hover{transform:none!important;box-shadow:none!important}
+.btn{box-shadow:0 1px 4px rgba(0,0,0,.14);transition:background-color .12s ease,border-color .12s ease!important}
+.btn:hover{filter:none!important;transform:none!important}
+.modal{box-shadow:0 12px 34px rgba(0,0,0,.55)}
+@media(max-width:760px){
+  .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .hero{box-shadow:none}
 }
 </style>
 </head>
