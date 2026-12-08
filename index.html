@@ -1149,7 +1149,7 @@
       <div class="form-group full"><label for="editExternalUrl">게임 실행 링크</label><input class="field" id="editExternalUrl" name="externalUrl" type="url" value="${escapeHTML(g.externalUrl||'')}" placeholder="https://example.com/game"><small>HTML 업로드 게임은 링크를 비워도 됩니다. 외부 링크 전용 게임은 링크가 필수입니다.</small></div>
       <div class="form-group full"><label for="editScreenshots">스크린샷 URL (한 줄에 하나씩, 최대 8개)</label><textarea class="field" id="editScreenshots" name="screenshots" rows="4">${escapeHTML(shots.join('\n'))}</textarea><small>기존 스크린샷 URL 목록을 수정합니다. 이번 화면에서는 새 이미지 파일 업로드는 지원하지 않습니다.</small></div>
       ${g.hasHtml?`<div class="form-group full"><label for="editHtmlFile">게임 HTML 파일 교체 (선택)</label><input class="field" id="editHtmlFile" name="htmlFile" type="file" accept=".html,.htm,text/html"><small>새 HTML 파일을 선택하면 기존 게임 파일이 새 버전으로 교체됩니다. 비워 두면 파일은 유지됩니다. 최대 25MB</small></div>`:''}
-      <div class="form-group full"><div class="notice">현재 판매 가격: ${g.priceTokens>0?`🪙 ${g.priceTokens} 토큰`:'무료'} · 가격과 기존 구매 내역은 유지됩니다.</div></div>
+      <div class="form-group"><label for="editPriceTokens">판매 가격 (토큰)</label><input class="field" id="editPriceTokens" name="priceTokens" type="number" min="0" max="100000" step="1" required value="${Number(g.priceTokens)||0}"><small>0은 무료, 1~100,000은 유료입니다. 가격 변경은 앞으로의 신규 구매에 적용됩니다.</small></div><div class="form-group full"><div class="notice">기존 구매자의 이용 권한과 과거 구매·판매 기록은 유지됩니다. 가격을 낮추거나 무료로 바꿔도 기존 구매가 환불되지는 않습니다.</div></div>
     </div></div><div class="modal-foot"><small>수정 내용은 서버에서 소유자 계정을 확인한 뒤 저장됩니다.</small><div style="display:flex;gap:8px"><button type="button" class="btn secondary" data-close-modal>취소</button><button type="submit" class="btn green" id="saveGameEditBtn">변경사항 저장</button></div></div></form></section></div>`;
     document.getElementById('editTitle').focus();
   }
@@ -1161,6 +1161,7 @@
     const fd = new FormData(form);
     const title = String(fd.get('title')||'').trim();
     const description = String(fd.get('description')||'').trim();
+    const priceTokens = Number(fd.get('priceTokens'));
     const externalRaw = String(fd.get('externalUrl')||'').trim();
     const externalUrl = externalRaw ? safeUrl(externalRaw) : '';
     const screenshots = String(fd.get('screenshots')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -1168,6 +1169,7 @@
     const htmlInput = document.getElementById('editHtmlFile');
     const replacementFile = htmlInput?.files?.[0] || null;
     if (!title || title.length>60 || !description || description.length>5000) { showToast('제목은 1~60자, 설명은 1~5000자로 입력해 주세요.'); return; }
+    if (!Number.isInteger(priceTokens) || priceTokens<0 || priceTokens>100000) { showToast('가격은 무료(0) 또는 1~100,000 정수 토큰으로 입력해 주세요.'); return; }
     if (hasProhibitedLanguage(title + ' ' + description + ' ' + String(fd.get('tags')||''))) { showToast('부적절한 표현이 포함되어 게임 정보를 수정할 수 없습니다.'); return; }
     if (externalRaw && !externalUrl) { showToast('실행 링크 주소를 확인해 주세요.'); return; }
     if (screenshotUrls.length>8 || screenshotUrls.some(x=>!x)) { showToast('스크린샷은 올바른 http/https 주소로 최대 8개까지 입력해 주세요.'); return; }
@@ -1202,6 +1204,7 @@
         if(error) throw new Error(await functionErrorText(error));
         if(!data?.data?.updated) throw new Error('서버가 게임 정보 수정을 확인하지 못했습니다.');
       }
+      if(priceTokens !== Number(g.priceTokens||0)){const {data:priceData,error:priceError}=await client.rpc('gamehub_update_my_game_price',{p_game_id:id,p_price_tokens:priceTokens});if(priceError)throw priceError;if(priceData!==true)throw new Error('서버가 가격 변경을 확인하지 못했습니다.');}
       modalRoot.innerHTML='';
       await refreshGames();
       if(page==='developer') renderDeveloper();
@@ -1586,7 +1589,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open-game]')){e.preventDefault();openGame(e.target.dataset.openGame);}});
   app.addEventListener('change',e=>{if(e.target.id==='sortSelect'){sortMode=e.target.value;render();}if(e.target.id==='developerStatsPeriod'){loadDeveloperAnalytics(Number(e.target.value)||0);}});
   app.addEventListener('change',e=>{if(e.target.id==='developerStatsPeriod')loadDeveloperAnalytics(Number(e.target.value));});
-  app.addEventListener('submit',e=>{if(e.target.id==='reviewForm')submitReview(e);if(e.target.id==='communityPostForm')submitCommunityPost(e);if(e.target.id==='collectionCreateForm'){e.preventDefault();createCollection(e);}});
+  app.addEventListener('submit',e=>{if(e.target.id==='editGameForm')handleEditGame(e);if(e.target.id==='reviewForm')submitReview(e);if(e.target.id==='communityPostForm')submitCommunityPost(e);if(e.target.id==='collectionCreateForm'){e.preventDefault();createCollection(e);}});
   const communityTicker = document.getElementById('communityTicker');
   communityTicker.addEventListener('click',()=>{page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});});
   communityTicker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}});
