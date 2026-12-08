@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261208.9" />
+<meta name="gh-build-version" content="20261208.13" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -1761,7 +1761,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     if (!w) { showToast('팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
     try {
       w.document.write('<!doctype html><title>게임 불러오는 중</title><body style="background:#101923;color:#dceaf5;font-family:Arial;padding:30px">서버에서 계정 권한과 게임 무결성을 확인하는 중…</body>'); w.document.close();
-      const {data,error} = await client.functions.invoke('clever-function-gateway',{body:{action:'launch',gameId:id}});
+      const {data,error} = await client.functions.invoke('clever-function',{body:{action:'launch',gameId:id}});
       if (error) throw new Error(await functionErrorText(error));
       const result = data?.data;
       if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
