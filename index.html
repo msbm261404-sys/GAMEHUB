@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
+<meta name="gh-build-version" content="20261208.1" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -1703,6 +1704,91 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   document.addEventListener('visibilitychange',()=>{if(currentUser()&&!document.hidden)pingPresence();});
   window.goHome=goHome;
 
+
+  // GAMEHUB build update monitor: version.json is checked without browser cache.
+  function startBuildUpdateMonitor() {
+    const loadedVersion = document.querySelector('meta[name="gh-build-version"]')?.content || '';
+    if (!loadedVersion) return;
+    let latestVersion = '';
+    let reloadScheduled = false;
+    let notice = null;
+    const versionUrl = new URL('version.json', document.baseURI);
+    versionUrl.searchParams.set('check', '1');
+
+    function safeToReload() {
+      const modalOpen = !!modalRoot?.querySelector('.overlay');
+      const editing = !!document.querySelector('input:focus,textarea:focus,select:focus,[contenteditable="true"]:focus');
+      const gameOpen = !!playingGameId || (typeof gamehubMpPopupSessions !== 'undefined' && gamehubMpPopupSessions.size > 0);
+      return !modalOpen && !editing && !gameOpen && document.visibilityState === 'visible';
+    }
+
+    function forceLatestBuild() {
+      const target = new URL(window.location.href);
+      target.searchParams.set('gh_update', latestVersion || Date.now().toString());
+      window.location.replace(target.toString());
+    }
+
+    function showUpdateNotice() {
+      if (notice || !document.body) return;
+      notice = document.createElement('div');
+      notice.setAttribute('role', 'status');
+      notice.style.cssText = 'position:fixed;left:12px;right:12px;bottom:14px;z-index:10001;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;background:#d8f0ff;color:#142d40;border:1px solid #7ab6d8;border-radius:7px;box-shadow:0 8px 30px #0008;font:700 13px Arial,sans-serif';
+      const message = document.createElement('span');
+      message.textContent = 'GAMEHUB 새 버전이 준비되었습니다. 안전하게 업데이트할 수 있을 때 새로고침해 주세요.';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = '지금 업데이트';
+      button.style.cssText = 'border:0;border-radius:4px;padding:9px 13px;background:#236f99;color:#fff;font-weight:800;cursor:pointer';
+      button.addEventListener('click', forceLatestBuild);
+      notice.append(message, button);
+      document.body.appendChild(notice);
+    }
+
+    function maybeReload() {
+      if (!latestVersion || reloadScheduled || !safeToReload()) return;
+      reloadScheduled = true;
+      setTimeout(() => {
+        if (safeToReload()) forceLatestBuild();
+        else { reloadScheduled = false; showUpdateNotice(); }
+      }, 4500);
+    }
+
+    async function checkBuildVersion() {
+      try {
+        const url = new URL(versionUrl.toString());
+        url.searchParams.set('t', String(Date.now()));
+        const response = await fetch(url.toString(), {
+          method: 'GET',
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        const serverVersion = String(payload?.version || '');
+        if (!serverVersion || serverVersion === loadedVersion || serverVersion === latestVersion) return;
+        latestVersion = serverVersion;
+        if (safeToReload()) maybeReload();
+        else showUpdateNotice();
+      } catch (error) {
+        console.warn('[GAMEHUB UPDATE] 버전 확인을 건너뜁니다:', error?.message || error);
+      }
+    }
+
+    checkBuildVersion();
+    setInterval(checkBuildVersion, 60000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkBuildVersion();
+        if (latestVersion) maybeReload();
+      }
+    });
+    window.addEventListener('focus', () => {
+      checkBuildVersion();
+      if (latestVersion) maybeReload();
+    });
+  }
+
   async function init() {
     if (!configured()) {
       app.innerHTML = `<div class="empty-state"><div class="empty-icon">⚙️</div><h3>GAMEHUB 서버 설정이 필요합니다</h3><p>public/config.js에 Supabase 프로젝트 URL과 publishable key를 입력해 주세요. 자세한 방법은 README.md를 확인해 주세요.</p></div>`;
@@ -1740,6 +1826,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     }
   }
   init();
+  startBuildUpdateMonitor();
 })();
 </script>
 </body>
