@@ -1411,15 +1411,42 @@
     return error?.message || '서버 요청에 실패했습니다.';
   }
   const gamehubMpPopupSessions=new Map();
+  // 한 계정의 여러 게임 창은 하나의 Realtime 채널을 공유하고 창별 instanceId로 플레이어를 구분한다.
+  const gamehubMpPopupTopics=new Map();
   function mpPopupSend(w,type,payload={}){try{if(w&&!w.closed)w.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
   async function mpPopupClose(w,message='멀티플레이 연결이 종료되었습니다.'){
-    const r=gamehubMpPopupSessions.get(w);if(!r)return;if(r.timer)clearInterval(r.timer);r.timer=null;
-    if(r.channel){try{await client.removeChannel(r.channel);}catch(e){}}r.channel=null;r.uid=null;r.busy=false;
+    const r=gamehubMpPopupSessions.get(w);if(!r)return;
+    if(r.timer)clearInterval(r.timer);r.timer=null;
+    const topic=r.topic;
+    if(topic){
+      const room=gamehubMpPopupTopics.get(topic);
+      if(room){
+        room.windows.delete(w);
+        if(room.windows.size===0){
+          gamehubMpPopupTopics.delete(topic);
+          try{await client.removeChannel(room.channel);}catch(e){console.warn('[GAMEHUB MP] 채널 정리 실패:',e);}
+        }
+      }
+    }
+    r.topic=null;r.channel=null;r.uid=null;r.busy=false;
     mpPopupSend(w,'status',{connected:false,message});
   }
+  function mpPopupStartStatusCheck(w,gameId){
+    const r=gamehubMpPopupSessions.get(w);if(!r)return;
+    if(r.timer)clearInterval(r.timer);
+    r.timer=setInterval(async()=>{
+      if(w.closed){await mpPopupClose(w);return;}
+      try{
+        const q=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});
+        const x=Array.isArray(q.data)?q.data[0]:q.data;
+        if(q.error)console.warn('[GAMEHUB MP] 상태 재확인 실패:',q.error.message);
+        else if(!x||x.is_active===false)await mpPopupClose(w,'서버가 비활성화되었거나 게임 접근 권한이 사라져 연결을 종료했습니다.');
+      }catch(e){console.warn('[GAMEHUB MP] 상태 확인 오류:',e);}
+    },5000);
+  }
   async function mpPopupConnect(w,gameId){
-    let r=gamehubMpPopupSessions.get(w);if(!r)return;if(r.busy||r.channel)return;r.busy=true;
-    let settled=false;
+    const r=gamehubMpPopupSessions.get(w);if(!r||r.busy||r.topic)return;r.busy=true;
+    let room=null;
     try{
       const {data:sd,error:se}=await client.auth.getSession(),session=sd?.session;
       if(se)throw new Error('로그인 세션 확인 실패: '+se.message);
@@ -1429,39 +1456,64 @@
       const row=Array.isArray(data)?data[0]:data;
       if(!row||!row.server_id)throw new Error('이 게임은 현재 서버에 연결되어 있지 않거나, 비공개/구매 권한 상태입니다. 개발자 센터에서 이 게임을 서버에 연결하고 공개 상태를 확인하세요.');
       if(row.is_active===false)throw new Error('개발자 멀티 서버가 비활성화되어 있습니다.');
-      await client.realtime.setAuth(session.access_token);r.uid=session.user.id;
+      await client.realtime.setAuth(session.access_token);
+      r.uid=session.user.id;
+      r.instanceId=r.instanceId||('ghp_'+crypto.randomUUID());
       const topic='ghm:'+row.server_id+':'+gameId;
-      const ch=client.channel(topic,{config:{private:true}});r.channel=ch;
-      ch.on('broadcast',{event:'game_state'},({payload})=>{
-        if(!payload||typeof payload.uid!=='string'||payload.uid===r.uid||!Number.isFinite(payload.x)||!Number.isFinite(payload.y))return;
-        mpPopupSend(w,'state',{uid:payload.uid,x:payload.x,y:payload.y,dir:payload.dir,anim:payload.anim});
-      });
-      ch.on('broadcast',{event:'server_disabled'},()=>mpPopupClose(w,'개발자가 멀티플레이 서버를 중지했습니다.'));
-      const timeout=setTimeout(()=>{
-        if(!settled&&r.channel===ch){settled=true;mpPopupClose(w,'Realtime 채널 연결 시간 초과(12초). Supabase Realtime 권한 정책 또는 네트워크를 확인하세요.');}
-      },12000);
-      ch.subscribe((state,err)=>{
-        if(state==='SUBSCRIBED'){
-          settled=true;clearTimeout(timeout);mpPopupSend(w,'init',{ok:true,message:'멀티플레이 서버에 연결되었습니다.'});
-          if(r.timer)clearInterval(r.timer);
-          r.timer=setInterval(async()=>{
-            if(w.closed){await mpPopupClose(w);return;}
-            try{const q=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});const x=Array.isArray(q.data)?q.data[0]:q.data;
-              if(q.error)console.warn('[GAMEHUB MP] 상태 재확인 실패:',q.error.message);
-              else if(!x||x.is_active===false)await mpPopupClose(w,'서버가 비활성화되었거나 게임 접근 권한이 사라져 연결을 종료했습니다.');
-            }catch(e){console.warn('[GAMEHUB MP] 상태 확인 오류:',e);}
-          },5000);
-        }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
-          settled=true;clearTimeout(timeout);
-          const detail=err?.message||err?.code||'상세 오류 코드가 제공되지 않았습니다.';
-          console.error('[GAMEHUB MP] Realtime subscribe failed:',{state,detail,topic});
-          mpPopupClose(w,'Realtime 연결 실패 ('+state+'): '+detail+'. Supabase Realtime 인증/접속 정책을 확인하세요.');
-        }
-      });
+      room=gamehubMpPopupTopics.get(topic);
+      if(!room){
+        const channel=client.channel(topic,{config:{private:true}});
+        room={channel,windows:new Set(),ready:null};
+        gamehubMpPopupTopics.set(topic,room);
+        channel.on('broadcast',{event:'game_state'},({payload})=>{
+          if(!payload||typeof payload.uid!=='string'||!Number.isFinite(payload.x)||!Number.isFinite(payload.y))return;
+          for(const target of [...room.windows]){
+            const targetSession=gamehubMpPopupSessions.get(target);
+            if(!targetSession||target.closed){room.windows.delete(target);continue;}
+            const senderInstance=String(payload.instanceId||payload.uid);
+            if(senderInstance===targetSession.instanceId)continue;
+            mpPopupSend(target,'state',{uid:senderInstance,instanceId:senderInstance,accountId:payload.accountId||null,x:payload.x,y:payload.y,dir:payload.dir,anim:payload.anim});
+          }
+        });
+        channel.on('broadcast',{event:'server_disabled'},()=>{
+          for(const target of [...room.windows])mpPopupClose(target,'개발자가 멀티플레이 서버를 중지했습니다.');
+        });
+        room.ready=new Promise((resolve,reject)=>{
+          let settled=false;
+          const timeout=setTimeout(()=>{
+            if(settled)return;settled=true;reject(new Error('Realtime 채널 연결 시간 초과(12초). Supabase Realtime 권한 정책 또는 네트워크를 확인하세요.'));
+          },12000);
+          channel.subscribe((state,err)=>{
+            if(settled)return;
+            if(state==='SUBSCRIBED'){settled=true;clearTimeout(timeout);resolve(true);}
+            else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+              settled=true;clearTimeout(timeout);
+              reject(new Error('Realtime 연결 실패 ('+state+'): '+(err?.message||err?.code||'상세 오류 코드가 제공되지 않았습니다.')));
+            }
+          });
+        });
+      }
+      room.windows.add(w);r.topic=topic;r.channel=room.channel;
+      await room.ready;
+      if(!gamehubMpPopupSessions.has(w)||w.closed)throw new Error('게임 창이 닫혀 연결을 취소했습니다.');
+      mpPopupSend(w,'init',{ok:true,message:'멀티플레이 서버에 연결되었습니다.',playerId:r.instanceId});
+      mpPopupStartStatusCheck(w,gameId);
     }catch(e){
       const message=e?.message||'알 수 없는 연결 오류';
-      console.error('[GAMEHUB MP] connection failed:',message);
-      await mpPopupClose(w,message);mpPopupSend(w,'init',{ok:false,message});
+      console.error('[GAMEHUB MP] connection failed:',{message,topic:r.topic,instanceId:r.instanceId});
+      if(r.topic){
+        const active=gamehubMpPopupTopics.get(r.topic);
+        if(active){
+          active.windows.delete(w);
+          if(active.windows.size===0){
+            gamehubMpPopupTopics.delete(r.topic);
+            try{await client.removeChannel(active.channel);}catch(_){}
+          }
+        }
+      }
+      r.topic=null;r.channel=null;r.uid=null;
+      mpPopupSend(w,'status',{connected:false,message});
+      mpPopupSend(w,'init',{ok:false,message});
     }finally{r.busy=false;}
   }
   window.addEventListener('message',e=>{
@@ -1469,7 +1521,16 @@
     if(m.type==='hello')return;
     else if(m.type==='connect')mpPopupConnect(w,r.gameId);
     else if(m.type==='disconnect')mpPopupClose(w,'멀티플레이 연결을 해제했습니다.');
-    else if(m.type==='state'&&r.channel){const p=m.payload||{};if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;const now=Date.now();if(now-r.last<83)return;r.last=now;r.channel.send({type:'broadcast',event:'game_state',payload:{uid:r.uid,x:Math.max(0,Math.min(10000,p.x)),y:Math.max(0,Math.min(10000,p.y)),dir:Number.isFinite(p.dir)?p.dir:null,anim:typeof p.anim==='string'?p.anim.slice(0,20):'idle',t:now}}).catch(()=>{});}
+    else if(m.type==='state'&&r.channel){
+      const p=m.payload||{};if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
+      const now=Date.now();if(now-r.last<83)return;r.last=now;
+      const activeRoom=r.topic?gamehubMpPopupTopics.get(r.topic):null;if(!activeRoom)return;
+      activeRoom.channel.send({type:'broadcast',event:'game_state',payload:{
+        uid:r.instanceId,instanceId:r.instanceId,accountId:r.uid,
+        x:Math.max(0,Math.min(10000,p.x)),y:Math.max(0,Math.min(10000,p.y)),
+        dir:Number.isFinite(p.dir)?p.dir:null,anim:typeof p.anim==='string'?p.anim.slice(0,20):'idle',t:now
+      }}).catch(err=>console.warn('[GAMEHUB MP] 상태 전송 실패:',err?.message||err));
+    }
   });
   function viewerHTML(title,source,traceCode,gameId){
     const safeSource=JSON.stringify(source).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
@@ -1544,7 +1605,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const result = data?.data;
       if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
       playingGameId=id; pingPresence(id);
-      gamehubMpPopupSessions.set(w,{gameId:id,channel:null,timer:null,uid:null,last:0,busy:false});
+      gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,busy:false});
       const pageHtml = viewerHTML(g.title,result.html,result.traceCode,id);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000);
