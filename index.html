@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261208.5" />
+<meta name="gh-build-version" content="20261208.6" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -1527,7 +1527,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   function mpPopupSend(w,type,payload={}){try{if(w&&!w.closed)w.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
   async function mpPopupClose(w,message='멀티플레이 연결이 종료되었습니다.'){
     const r=gamehubMpPopupSessions.get(w);if(!r)return;
-    if(r.timer)clearInterval(r.timer);r.timer=null;
+    if(r.timer)clearInterval(r.timer);r.timer=null;if(r.sendTimer)clearTimeout(r.sendTimer);r.sendTimer=null;r.pendingState=null;
     const topic=r.topic;
     if(topic){
       const room=gamehubMpPopupTopics.get(topic);
@@ -1541,6 +1541,30 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     }
     r.topic=null;r.channel=null;r.uid=null;r.busy=false;
     mpPopupSend(w,'status',{connected:false,message});
+  }
+  // 네트워크 지연 중 상태 패킷이 쌓이지 않도록 창별 최신 위치 하나만 전송한다.
+  function mpPopupQueueState(w,p){
+    const r=gamehubMpPopupSessions.get(w);if(!r||!r.channel||!r.topic)return;
+    r.pendingState={x:Math.max(0,Math.min(10000,p.x)),y:Math.max(0,Math.min(10000,p.y)),dir:Number.isFinite(p.dir)?p.dir:null,anim:typeof p.anim==='string'?p.anim.slice(0,20):'idle'};
+    if(r.sendingState||r.sendTimer)return;
+    const wait=Math.max(0,33-(Date.now()-(r.lastSendAt||0)));
+    r.sendTimer=setTimeout(async()=>{
+      r.sendTimer=null;
+      if(r.sendingState||!r.pendingState)return;
+      const room=r.topic?gamehubMpPopupTopics.get(r.topic):null;
+      if(!room||!r.channel)return;
+      const state=r.pendingState;r.pendingState=null;r.sendingState=true;r.lastSendAt=Date.now();
+      try{
+        await r.channel.send({type:'broadcast',event:'game_state',payload:{
+          uid:r.instanceId,instanceId:r.instanceId,accountId:r.uid,
+          x:state.x,y:state.y,dir:state.dir,anim:state.anim,t:r.lastSendAt
+        }});
+      }catch(err){console.warn('[GAMEHUB MP] 상태 전송 실패:',err?.message||err);}
+      finally{
+        r.sendingState=false;
+        if(r.pendingState&&!r.sendTimer)mpPopupQueueState(w,r.pendingState);
+      }
+    },wait);
   }
   function mpPopupStartStatusCheck(w,gameId){
     const r=gamehubMpPopupSessions.get(w);if(!r)return;
@@ -1634,13 +1658,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     else if(m.type==='disconnect')mpPopupClose(w,'멀티플레이 연결을 해제했습니다.');
     else if(m.type==='state'&&r.channel){
       const p=m.payload||{};if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
-      const now=Date.now();if(now-r.last<33)return;r.last=now;
-      const activeRoom=r.topic?gamehubMpPopupTopics.get(r.topic):null;if(!activeRoom)return;
-      activeRoom.channel.send({type:'broadcast',event:'game_state',payload:{
-        uid:r.instanceId,instanceId:r.instanceId,accountId:r.uid,
-        x:Math.max(0,Math.min(10000,p.x)),y:Math.max(0,Math.min(10000,p.y)),
-        dir:Number.isFinite(p.dir)?p.dir:null,anim:typeof p.anim==='string'?p.anim.slice(0,20):'idle',t:now
-      }}).catch(err=>console.warn('[GAMEHUB MP] 상태 전송 실패:',err?.message||err));
+      mpPopupQueueState(w,p);
     }
   });
   function viewerHTML(title,source,traceCode,gameId){
