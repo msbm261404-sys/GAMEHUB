@@ -1368,8 +1368,8 @@
   const gamehubMpPopupSessions=new Map();
   function mpPopupSend(w,type,payload={}){try{if(w&&!w.closed)w.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
   async function mpPopupClose(w,message='멀티플레이 연결이 종료되었습니다.'){
-    const r=gamehubMpPopupSessions.get(w);if(!r)return;gamehubMpPopupSessions.delete(w);if(r.timer)clearInterval(r.timer);
-    if(r.channel){try{await client.removeChannel(r.channel);}catch(e){}}
+    const r=gamehubMpPopupSessions.get(w);if(!r)return;if(r.timer)clearInterval(r.timer);r.timer=null;
+    if(r.channel){try{await client.removeChannel(r.channel);}catch(e){}}r.channel=null;r.uid=null;r.busy=false;
     mpPopupSend(w,'status',{connected:false,message});
   }
   async function mpPopupConnect(w,gameId){
