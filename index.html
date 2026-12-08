@@ -1408,7 +1408,7 @@ window.addEventListener('message',e=>{
  else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['init','state','status','left'].includes(d.type))gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},'*');}
 });
 document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
-<\\/script></body></html>`;
+<\/script></body></html>`;
   }
 
   async function purchaseGame(gameId) {
