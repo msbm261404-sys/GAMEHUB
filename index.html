@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261208.8" />
+<meta name="gh-build-version" content="20261208.9" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -85,8 +85,8 @@
   .gh-home-insights{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:18px;margin:28px 0}
   .gh-home-panel{background:linear-gradient(145deg,rgba(20,34,49,.96),rgba(12,22,34,.96));border:1px solid rgba(135,170,200,.16);border-radius:16px;padding:20px;min-width:0}
   .gh-home-panel h2{font-size:19px;margin:0}.gh-home-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.gh-home-sub{font-size:12px;color:#8fa8be;margin-top:5px}
-  .gh-home-activity-list{display:grid;gap:10px}.gh-home-activity{display:flex;align-items:flex-start;gap:11px;padding:11px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(150,180,210,.09)}
-  .gh-home-activity-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:rgba(83,205,151,.12);font-size:17px}.gh-home-activity-copy{min-width:0;flex:1}.gh-home-activity-copy b{display:block;font-size:13px;color:#e9f2fb;line-height:1.45}.gh-home-activity-copy small{display:block;color:#8fa8be;font-size:11px;margin-top:4px;line-height:1.45}.gh-home-activity-action{border:0;background:none;color:#8ddbb4;font-size:11px;cursor:pointer;padding:3px 0;margin-top:4px}
+   .gh-home-activity-list{display:grid;gap:10px;min-width:0;width:100%}.gh-home-activity{display:flex;align-items:flex-start;gap:11px;padding:11px;min-width:0;max-width:100%;width:100%;box-sizing:border-box;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(150,180,210,.09)}
+   .gh-home-activity-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:rgba(83,205,151,.12);font-size:17px}.gh-home-activity-copy{min-width:0;max-width:100%;flex:1;overflow-wrap:anywhere;word-break:break-word}.gh-home-activity-copy b{display:block;max-width:100%;min-width:0;font-size:13px;color:#e9f2fb;line-height:1.45;white-space:normal;overflow-wrap:anywhere;word-break:break-word}.gh-home-activity-copy small{display:block;max-width:100%;color:#8fa8be;font-size:11px;margin-top:4px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;word-break:break-word}.gh-home-activity-action{border:0;background:none;color:#8ddbb4;font-size:11px;cursor:pointer;padding:3px 0;margin-top:4px}
   .gh-home-recommend-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gh-home-recommend-grid .game-card{min-width:0}.gh-home-recommend-grid .cover{height:112px}.gh-home-recommend-grid .card-content{padding:11px}.gh-home-recommend-grid .card-content h3{font-size:13px}.gh-home-recommend-grid .card-content p{font-size:11px;min-height:30px}
   .gh-home-empty{color:#91a9bd;font-size:12px;padding:15px 4px;line-height:1.6}.gh-home-refresh{border:1px solid rgba(143,185,215,.22);background:rgba(255,255,255,.04);color:#a9c3d8;border-radius:8px;padding:6px 9px;font-size:11px;cursor:pointer}
   @media(max-width:760px){.gh-home-insights{grid-template-columns:1fr}.gh-home-recommend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-home-panel{padding:15px}}
