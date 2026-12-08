@@ -749,82 +749,36 @@
   }
 
   function buildMultiplayerServerPrompt(){
-    const root=document.getElementById('developerMultiplayer');
-    const serverId=root?.dataset.serverId;
-    const serverCode=root?.dataset.serverCode;
-    if(!serverId||!serverCode)return '';
+    const root=document.getElementById('developerMultiplayer'),sid=root?.dataset.serverId,code=root?.dataset.serverCode;if(!sid||!code)return '';
     return [
-      '너는 HTML5 게임의 멀티플레이 네트워크 엔지니어다. 첨부한 기존 게임 HTML을 분석하고 GAMEHUB 개발자 멀티 서버에 연결해라.',
-      '',
-      '## 발급된 GAMEHUB 서버 정보',
-      '서버 코드: '+serverCode,
-      '서버 ID: '+serverId,
-      'Supabase URL: '+cfg.SUPABASE_URL,
-      'Supabase Publishable Key: '+cfg.SUPABASE_ANON_KEY,
-      'Realtime 채널 형식: ghm:'+serverId+':<GAME_UUID>',
-      'GAME_UUID: GAMEHUB에서 이 서버에 연결한 해당 게임의 실제 UUID를 사용해야 한다. 임의의 UUID를 만들지 말고 개발자 센터의 게임 연결 정보에서 확인하거나 사용자에게 요청해라.',
-      '',
-      '## 작업 요구사항',
-      '1. 먼저 첨부된 HTML 전체를 읽고 엔진, 렌더링, 플레이어 객체, 입력 처리, 게임 루프, 상태 구조를 파악한다. 게임을 새로 만들지 말고 기존 게임을 유지한다.',
-      '2. 멀티플레이는 선택 기능으로 추가하고 싱글플레이는 항상 유지한다. 네트워크가 끊기거나 서버가 비활성화되어도 싱글플레이가 중단되지 않게 한다.',
-      '3. Supabase JS v2를 사용한다. GAMEHUB와 동일한 Supabase 프로젝트의 로그인 세션을 사용하고, 로그인 세션이 없으면 멀티 접속을 시작하지 말고 로그인 안내를 표시한다.',
-      '4. 서비스 롤 키, 비밀키, 하드코딩한 사용자 토큰을 절대 HTML에 넣지 않는다. 공개 Publishable Key만 클라이언트 설정에 사용한다.',
-      '5. 로그인 세션의 access_token으로 Realtime 인증을 갱신하고 private:true 채널에 접속한다. 채널 topic은 ghm:'+serverId+':<실제_GAME_UUID> 형식을 정확히 따른다.',
-      '6. 플레이어 위치·회전·애니메이션 등 게임에 필요한 최소 상태만 game_state broadcast로 교환한다. 초당 10~15회 이하로 제한하고 수신 데이터 형식, 숫자 범위, 크기를 검증한다.',
-      '7. 서버 상태는 gamehub_multiplayer_get_game_status RPC에 p_game_id로 실제 게임 UUID를 전달해 확인한다. 5초마다 확인하며 결과가 없거나 is_active가 false이면 멀티 연결을 종료한다.',
-      '8. server_disabled 이벤트 수신 시 즉시 채널을 제거하고 사용자에게 서버 중지 안내를 표시한다. 연결 실패·재접속·입장·퇴장 상태도 표시한다.',
-      '9. 페이지 종료 시 타이머와 Realtime 채널을 정리한다. 게임별 채널을 사용해 다른 게임 세션과 데이터가 섞이지 않도록 한다.',
-      '10. 점수·재화·구매·승패 등 중요한 결과는 클라이언트가 보낸 값을 진실로 간주하지 않는다. 현재 시스템은 Realtime 메시지 중계이며 전용 권한 서버나 치트 방지 서버가 아님을 UI와 구현에서 명확히 한다.',
-      '11. 기존 UI, 조작감, 저장 기능, 게임 진행 로직을 임의로 제거하거나 변경하지 않는다. 변경 전후 기능을 비교하고 최소한의 코드만 수정한다.',
-      '12. 실제 게임 UUID를 모르면 임의로 진행하지 말고 필요한 값을 요청한다. 완료 후 수정된 전체 HTML과 변경 요약, 두 개의 서로 다른 로그인 브라우저 세션에서 테스트하는 절차, 확인하지 못한 부분을 구분해 보고한다.',
-      '',
-      '## 유의사항',
-      '서버 코드 자체는 인증 비밀번호가 아니다. 실제 접속 권한은 GAMEHUB 로그인 세션과 Supabase RLS 정책으로 통제된다. 서버 비활성화 시 실시간 통신이 차단된다.'
+      '첨부된 기존 HTML 게임을 GAMEHUB 멀티플레이 브리지 방식으로 최소 수정해라.',
+      '발급 서버 ID: '+sid,'서버 코드: '+code+' (비밀번호/인증 토큰이 아닌 식별자)',
+      '게임은 Supabase에 직접 연결하지 않는다. GAMEHUB 실행기가 로그인, 세션, private Realtime 채널, 서버 상태 확인을 전부 관리한다.',
+      '게임→부모 통신은 window.parent.postMessage({__gamehubMpBridge:1,type,payload},"*")만 사용한다.',
+      '허용 type: hello, connect, disconnect, state. 로드 후 hello, 연결 버튼 connect, 해제 버튼 disconnect.',
+      'state payload는 {x,y,dir,anim}처럼 필요한 최소 상태만 포함한다. uid는 게임이 만들지 않는다.',
+      '부모→게임 type은 init,state,status,left. init.payload.ok=true일 때 연결됨, false면 message를 textContent로 표시한다.',
+      '수신 데이터의 타입/범위를 검사하고 사용자 문자열을 innerHTML에 넣지 않는다. textContent/DOM API만 사용한다.',
+      '끊김/비활성화 때 다른 플레이어를 제거하되 싱글플레이는 계속 작동한다. 전송은 초당 10~15회 이하.',
+      '금지: Supabase SDK/CDN, auth.getSession, realtime.setAuth, RPC, 직접 Realtime 채널, URL/키/access_token/refresh_token/service_role/secret key.',
+      '금지: iframe sandbox에 allow-same-origin 추가, window.opener/localStorage/쿠키/부모 DOM 직접 접근.',
+      '현재 기능은 플레이어 상태 중계이며 전용 권한 서버나 치트 방지 서버가 아니다.',
+      '기존 게임 조작/점수/승리 조건/디자인을 보존하고, 수정한 전체 HTML, 변경 요약, 두 계정 테스트 절차, 미검증 항목을 보고한다.'
     ].join('\n');
   }
-
   function buildMultiplayerPrompt(gameId){
-    const root=document.getElementById('developerMultiplayer');
-    const serverId=root?.dataset.serverId;
-    const serverCode=root?.dataset.serverCode;
-    const game=games.find(g=>String(g.id)===String(gameId));
-    if(!serverId||!serverCode||!game)return '';
+    const root=document.getElementById('developerMultiplayer'),sid=root?.dataset.serverId,code=root?.dataset.serverCode,game=games.find(g=>String(g.id)===String(gameId));if(!sid||!code||!game)return '';
     return [
-      '현재 HTML 게임에 GAMEHUB 개발자 멀티 서버 연결을 구현해라.',
-      '',
-      '## GAMEHUB 연결 정보',
-      'Supabase URL: '+cfg.SUPABASE_URL,
-      'Supabase Publishable Key: '+cfg.SUPABASE_ANON_KEY,
-      '서버 고유 코드: '+serverCode,
-      '서버 ID: '+serverId,
-      '게임 ID: '+game.id,
-      'Realtime 채널: ghm:'+serverId+':'+game.id,
-      '',
-      '## 필수 구현 지침',
-      '1. 먼저 기존 게임 구조와 입력·게임 상태 코드를 분석하고, 싱글플레이와 기존 디자인을 보존해라.',
-      '2. Supabase JS v2를 사용한다. 이미 로드된 클라이언트가 있으면 재사용하고, 없으면 CDN으로 로드한다.',
-      '3. GAMEHUB와 같은 브라우저 프로필의 Supabase 로그인 세션을 읽어야 한다. 로그인 세션이 없으면 멀티 접속을 거부하고 GAMEHUB 로그인이 필요하다고 표시한다. 임의의 익명 권한 우회나 서비스 키 사용은 금지한다.',
-      '4. 세션 access_token으로 supabase.realtime.setAuth(access_token)을 호출한 뒤 아래의 private Realtime 채널에 접속한다.',
-      '5. 채널은 반드시 private:true로 생성한다. 채널 topic은 위에 제공된 값을 정확히 사용한다.',
-      '6. game_state 이벤트로 플레이어 위치, 방향, 애니메이션 상태 등 게임에 필요한 최소 정보만 송수신한다. 각 메시지에 사용자 ID와 전송 시각을 포함하되 서버에서 검증되지 않은 점수·재화·구매·승패 결과를 신뢰하지 않는다.',
-      '7. 네트워크 부하를 줄이기 위해 위치 업데이트는 초당 최대 10~15회로 제한하고, 전송 데이터 크기와 수신값 범위를 검사한다.',
-      '8. server_disabled 이벤트를 받으면 즉시 채널 구독을 해제하고 멀티플레이 연결 종료 안내를 표시한다.',
-      '9. 서버 비활성화 이벤트 유실에 대비해 5초마다 client.rpc("gamehub_multiplayer_get_game_status",{p_game_id:"${game.id}"})를 호출한다. 응답 행이 없거나 is_active가 false이면 채널을 제거하고 멀티 연결을 종료한다.',
-      '10. 연결 실패·재접속·다른 플레이어 입장/퇴장 UI를 구현하고, 페이지 종료 시 채널과 검사 타이머를 제거한다.',
-      '11. 싱글플레이는 멀티 서버가 비활성화되거나 네트워크가 끊겨도 계속 실행 가능하게 한다.',
-      '12. 기존 HTML 게임의 기능을 삭제하거나 임의로 재작성하지 말고, 필요한 부분만 수정한다.',
-      '',
-      '## 기본 연결 코드 참고',
-      'const { data: { session } } = await ghClient.auth.getSession();',
-      'if (!session) throw new Error("GAMEHUB 로그인이 필요합니다.");',
-      'await ghClient.realtime.setAuth(session.access_token);',
-      'const channel = ghClient.channel("ghm:'+serverId+':'+game.id+'", { config: { private: true } });',
-      'channel.on("broadcast", { event: "game_state" }, ({ payload }) => { /* 다른 플레이어 상태 반영 */ });',
-      'channel.on("broadcast", { event: "server_disabled" }, async () => { await ghClient.removeChannel(channel); /* 연결 종료 표시 */ });',
-      'await channel.subscribe();',
-      'await channel.send({ type: "broadcast", event: "game_state", payload: { /* 게임별 상태 */ } });',
-      '',
-      '완료 후 수정한 코드 전체를 제공하고, 두 브라우저 세션에서 실제 연결을 확인하는 테스트 절차와 아직 작동하지 않는 부분을 구분해서 보고해라.'
+      '기존 HTML을 GAMEHUB 멀티플레이 브리지 방식으로 개조해라. 게임 UUID: '+game.id,
+      '서버 ID: '+sid,'서버 코드: '+code+' (인증정보가 아닌 식별자)',
+      '게임은 Supabase에 직접 연결하지 않는다. GAMEHUB 실행기가 인증과 Realtime을 관리한다.',
+      '게임→부모 메시지: window.parent.postMessage({__gamehubMpBridge:1,type,payload},"*"). 허용 type hello,connect,disconnect,state.',
+      '부모→게임 메시지 type init,state,status,left. 로드 시 hello, 버튼 클릭 시 connect/disconnect, 위치 변경 시 state {x,y,dir,anim}. uid는 생성하지 않는다.',
+      'init.payload.ok 및 status.connected를 반영하고 연결 종료 시 다른 플레이어를 지운다. 싱글플레이는 계속 작동한다.',
+      '수신값 타입/범위 검증, 사용자 문자열은 textContent/DOM API 사용. 전송 10~15Hz 이하.',
+      '금지: Supabase SDK/CDN, 키/토큰, auth.getSession, realtime.setAuth, RPC, 직접 Realtime 채널, allow-same-origin, window.opener/localStorage/부모 DOM.',
+      '현재 기능은 상태 중계이지 권한 서버나 치트 방지 서버가 아니다. 기존 게임 기능 보존.',
+      '전체 HTML, 변경 요약, 두 계정 테스트 방법, 미검증 항목을 보고해라.'
     ].join('\n');
   }
 
@@ -1411,11 +1365,50 @@
     } catch (_) {}
     return error?.message || '서버 요청에 실패했습니다.';
   }
-  function viewerHTML(title,source,traceCode) {
-    const safeSource = JSON.stringify(source).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-    const safeTitle = escapeHTML(title).replace(/`/g,'&#96;');
-    const safeTrace = escapeHTML(traceCode || 'GHV-UNKNOWN');
-    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.stage{position:relative;height:calc(100% - 42px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><div class="bar"><div><strong>${safeTitle}</strong><small>실행 추적 코드 ${safeTrace}</small></div><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="${safeTitle}"></iframe></div><script>const gameSource=${safeSource};document.getElementById('game').srcdoc=gameSource;document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});<\/script></body></html>`;
+  const gamehubMpPopupSessions=new Map();
+  function mpPopupSend(w,type,payload={}){try{if(w&&!w.closed)w.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
+  async function mpPopupClose(w,message='멀티플레이 연결이 종료되었습니다.'){
+    const r=gamehubMpPopupSessions.get(w);if(!r)return;gamehubMpPopupSessions.delete(w);if(r.timer)clearInterval(r.timer);
+    if(r.channel){try{await client.removeChannel(r.channel);}catch(e){}}
+    mpPopupSend(w,'status',{connected:false,message});
+  }
+  async function mpPopupConnect(w,gameId){
+    let r=gamehubMpPopupSessions.get(w);if(!r)return;if(r.busy||r.channel)return;r.busy=true;
+    try{
+      const {data:sd,error:se}=await client.auth.getSession(),session=sd?.session;if(se||!session)throw new Error('GAMEHUB 로그인이 필요합니다.');
+      const {data,error}=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});if(error)throw error;
+      const row=Array.isArray(data)?data[0]:data;if(!row||!row.server_id||row.is_active===false)throw new Error('연결된 활성 멀티플레이 서버가 없습니다.');
+      await client.realtime.setAuth(session.access_token);r.uid=session.user.id;
+      const ch=client.channel('ghm:'+row.server_id+':'+gameId,{config:{private:true}});r.channel=ch;
+      ch.on('broadcast',{event:'game_state'},({payload})=>{if(!payload||typeof payload.uid!=='string'||payload.uid===r.uid||!Number.isFinite(payload.x)||!Number.isFinite(payload.y))return;mpPopupSend(w,'state',{uid:payload.uid,x:payload.x,y:payload.y,dir:payload.dir,anim:payload.anim});});
+      ch.on('broadcast',{event:'server_disabled'},()=>mpPopupClose(w,'개발자가 멀티플레이 서버를 중지했습니다.'));
+      ch.subscribe(state=>{
+        if(state==='SUBSCRIBED'){
+          mpPopupSend(w,'init',{ok:true});
+          r.timer=setInterval(async()=>{if(w.closed){await mpPopupClose(w);return;}try{const q=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});const x=Array.isArray(q.data)?q.data[0]:q.data;if(!q.error&&(!x||x.is_active===false))await mpPopupClose(w,'서버가 비활성화되어 연결을 종료했습니다.');}catch(e){}},5000);
+        }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')mpPopupClose(w,'멀티플레이 연결에 실패했습니다.');
+      });
+    }catch(e){await mpPopupClose(w,e?.message||'연결 실패');mpPopupSend(w,'init',{ok:false,message:e?.message||'연결 실패'});}
+    finally{r.busy=false;}
+  }
+  window.addEventListener('message',e=>{
+    const m=e.data,w=e.source,r=gamehubMpPopupSessions.get(w);if(!m||m.__gamehubMpBridge!==1||!r)return;
+    if(m.type==='hello')mpPopupSend(w,'status',{connected:!!r.channel,message:'GAMEHUB 실행기 연결됨'});
+    else if(m.type==='connect')mpPopupConnect(w,r.gameId);
+    else if(m.type==='disconnect')mpPopupClose(w,'멀티플레이 연결을 해제했습니다.');
+    else if(m.type==='state'&&r.channel){const p=m.payload||{};if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;const now=Date.now();if(now-r.last<83)return;r.last=now;r.channel.send({type:'broadcast',event:'game_state',payload:{uid:r.uid,x:Math.max(0,Math.min(10000,p.x)),y:Math.max(0,Math.min(10000,p.y)),dir:Number.isFinite(p.dir)?p.dir:null,anim:typeof p.anim==='string'?p.anim.slice(0,20):'idle',t:now}}).catch(()=>{});}
+  });
+  function viewerHTML(title,source,traceCode,gameId){
+    const safeSource=JSON.stringify(source).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+    const safeTitle=escapeHTML(title),safeTrace=escapeHTML(traceCode||'GHV-UNKNOWN');
+    return \`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.stage{position:relative;height:calc(100% - 42px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><div class="bar"><div><strong>\${safeTitle}</strong><small>실행 추적 코드 \${safeTrace}</small></div><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="\${safeTitle}"></iframe></div><script>
+const gameSource=\${safeSource},gameFrame=document.getElementById('game');gameFrame.srcdoc=gameSource;
+window.addEventListener('message',e=>{
+ if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['hello','connect','disconnect','state'].includes(d.type)&&window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},location.origin);}
+ else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['init','state','status','left'].includes(d.type))gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},'*');}
+});
+document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
+<\\/script></body></html>\`;
   }
 
   async function purchaseGame(gameId) {
@@ -1478,7 +1471,8 @@
       const result = data?.data;
       if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
       playingGameId=id; pingPresence(id);
-      const pageHtml = viewerHTML(g.title,result.html,result.traceCode);
+      gamehubMpPopupSessions.set(w,{gameId:id,channel:null,timer:null,uid:null,last:0,busy:false});
+      const pageHtml = viewerHTML(g.title,result.html,result.traceCode,id);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000);
     } catch(err) { console.error(err); w.close(); showToast('게임을 실행할 수 없습니다: '+err.message); }
