@@ -1393,7 +1393,7 @@
   }
   window.addEventListener('message',e=>{
     const m=e.data,w=e.source,r=gamehubMpPopupSessions.get(w);if(!m||m.__gamehubMpBridge!==1||!r)return;
-    if(m.type==='hello')mpPopupSend(w,'status',{connected:!!r.channel,message:'GAMEHUB 실행기 연결됨'});
+    if(m.type==='hello')return;
     else if(m.type==='connect')mpPopupConnect(w,r.gameId);
     else if(m.type==='disconnect')mpPopupClose(w,'멀티플레이 연결을 해제했습니다.');
     else if(m.type==='state'&&r.channel){const p=m.payload||{};if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;const now=Date.now();if(now-r.last<83)return;r.last=now;r.channel.send({type:'broadcast',event:'game_state',payload:{uid:r.uid,x:Math.max(0,Math.min(10000,p.x)),y:Math.max(0,Math.min(10000,p.y)),dir:Number.isFinite(p.dir)?p.dir:null,anim:typeof p.anim==='string'?p.anim.slice(0,20):'idle',t:now}}).catch(()=>{});}
