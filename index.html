@@ -1593,6 +1593,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   const communityTicker = document.getElementById('communityTicker');
   communityTicker.addEventListener('click',()=>{page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});});
   communityTicker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}});
+  modalRoot.addEventListener('submit',e=>{if(e.target.id==='editGameForm')handleEditGame(e);});
   modalRoot.addEventListener('click',async e=>{
     const assign=e.target.closest('[data-collection-assign]');if(assign){await toggleCollectionGame(assign.dataset.collectionAssign,assign.dataset.gameId,assign.dataset.selected==='true');return;}
     if(e.target.closest('#goCollectionsFromAssign')){modalRoot.innerHTML='';page='collections';currentGameId=null;render();return;}
