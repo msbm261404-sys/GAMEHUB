@@ -1462,7 +1462,7 @@
       const topic='ghm:'+row.server_id+':'+gameId;
       room=gamehubMpPopupTopics.get(topic);
       if(!room){
-        const channel=client.channel(topic,{config:{private:true}});
+        const channel=client.channel(topic,{config:{private:true,broadcast:{self:true}}});
         room={channel,windows:new Set(),ready:null};
         gamehubMpPopupTopics.set(topic,room);
         channel.on('broadcast',{event:'game_state'},({payload})=>{
