@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261208.12" />
+<meta name="gh-build-version" content="20261208.9" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -77,8 +77,7 @@
 @media(max-width:600px){.gh-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-achievement-grid{grid-template-columns:1fr}.gh-profile-games{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-profile-identity{align-items:flex-start}.gh-avatar-preview{width:62px;height:62px;flex-basis:62px}}
 
 .gh-notification-count{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:12px;background:#d94c4c;color:#fff;font-size:10px;font-weight:800}
-.gh-friend-request-dock{position:fixed;right:22px;bottom:22px;z-index:10050;display:grid;gap:10px;width:min(360px,calc(100vw - 28px));pointer-events:none}.gh-friend-request-toast{pointer-events:auto;background:linear-gradient(145deg,#20384d,#142638);border:1px solid #52758e;border-radius:12px;padding:14px;box-shadow:0 14px 38px #0009;color:#eaf4fc;animation:ghFriendIn .2s ease-out}.gh-friend-request-toast b{display:block;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.gh-friend-request-toast p{margin:5px 0 12px;color:#a9bfd2;font-size:11px;line-height:1.5}.gh-friend-request-actions{display:flex;gap:8px;align-items:center}.gh-friend-request-actions button{border:0;border-radius:6px;padding:7px 11px;font-size:11px;font-weight:800}.gh-friend-request-actions .accept{background:#a4d007;color:#17230a}.gh-friend-request-actions .decline{background:#344b60;color:#dbe8f3}.gh-friend-request-actions .dismiss{margin-left:auto;background:transparent;color:#9db2c4}@keyframes ghFriendIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}@media(max-width:600px){.gh-friend-request-dock{right:10px;bottom:10px;width:min(340px,calc(100vw - 20px))}.gh-friend-request-toast{padding:12px}}
-   .gh-notification-list{display:grid;gap:7px}.gh-notification-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px;text-align:left;border:1px solid #334b61;border-radius:5px;background:#172a3c;color:#e9f0f6;cursor:pointer}.gh-notification-item.unread{background:#20394f;border-color:#4c7897}.gh-notification-icon{font-size:22px}.gh-notification-copy{display:grid;gap:4px;flex:1;min-width:0}.gh-notification-copy b{font-size:12px}.gh-notification-copy small,.gh-notification-copy time{font-size:10px;color:#9db2c4}.gh-notification-item>i{width:8px;height:8px;border-radius:50%;background:#59b9f0}
+.gh-notification-list{display:grid;gap:7px}.gh-notification-item{display:flex;align-items:center;gap:12px;width:100%;padding:12px;text-align:left;border:1px solid #334b61;border-radius:5px;background:#172a3c;color:#e9f0f6;cursor:pointer}.gh-notification-item.unread{background:#20394f;border-color:#4c7897}.gh-notification-icon{font-size:22px}.gh-notification-copy{display:grid;gap:4px;flex:1;min-width:0}.gh-notification-copy b{font-size:12px}.gh-notification-copy small,.gh-notification-copy time{font-size:10px;color:#9db2c4}.gh-notification-item>i{width:8px;height:8px;border-radius:50%;background:#59b9f0}
 .gh-wishlist-grid{display:grid;gap:8px}.gh-wishlist-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #334b61;border-radius:5px;background:#172a3c}.gh-wishlist-open{display:grid;gap:5px;flex:1;text-align:left;background:none;border:0;color:#edf3f8;cursor:pointer}.gh-wishlist-open b{font-size:13px}.gh-wishlist-open small{font-size:10px;color:#9bb0c2}
 .gh-chat-modal{max-width:620px}.gh-chat-messages{height:min(52vh,440px);min-height:220px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:12px;background:#101e2c;border:1px solid #30485d;border-radius:5px}.gh-chat-bubble{max-width:82%;padding:9px 12px;border-radius:10px;overflow-wrap:anywhere}.gh-chat-bubble.mine{align-self:flex-end;background:#285b7b}.gh-chat-bubble.theirs{align-self:flex-start;background:#26394b}.gh-chat-bubble p{margin:0;font-size:12px;white-space:pre-wrap}.gh-chat-bubble time{display:block;margin-top:5px;text-align:right;font-size:9px;color:#b0c4d5}.gh-chat-form{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.gh-chat-form textarea{flex:1;min-width:0;resize:vertical;background:#122437;border:1px solid #405b72;border-radius:5px;color:#fff;padding:10px;font:inherit;font-size:12px}.gh-chat-note{display:block;margin-top:8px;color:#829db2;font-size:10px}
 @media(max-width:650px){.gh-chat-form{flex-direction:column;align-items:stretch}.gh-chat-form .btn{width:100%}.gh-wishlist-card{align-items:flex-start}}
@@ -250,7 +249,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
 </div>
 <main class="page" id="app"></main>
 <div id="modalRoot"></div>
-<div id="toast" class="toast" role="status"></div><div id="friendRequestDock" class="gh-friend-request-dock" aria-live="polite"></div>
+<div id="toast" class="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./config.js"></script>
 <script>
@@ -290,9 +289,6 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   let playingGameId = null;
   let presenceTimer = null;
   let notificationTimer = null;
-  let friendRequestTimer = null;
-  let friendRequestKnown = new Set();
-  let friendRequestActive = new Map();
   let attendancePopupShown = false;
   let homeInsightsRequest = 0;
   let collectionRows = [];
@@ -412,47 +408,6 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     const {count,error}=await client.from('gamehub_notifications').select('id',{count:'exact',head:true}).is('read_at',null);
     if(error){console.warn('알림 개수:',error.message);return;}
     badge.textContent=String(count||0);badge.hidden=!count;
-  }
-  function renderFriendRequestDock(){
-    const dock=document.getElementById('friendRequestDock');if(!dock)return;
-    dock.innerHTML=[...friendRequestActive.values()].map(item=>`<article class="gh-friend-request-toast" data-friend-toast="${item.id}"><b>👋 ${escapeHTML(item.name)}님이 친구 요청을 보냈습니다</b><p>친구 요청을 수락하면 서로의 온라인 상태와 플레이 활동을 확인할 수 있습니다.</p><div class="gh-friend-request-actions"><button class="accept" data-friend-toast-action="accept" data-request-id="${item.id}">수락</button><button class="decline" data-friend-toast-action="decline" data-request-id="${item.id}">거절</button><button class="dismiss" data-friend-toast-action="dismiss" data-request-id="${item.id}">닫기</button></div></article>`).join('');
-  }
-  async function respondFriendRequestFromToast(requestId,accept){
-    try{
-      const {error}=await client.rpc('gamehub_respond_friend_request',{p_request_id:requestId,p_accept:accept});
-      if(error)throw error;
-      friendRequestActive.delete(requestId);renderFriendRequestDock();friendRequestKnown.add(requestId);for(const w of gamehubMpPopupSessions.keys())mpPopupSend(w,'friend_request_resolved',{requestId});
-      showToast(accept?'친구 요청을 수락했습니다.':'친구 요청을 거절했습니다.');
-      refreshNotificationBadge();
-    }catch(err){showToast('친구 요청 처리 실패: '+(err.message||''));}
-  }
-  async function pollFriendRequests(){
-    const user=currentUser();if(!user||!client)return;
-    try{
-      const {data,error}=await client.from('gamehub_friend_requests').select('id,sender_id,created_at').eq('receiver_id',user.id).eq('status','pending').order('created_at',{ascending:false}).limit(30);
-      if(error)throw error;
-      const rows=data||[],incoming=rows.filter(row=>!friendRequestKnown.has(row.id));
-      if(incoming.length){
-        const {data:directory,error:directoryError}=await client.rpc('gamehub_social_directory');
-        if(directoryError)console.warn('친구 요청 발신자 이름 조회:',directoryError.message);
-        const names=new Map((directory||[]).map(x=>[x.user_id,x.display_name]));
-        for(const row of incoming){
-          friendRequestKnown.add(row.id);
-          const item={id:row.id,name:names.get(row.sender_id)||'GAMEHUB 사용자',senderId:row.sender_id};
-          friendRequestActive.set(row.id,item);
-          for(const w of gamehubMpPopupSessions.keys())mpPopupSend(w,'friend_request_notice',{requestId:item.id,name:item.name});
-        }
-      }
-      const pending=new Set(rows.map(x=>x.id));
-      for(const id of [...friendRequestActive.keys()])if(!pending.has(id))friendRequestActive.delete(id);
-      renderFriendRequestDock();
-    }catch(err){console.warn('친구 요청 확인 실패:',err.message||err);}
-  }
-  function startFriendRequestWatcher(){
-    if(friendRequestTimer)clearInterval(friendRequestTimer);
-    friendRequestKnown=new Set();friendRequestActive.clear();renderFriendRequestDock();
-    if(!currentUser())return;
-    pollFriendRequests();friendRequestTimer=setInterval(pollFriendRequests,12000);
   }
   async function openNotifications() {
     if(!currentUser()){openAuth('signin');return;}
@@ -1572,7 +1527,6 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   // 한 계정의 여러 게임 창은 하나의 Realtime 채널을 공유하고 창별 instanceId로 플레이어를 구분한다.
   const gamehubMpPopupTopics=new Map();
   function mpPopupSend(w,type,payload={}){try{if(w&&!w.closed)w.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
-  function mpPopupSendPendingFriendRequests(w){for(const item of friendRequestActive.values())mpPopupSend(w,'friend_request_notice',{requestId:item.id,name:item.name});}
   async function mpPopupClose(w,message='멀티플레이 연결이 종료되었습니다.'){
     const r=gamehubMpPopupSessions.get(w);if(!r)return;
     if(r.timer)clearInterval(r.timer);r.timer=null;if(r.sendTimer)clearTimeout(r.sendTimer);r.sendTimer=null;r.pendingState=null;
@@ -1701,11 +1655,6 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   }
   window.addEventListener('message',e=>{
     const m=e.data,w=e.source,r=gamehubMpPopupSessions.get(w);if(!m||m.__gamehubMpBridge!==1||!r)return;
-    if(m.type==='friend_request_action'){
-      const p=m.payload||{},item=friendRequestActive.get(String(p.requestId||''));
-      if(item&&['accept','decline'].includes(p.action))respondFriendRequestFromToast(item.id,p.action==='accept');
-      return;
-    }
     if(m.type==='hello')return;
     else if(m.type==='connect')mpPopupConnect(w,r.gameId);
     else if(m.type==='disconnect')mpPopupClose(w,'멀티플레이 연결을 해제했습니다.');
@@ -1717,19 +1666,16 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   function externalViewerHTML(title,sourceUrl,traceCode,allowMultiplayer){
     const safeTitle=escapeHTML(title),safeTrace=escapeHTML(traceCode||'GHX-EXTERNAL');
     const safeSource=JSON.stringify(sourceUrl).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:46px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bar small{color:#91abc0}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:5px;cursor:pointer}.bar button:disabled{opacity:.45;cursor:not-allowed}.stage{position:relative;height:calc(100% - 46px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}.gh-friend-notice{position:fixed;right:22px;bottom:22px;z-index:99999;width:min(350px,calc(100vw - 28px));padding:14px;background:linear-gradient(145deg,#20384d,#142638);border:1px solid #52758e;border-radius:12px;box-shadow:0 14px 38px #000b;color:#eaf4fc;font:13px Arial,sans-serif;display:none}.gh-friend-notice b{display:block;line-height:1.45}.gh-friend-notice p{font-size:11px;color:#a9bfd2;margin:6px 0 12px}.gh-friend-notice button{border:0;border-radius:6px;padding:7px 11px;margin-right:6px;font-weight:700;cursor:pointer}.gh-friend-notice .yes{background:#a4d007;color:#17230a}.gh-friend-notice .no{background:#344b60;color:#fff}</style></head><body><div class="bar"><strong>${safeTitle}</strong><small>${safeTrace}</small><button id="mpConnect" ${allowMultiplayer?'':'disabled'}>멀티 연결</button><button id="mpDisconnect" ${allowMultiplayer?'':'disabled'}>연결 해제</button><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock allow-forms allow-popups allow-downloads" referrerpolicy="no-referrer" title="${safeTitle}"></iframe></div><div id="ghFriendNotice" class="gh-friend-notice"><b id="ghFriendTitle"></b><p>친구 요청을 수락하거나 거절할 수 있습니다.</p><button class="yes" id="ghFriendAccept">수락</button><button class="no" id="ghFriendDecline">거절</button></div><script>
+    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:46px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bar small{color:#91abc0}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:5px;cursor:pointer}.bar button:disabled{opacity:.45;cursor:not-allowed}.stage{position:relative;height:calc(100% - 46px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><div class="bar"><strong>${safeTitle}</strong><small>${safeTrace}</small><button id="mpConnect" ${allowMultiplayer?'':'disabled'}>멀티 연결</button><button id="mpDisconnect" ${allowMultiplayer?'':'disabled'}>연결 해제</button><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock allow-forms allow-popups allow-downloads" referrerpolicy="no-referrer" title="${safeTitle}"></iframe></div><script>
  const gameUrl=${safeSource},gameFrame=document.getElementById('game'),canMultiplayer=${!!allowMultiplayer};
  gameFrame.src=gameUrl;
- function showFriendNotice(p){const box=document.getElementById('ghFriendNotice');if(!box)return;box.dataset.requestId=String(p.requestId||'');document.getElementById('ghFriendTitle').textContent=(p.name||'GAMEHUB 사용자')+'님이 친구 요청을 보냈습니다';box.style.display='block';}
-function friendAction(action){const box=document.getElementById('ghFriendNotice');if(!box)return;if(window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:'friend_request_action',payload:{requestId:box.dataset.requestId,action}},location.origin);box.style.display='none';}
-document.getElementById('ghFriendAccept').addEventListener('click',()=>friendAction('accept'));document.getElementById('ghFriendDecline').addEventListener('click',()=>friendAction('decline'));
  function sendToGame(type,payload={}){try{gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type,payload},'*');}catch(e){}}
  window.addEventListener('message',e=>{
   if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){
    const d=e.data;
    if(['hello','connect','disconnect','state'].includes(d.type)&&window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},location.origin);
   }else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){
-   const d=e.data;if(d.type==='friend_request_notice')showFriendNotice(d.payload||{});else if(d.type==='friend_request_resolved'){const box=document.getElementById('ghFriendNotice');if(box&&box.dataset.requestId===String(d.payload?.requestId||''))box.style.display='none';}else if(['init','state','status','left'].includes(d.type))sendToGame(d.type,d.payload||{});
+   const d=e.data;if(['init','state','status','left'].includes(d.type))sendToGame(d.type,d.payload||{});
   }
  });
  document.getElementById('mpConnect').addEventListener('click',()=>{if(canMultiplayer)sendToGame('connect');});
@@ -1740,14 +1686,11 @@ document.getElementById('ghFriendAccept').addEventListener('click',()=>friendAct
   function viewerHTML(title,source,traceCode,gameId){
     const safeSource=JSON.stringify(source).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
     const safeTitle=escapeHTML(title),safeTrace=escapeHTML(traceCode||'GHV-UNKNOWN');
-    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.stage{position:relative;height:calc(100% - 42px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}.gh-friend-notice{position:fixed;right:22px;bottom:22px;z-index:99999;width:min(350px,calc(100vw - 28px));padding:14px;background:linear-gradient(145deg,#20384d,#142638);border:1px solid #52758e;border-radius:12px;box-shadow:0 14px 38px #000b;color:#eaf4fc;font:13px Arial,sans-serif;display:none}.gh-friend-notice b{display:block;line-height:1.45}.gh-friend-notice p{font-size:11px;color:#a9bfd2;margin:6px 0 12px}.gh-friend-notice button{border:0;border-radius:6px;padding:7px 11px;margin-right:6px;font-weight:700;cursor:pointer}.gh-friend-notice .yes{background:#a4d007;color:#17230a}.gh-friend-notice .no{background:#344b60;color:#fff}</style></head><body><div class="bar"><div><strong>${safeTitle}</strong><small>실행 추적 코드 ${safeTrace}</small></div><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="${safeTitle}"></iframe></div><div id="ghFriendNotice" class="gh-friend-notice"><b id="ghFriendTitle"></b><p>친구 요청을 수락하거나 거절할 수 있습니다.</p><button class="yes" id="ghFriendAccept">수락</button><button class="no" id="ghFriendDecline">거절</button></div><script>
+    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.stage{position:relative;height:calc(100% - 42px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><div class="bar"><div><strong>${safeTitle}</strong><small>실행 추적 코드 ${safeTrace}</small></div><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="${safeTitle}"></iframe></div><script>
 const gameSource=${safeSource},gameFrame=document.getElementById('game');gameFrame.srcdoc=gameSource;
-function showFriendNotice(p){const box=document.getElementById('ghFriendNotice');if(!box)return;box.dataset.requestId=String(p.requestId||'');document.getElementById('ghFriendTitle').textContent=(p.name||'GAMEHUB 사용자')+'님이 친구 요청을 보냈습니다';box.style.display='block';}
-function friendAction(action){const box=document.getElementById('ghFriendNotice');if(!box)return;if(window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:'friend_request_action',payload:{requestId:box.dataset.requestId,action}},location.origin);box.style.display='none';}
-document.getElementById('ghFriendAccept').addEventListener('click',()=>friendAction('accept'));document.getElementById('ghFriendDecline').addEventListener('click',()=>friendAction('decline'));
 window.addEventListener('message',e=>{
  if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['hello','connect','disconnect','state'].includes(d.type)&&window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},location.origin);}
- else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(d.type==='friend_request_notice')showFriendNotice(d.payload||{});else if(d.type==='friend_request_resolved'){const box=document.getElementById('ghFriendNotice');if(box&&box.dataset.requestId===String(d.payload?.requestId||''))box.style.display='none';}else if(['init','state','status','left'].includes(d.type))gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},'*');}
+ else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['init','state','status','left'].includes(d.type))gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},'*');}
 });
 document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
 <\/script></body></html>`;
@@ -1798,7 +1741,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const user=currentUser();
       try{
         if(user){
-          gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,lastSendAt:0,busy:false});mpPopupSendPendingFriendRequests(w);
+          gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,lastSendAt:0,busy:false});
           playingGameId=id;pingPresence(id);
           client.rpc('gamehub_record_external_launch',{p_game_id:id}).then(({error})=>{if(error)console.warn('외부 게임 실행 기록 실패:',error.message);}).catch(err=>console.warn('외부 게임 실행 기록 실패:',err));
         }
@@ -1823,7 +1766,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const result = data?.data;
       if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
       playingGameId=id; pingPresence(id);
-      gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,busy:false});mpPopupSendPendingFriendRequests(w);
+      gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,busy:false});
       const pageHtml = viewerHTML(g.title,result.html,result.traceCode,id);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -1915,12 +1858,6 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   communityTicker.addEventListener('click',()=>{page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});});
   communityTicker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();page='community';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}});
   modalRoot.addEventListener('submit',e=>{if(e.target.id==='editGameForm')handleEditGame(e);if(e.target.id==='editGamePriceForm')handleEditGamePrice(e);});
-  document.getElementById('friendRequestDock').addEventListener('click',e=>{
-    const btn=e.target.closest('[data-friend-toast-action]');if(!btn)return;
-    const id=btn.dataset.requestId,action=btn.dataset.friendToastAction;
-    if(action==='dismiss'){friendRequestActive.delete(id);renderFriendRequestDock();return;}
-    respondFriendRequestFromToast(id,action==='accept');
-  });
   modalRoot.addEventListener('click',async e=>{
     const assign=e.target.closest('[data-collection-assign]');if(assign){await toggleCollectionGame(assign.dataset.collectionAssign,assign.dataset.gameId,assign.dataset.selected==='true');return;}
     if(e.target.closest('#goCollectionsFromAssign')){modalRoot.innerHTML='';page='collections';currentGameId=null;render();return;}
@@ -2086,7 +2023,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     if (error) console.warn(error);
     currentSession = data?.session || null;
     refreshAuthButton();
-    if (currentUser()) refreshWallet().then(async()=>{try{await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();startFriendRequestWatcher();await showAttendancePopup();notificationTimer=setInterval(refreshNotificationBadge,30000);}catch(err){console.warn('프로필/출석:',err);}}).catch(err=>console.warn('지갑 조회:',err));
+    if (currentUser()) refreshWallet().then(async()=>{try{await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();notificationTimer=setInterval(refreshNotificationBadge,30000);}catch(err){console.warn('프로필/출석:',err);}}).catch(err=>console.warn('지갑 조회:',err));
     client.auth.onAuthStateChange((_event,session)=>{
       currentSession=session;
       walletInfo = session ? walletInfo : null;      refreshAuthButton();
@@ -2095,7 +2032,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
         catch(err) { console.error('게임 목록 갱신:',err); showToast('게임 목록을 불러오지 못했습니다.'); }
         try { await refreshCommunityPosts(); }
         catch(err) { console.error('커뮤니티 게시글 갱신:',err); }
-        try { await refreshWallet(); if(currentUser()){await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();startFriendRequestWatcher();await showAttendancePopup();if(notificationTimer)clearInterval(notificationTimer);notificationTimer=setInterval(refreshNotificationBadge,30000);}else{socialProfile=null;wishlistIds=new Set();friendRequestActive.clear();friendRequestKnown=new Set();renderFriendRequestDock();if(friendRequestTimer)clearInterval(friendRequestTimer);if(presenceTimer)clearInterval(presenceTimer);if(notificationTimer)clearInterval(notificationTimer);}}
+        try { await refreshWallet(); if(currentUser()){await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();if(notificationTimer)clearInterval(notificationTimer);notificationTimer=setInterval(refreshNotificationBadge,30000);}else{socialProfile=null;wishlistIds=new Set();if(presenceTimer)clearInterval(presenceTimer);if(notificationTimer)clearInterval(notificationTimer);}}
         catch(err) { console.warn('계정 정보 조회:',err); }
         if(page==='developer') renderDeveloper();
       },0);
