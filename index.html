@@ -112,6 +112,102 @@
 .gh-mp-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:680px){.gh-mp-game{align-items:flex-start;flex-direction:column}.gh-mp-actions{width:100%;justify-content:flex-start}.gh-mp-actions .btn{flex:1}}
 
+
+/* GAMEHUB UI polish 20261208.4 */
+:root{
+  --gh-radius:10px;
+  --gh-radius-sm:7px;
+  --gh-surface:rgba(27,42,58,.94);
+  --gh-surface-raised:rgba(34,52,71,.96);
+  --gh-outline:rgba(130,170,202,.22);
+  --gh-focus:#8bd2fa;
+}
+html{scroll-padding-top:105px}
+body{overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,textarea,select{accent-color:#66c0f4}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--gh-focus);outline-offset:2px
+}
+button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
+.page{width:100%;max-width:1240px;padding-left:clamp(14px,2.2vw,28px);padding-right:clamp(14px,2.2vw,28px)}
+.top-wrap{isolation:isolate}
+.topbar{min-width:0}
+.brand{flex-shrink:0}
+.nav{min-width:0}
+.right-tools{min-width:0}
+.btn{border-radius:6px;min-height:36px;transition:background .16s ease,border-color .16s ease,filter .16s ease,transform .16s ease}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.ghost{border-color:rgba(145,178,205,.34)}
+.search{border-radius:7px}
+.search:focus-within{border-color:#68b6e3;box-shadow:0 0 0 2px rgba(104,182,227,.12)}
+.hero,.game-card,.side-card,.modal,.community-post,.gh-profile-editor,.gh-home-panel,.gh-mp-panel,.economy-card{
+  border-radius:var(--gh-radius)
+}
+.game-grid{gap:clamp(10px,1.25vw,17px)}
+.game-card{box-shadow:0 5px 18px rgba(0,0,0,.12)}
+.game-card:hover{transform:translateY(-2px)}
+.cover{aspect-ratio:16/9;height:auto;min-height:96px}
+.card-content{min-width:0}
+.card-content p{height:auto;min-height:32px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card-bottom{gap:8px;flex-wrap:wrap}
+.detail-layout{align-items:start;gap:clamp(14px,1.8vw,22px)}
+.side-card{position:sticky;top:112px}
+.media-stage{border-radius:var(--gh-radius-sm)}
+.thumb{border-radius:5px;overflow:hidden}
+.modal{border-radius:12px;max-height:min(92dvh,900px)}
+.modal-head{position:sticky;top:0;z-index:2}
+.modal-foot{position:sticky;bottom:0;z-index:2;background:#1b2b3d}
+.form-group input,.form-group textarea,.form-group select,
+.community-post-form input,.community-post-form textarea,.gh-chat-form textarea{
+  border-radius:7px;min-height:40px
+}
+.form-group textarea,.community-post-form textarea,.gh-chat-form textarea{min-height:100px}
+.empty-state{border-radius:10px}
+.dev-stat,.gh-stat,.gh-achievement,.gh-wishlist-card,.gh-notification-item{border-radius:8px}
+.dev-game,.gh-mp-game{border-radius:8px}
+.gh-sales-scroll{overscroll-behavior-x:contain}
+.community-ticker{position:relative}
+.footer{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+@media(min-width:1500px){.page{max-width:1320px}.game-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1100px){
+  .topbar{align-items:center}
+  .nav{overflow-x:auto;overflow-y:hidden;justify-content:flex-start;scrollbar-width:thin}
+  .nav button{flex:0 0 auto}
+  .right-tools{flex-wrap:wrap}
+  .side-card{position:static}
+}
+@media(max-width:760px){
+  .page{padding-top:18px}
+  .hero{margin-bottom:23px}
+  .subsection{margin-top:27px}
+  .detail-layout{gap:13px}
+  .media-stage{height:clamp(210px,58vw,330px)}
+  .modal{width:100%;max-height:calc(100dvh - 20px)}
+  .modal-body{overflow-wrap:anywhere}
+  .modal-foot{flex-wrap:wrap}
+  .dev-game-actions,.gh-mp-actions{gap:7px}
+  .dev-game-actions .btn,.gh-mp-actions .btn{min-height:38px}
+}
+@media(max-width:420px){
+  .page{padding-left:11px;padding-right:11px}
+  .brand{font-size:17px}
+  .brand-mark{width:29px;height:29px}
+  .right-tools{gap:5px}
+  .search{width:min(42vw,145px)}
+  .game-grid{gap:8px}
+  .cover{min-height:88px}
+  .card-content{padding:10px}
+  .card-content h3{font-size:12px}
+  .card-content p{font-size:10px}
+  .card-bottom{margin-top:9px;padding-top:8px}
+  .btn.small{padding:7px 9px}
+  .review-summary{flex-wrap:wrap}
+  .community-post{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
