@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261208.11" />
+<meta name="gh-build-version" content="20261208.12" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -421,7 +421,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     try{
       const {error}=await client.rpc('gamehub_respond_friend_request',{p_request_id:requestId,p_accept:accept});
       if(error)throw error;
-      friendRequestActive.delete(requestId);renderFriendRequestDock();friendRequestKnown.add(requestId);
+      friendRequestActive.delete(requestId);renderFriendRequestDock();friendRequestKnown.add(requestId);for(const w of gamehubMpPopupSessions.keys())mpPopupSend(w,'friend_request_resolved',{requestId});
       showToast(accept?'친구 요청을 수락했습니다.':'친구 요청을 거절했습니다.');
       refreshNotificationBadge();
     }catch(err){showToast('친구 요청 처리 실패: '+(err.message||''));}
@@ -1572,6 +1572,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   // 한 계정의 여러 게임 창은 하나의 Realtime 채널을 공유하고 창별 instanceId로 플레이어를 구분한다.
   const gamehubMpPopupTopics=new Map();
   function mpPopupSend(w,type,payload={}){try{if(w&&!w.closed)w.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
+  function mpPopupSendPendingFriendRequests(w){for(const item of friendRequestActive.values())mpPopupSend(w,'friend_request_notice',{requestId:item.id,name:item.name});}
   async function mpPopupClose(w,message='멀티플레이 연결이 종료되었습니다.'){
     const r=gamehubMpPopupSessions.get(w);if(!r)return;
     if(r.timer)clearInterval(r.timer);r.timer=null;if(r.sendTimer)clearTimeout(r.sendTimer);r.sendTimer=null;r.pendingState=null;
@@ -1728,7 +1729,7 @@ document.getElementById('ghFriendAccept').addEventListener('click',()=>friendAct
    const d=e.data;
    if(['hello','connect','disconnect','state'].includes(d.type)&&window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},location.origin);
   }else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){
-   const d=e.data;if(d.type==='friend_request_notice')showFriendNotice(d.payload||{});else if(['init','state','status','left'].includes(d.type))sendToGame(d.type,d.payload||{});
+   const d=e.data;if(d.type==='friend_request_notice')showFriendNotice(d.payload||{});else if(d.type==='friend_request_resolved'){const box=document.getElementById('ghFriendNotice');if(box&&box.dataset.requestId===String(d.payload?.requestId||''))box.style.display='none';}else if(['init','state','status','left'].includes(d.type))sendToGame(d.type,d.payload||{});
   }
  });
  document.getElementById('mpConnect').addEventListener('click',()=>{if(canMultiplayer)sendToGame('connect');});
@@ -1746,7 +1747,7 @@ function friendAction(action){const box=document.getElementById('ghFriendNotice'
 document.getElementById('ghFriendAccept').addEventListener('click',()=>friendAction('accept'));document.getElementById('ghFriendDecline').addEventListener('click',()=>friendAction('decline'));
 window.addEventListener('message',e=>{
  if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['hello','connect','disconnect','state'].includes(d.type)&&window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},location.origin);}
- else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(d.type==='friend_request_notice')showFriendNotice(d.payload||{});else if(['init','state','status','left'].includes(d.type))gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},'*');}
+ else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(d.type==='friend_request_notice')showFriendNotice(d.payload||{});else if(d.type==='friend_request_resolved'){const box=document.getElementById('ghFriendNotice');if(box&&box.dataset.requestId===String(d.payload?.requestId||''))box.style.display='none';}else if(['init','state','status','left'].includes(d.type))gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},'*');}
 });
 document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
 <\/script></body></html>`;
@@ -1797,7 +1798,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const user=currentUser();
       try{
         if(user){
-          gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,lastSendAt:0,busy:false});
+          gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,lastSendAt:0,busy:false});mpPopupSendPendingFriendRequests(w);
           playingGameId=id;pingPresence(id);
           client.rpc('gamehub_record_external_launch',{p_game_id:id}).then(({error})=>{if(error)console.warn('외부 게임 실행 기록 실패:',error.message);}).catch(err=>console.warn('외부 게임 실행 기록 실패:',err));
         }
@@ -1822,7 +1823,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const result = data?.data;
       if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
       playingGameId=id; pingPresence(id);
-      gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,busy:false});
+      gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,busy:false});mpPopupSendPendingFriendRequests(w);
       const pageHtml = viewerHTML(g.title,result.html,result.traceCode,id);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000);
