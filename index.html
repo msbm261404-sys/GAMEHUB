@@ -1374,22 +1374,50 @@
   }
   async function mpPopupConnect(w,gameId){
     let r=gamehubMpPopupSessions.get(w);if(!r)return;if(r.busy||r.channel)return;r.busy=true;
+    let settled=false;
     try{
-      const {data:sd,error:se}=await client.auth.getSession(),session=sd?.session;if(se||!session)throw new Error('GAMEHUB 로그인이 필요합니다.');
-      const {data,error}=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});if(error)throw error;
-      const row=Array.isArray(data)?data[0]:data;if(!row||!row.server_id||row.is_active===false)throw new Error('연결된 활성 멀티플레이 서버가 없습니다.');
+      const {data:sd,error:se}=await client.auth.getSession(),session=sd?.session;
+      if(se)throw new Error('로그인 세션 확인 실패: '+se.message);
+      if(!session)throw new Error('GAMEHUB 로그인이 필요합니다. 먼저 허브에 로그인하세요.');
+      const {data,error}=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});
+      if(error)throw new Error('게임 서버 권한 조회 실패: '+error.message);
+      const row=Array.isArray(data)?data[0]:data;
+      if(!row||!row.server_id)throw new Error('이 게임은 현재 서버에 연결되어 있지 않거나, 비공개/구매 권한 상태입니다. 개발자 센터에서 이 게임을 서버에 연결하고 공개 상태를 확인하세요.');
+      if(row.is_active===false)throw new Error('개발자 멀티 서버가 비활성화되어 있습니다.');
       await client.realtime.setAuth(session.access_token);r.uid=session.user.id;
-      const ch=client.channel('ghm:'+row.server_id+':'+gameId,{config:{private:true}});r.channel=ch;
-      ch.on('broadcast',{event:'game_state'},({payload})=>{if(!payload||typeof payload.uid!=='string'||payload.uid===r.uid||!Number.isFinite(payload.x)||!Number.isFinite(payload.y))return;mpPopupSend(w,'state',{uid:payload.uid,x:payload.x,y:payload.y,dir:payload.dir,anim:payload.anim});});
-      ch.on('broadcast',{event:'server_disabled'},()=>mpPopupClose(w,'개발자가 멀티플레이 서버를 중지했습니다.'));
-      ch.subscribe(state=>{
-        if(state==='SUBSCRIBED'){
-          mpPopupSend(w,'init',{ok:true});
-          r.timer=setInterval(async()=>{if(w.closed){await mpPopupClose(w);return;}try{const q=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});const x=Array.isArray(q.data)?q.data[0]:q.data;if(!q.error&&(!x||x.is_active===false))await mpPopupClose(w,'서버가 비활성화되어 연결을 종료했습니다.');}catch(e){}},5000);
-        }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT')mpPopupClose(w,'멀티플레이 연결에 실패했습니다.');
+      const topic='ghm:'+row.server_id+':'+gameId;
+      const ch=client.channel(topic,{config:{private:true}});r.channel=ch;
+      ch.on('broadcast',{event:'game_state'},({payload})=>{
+        if(!payload||typeof payload.uid!=='string'||payload.uid===r.uid||!Number.isFinite(payload.x)||!Number.isFinite(payload.y))return;
+        mpPopupSend(w,'state',{uid:payload.uid,x:payload.x,y:payload.y,dir:payload.dir,anim:payload.anim});
       });
-    }catch(e){await mpPopupClose(w,e?.message||'연결 실패');mpPopupSend(w,'init',{ok:false,message:e?.message||'연결 실패'});}
-    finally{r.busy=false;}
+      ch.on('broadcast',{event:'server_disabled'},()=>mpPopupClose(w,'개발자가 멀티플레이 서버를 중지했습니다.'));
+      const timeout=setTimeout(()=>{
+        if(!settled&&r.channel===ch){settled=true;mpPopupClose(w,'Realtime 채널 연결 시간 초과(12초). Supabase Realtime 권한 정책 또는 네트워크를 확인하세요.');}
+      },12000);
+      ch.subscribe((state,err)=>{
+        if(state==='SUBSCRIBED'){
+          settled=true;clearTimeout(timeout);mpPopupSend(w,'init',{ok:true,message:'멀티플레이 서버에 연결되었습니다.'});
+          if(r.timer)clearInterval(r.timer);
+          r.timer=setInterval(async()=>{
+            if(w.closed){await mpPopupClose(w);return;}
+            try{const q=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});const x=Array.isArray(q.data)?q.data[0]:q.data;
+              if(q.error)console.warn('[GAMEHUB MP] 상태 재확인 실패:',q.error.message);
+              else if(!x||x.is_active===false)await mpPopupClose(w,'서버가 비활성화되었거나 게임 접근 권한이 사라져 연결을 종료했습니다.');
+            }catch(e){console.warn('[GAMEHUB MP] 상태 확인 오류:',e);}
+          },5000);
+        }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+          settled=true;clearTimeout(timeout);
+          const detail=err?.message||err?.code||'상세 오류 코드가 제공되지 않았습니다.';
+          console.error('[GAMEHUB MP] Realtime subscribe failed:',{state,detail,topic});
+          mpPopupClose(w,'Realtime 연결 실패 ('+state+'): '+detail+'. Supabase Realtime 인증/접속 정책을 확인하세요.');
+        }
+      });
+    }catch(e){
+      const message=e?.message||'알 수 없는 연결 오류';
+      console.error('[GAMEHUB MP] connection failed:',message);
+      await mpPopupClose(w,message);mpPopupSend(w,'init',{ok:false,message});
+    }finally{r.busy=false;}
   }
   window.addEventListener('message',e=>{
     const m=e.data,w=e.source,r=gamehubMpPopupSessions.get(w);if(!m||m.__gamehubMpBridge!==1||!r)return;
