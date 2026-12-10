@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261208.13" />
+<meta name="gh-build-version" content="20261210.1" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -778,7 +778,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     const list = (g.reviews||[]).slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
     const avg = averageRating(g), user = currentUser();
     return `<section class="reviews" id="reviews"><h3>사용자 리뷰</h3><div class="review-summary"><div><div class="score-big">${list.length?avg.toFixed(1):'—'}</div><div class="score-stars">${list.length?stars(avg):'☆☆☆☆☆'}</div><div class="score-note">${list.length}개의 평가</div></div><div style="font-size:12px;color:#a5b9cb;line-height:1.7">${list.length?'플레이어들이 남긴 평가입니다.':'첫 번째 리뷰를 남겨 보세요.'}<br>리뷰는 모든 사용자에게 공유됩니다.</div></div>
-      <form class="review-form" id="reviewForm"><h4>이 게임을 평가해 주세요</h4><div class="star-picker" aria-label="별점 선택">${[1,2,3,4,5].map(n=>`<button type="button" data-rating="${n}" class="${n<=selectedReviewRating?'selected':''}" aria-label="${n}점">★</button>`).join('')}</div><div class="review-fields"><input class="field" name="nickname" maxlength="20" placeholder="닉네임" value="${user?escapeHTML((user.email||'').split('@')[0]):''}" required><textarea class="field" name="body" maxlength="1500" placeholder="게임을 플레이한 소감을 작성해 주세요." required></textarea></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px"><small style="color:#829db3;font-size:10px">${user?'로그인 계정으로 리뷰가 등록됩니다.':'리뷰를 작성하려면 먼저 로그인해 주세요.'}</small><button class="btn small" type="submit">리뷰 등록</button></div></form>
+      <form class="review-form" id="reviewForm"><h4>이 게임을 평가해 주세요</h4><div id="reviewEligibility" style="font-size:11px;color:#9db5c9;margin:0 0 12px;line-height:1.6">${user?'게임 실행 또는 구매 여부를 확인하고 있습니다…':'로그인 후 이 게임을 실행하거나 구매하면 리뷰를 작성할 수 있습니다.'}</div><div class="star-picker" aria-label="별점 선택">${[1,2,3,4,5].map(n=>`<button type="button" data-rating="${n}" class="${n<=selectedReviewRating?'selected':''}" aria-label="${n}점" disabled>★</button>`).join('')}</div><div class="review-fields"><input class="field" name="nickname" maxlength="20" placeholder="닉네임" value="${user?escapeHTML((user.email||'').split('@')[0]):''}" required disabled><textarea class="field" name="body" maxlength="1500" placeholder="게임을 플레이한 소감을 작성해 주세요." required disabled></textarea></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px"><small style="color:#829db3;font-size:10px">게임을 실제로 실행했거나 구매한 계정만 리뷰를 등록할 수 있습니다.</small><button class="btn small" type="submit" disabled>리뷰 등록</button></div></form>
       <div class="review-list">${list.length?list.map(r=>`<article class="review-item"><div class="avatar">${escapeHTML((r.nickname||'게').slice(0,1))}</div><div><div class="review-author"><span class="review-author-name" data-theme="${escapeHTML(publicProfiles.get(r.userId)?.theme_value||'')}" data-frame="${escapeHTML(publicProfiles.get(r.userId)?.frame_value||'')}">${escapeHTML(r.nickname||'익명')}</span><span class="review-date">${dateText(r.createdAt)}</span></div><div class="review-stars">${stars(r.rating)}</div><div class="review-body">${escapeHTML(r.body)}</div><div class="review-actions"><button data-helpful="${r.id}" class="${(r.helpfulBy||[]).includes(user?.id)?'voted':''}">👍 도움돼요 ${(r.helpfulBy||[]).length}</button></div></div></article>`).join(''):'<div class="no-reviews">아직 작성된 리뷰가 없습니다. 첫 리뷰를 남겨 보세요!</div>'}</div></section>`;
   }
   function renderDetail() {
@@ -805,6 +805,34 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
         <div class="notice">업로드 HTML은 Tigris 비공개 저장소에 보관되고, 서버가 로그인 계정과 파일 서명을 검증한 뒤 실행본을 전달합니다. 실행할 때마다 추적 코드가 삽입되고 기록됩니다. 브라우저로 전달된 HTML의 복사 자체를 완전히 막을 수는 없습니다.</div>
       </aside></div><div class="footer"><strong>GAMEHUB</strong> · 게임 상세 페이지</div>`;
     selectedReviewRating = 5;
+    refreshReviewEligibility(g.id);
+  }
+  async function refreshReviewEligibility(gameId) {
+    const note = document.getElementById('reviewEligibility');
+    const form = document.getElementById('reviewForm');
+    if (!note || !form) return;
+    const user = currentUser();
+    const setAllowed = (allowed) => {
+      if (currentGameId !== gameId || !form.isConnected) return;
+      note.textContent = allowed
+        ? '이 게임을 실행했거나 구매한 계정입니다. 리뷰를 작성할 수 있습니다.'
+        : user
+          ? '리뷰 작성은 이 게임을 실행하거나 구매한 계정만 가능합니다.'
+          : '로그인 후 이 게임을 실행하거나 구매하면 리뷰를 작성할 수 있습니다.';
+      note.style.color = allowed ? '#a4d007' : '#9db5c9';
+      form.querySelectorAll('input,textarea,button').forEach(el => { el.disabled = !allowed; });
+    };
+    if (!user) { setAllowed(false); return; }
+    note.textContent = '게임 실행 또는 구매 여부를 확인하고 있습니다…';
+    try {
+      const {data,error} = await client.rpc('gamehub_can_review',{p_game_id:gameId});
+      if (error) throw error;
+      setAllowed(data === true);
+    } catch (err) {
+      setAllowed(false);
+      if (currentGameId === gameId) note.textContent = '리뷰 작성 자격을 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+      console.warn('리뷰 자격 확인 실패:',err);
+    }
   }
   function renderDeveloper() {
     const user=currentUser();
@@ -1787,6 +1815,9 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     const g = getGame(currentGameId); if(!g) return;
     const user = currentUser();
     if (!user) { showToast('리뷰를 작성하려면 먼저 로그인해 주세요.'); openAuth('signin'); return; }
+    const {data:canReview,error:eligibilityError} = await client.rpc('gamehub_can_review',{p_game_id:g.id});
+    if (eligibilityError) { showToast('리뷰 작성 자격을 확인하지 못했습니다: '+eligibilityError.message); return; }
+    if (canReview !== true) { showToast('이 게임을 실행하거나 구매한 계정만 리뷰를 작성할 수 있습니다.'); refreshReviewEligibility(g.id); return; }
     const fd = new FormData(event.target);
     const nickname = String(fd.get('nickname')||'').trim();
     const body = String(fd.get('body')||'').trim();
@@ -1808,6 +1839,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     await refreshGames(); page='detail'; currentGameId=g.id; renderDetail();
   }
 
+  window.addEventListener('focus',()=>{if(page==='detail'&&currentGameId)refreshReviewEligibility(currentGameId);});
   document.getElementById('authBtn').addEventListener('click',async()=>{
     if (currentUser()) {
       const {error} = await client.auth.signOut();
