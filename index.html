@@ -1291,8 +1291,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       throw new Error(`GAMEHUB 전체 저장량 안전 한도 900MB에 도달했습니다. 현재 ${formatBytes(totalBytes)}입니다.`);
     }
   }
-  async function captureGameThumbnail(htmlFile) {
-    const source = await htmlFile.text();
+  async function captureGameThumbnailSource(source) {
     const captureCode = `<script>
 (function(){
   var finished=false;
@@ -1369,6 +1368,10 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     }
   }
 
+  async function captureGameThumbnail(htmlFile) {
+    return captureGameThumbnailSource(await htmlFile.text());
+  }
+
   async function uploadAsset(file,kind,gameId) {
     const user = currentUser();
     if (!user) throw new Error('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.');
@@ -1385,6 +1388,32 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     const url = kind === 'html' ? '' : client.storage.from(bucket).getPublicUrl(data.path).data.publicUrl;
     return {url,key:data.path,bucket,size:file.size};
   }
+  const thumbnailCaptureInProgress = new Set();
+  async function captureAndSaveGameThumbnail(game,htmlSource) {
+    if (!game || !currentUser() || game.creatorId !== currentUser().id || thumbnailCaptureInProgress.has(game.id)) return;
+    if ((game.screenshots||[]).some(item=>item && typeof item==='object' && item.kind==='auto-thumbnail')) return;
+    thumbnailCaptureInProgress.add(game.id);
+    let uploaded = null;
+    try {
+      const blob = await captureGameThumbnailSource(htmlSource);
+      if (!blob) return;
+      const file = new File([blob],'gamehub-auto-thumbnail.jpg',{type:'image/jpeg'});
+      uploaded = await uploadAsset(file,'image',game.id);
+      const nextShots = [{url:uploaded.url,kind:'auto-thumbnail'},...(game.screenshots||[]).filter(Boolean)].slice(0,8);
+      const {data,error} = await client.from('games').update({screenshot_urls:nextShots}).eq('id',game.id).eq('user_id',currentUser().id).select('id').maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error('게임 등록자 권한으로 썸네일을 저장할 수 없습니다.');
+      game.screenshots = nextShots;
+      randomCoverChoices.delete(game.id);
+      if (typeof refreshGames === 'function') await refreshGames();
+    } catch(error) {
+      if (uploaded) await deleteUploadedAsset({bucket:uploaded.bucket,key:uploaded.key});
+      throw error;
+    } finally {
+      thumbnailCaptureInProgress.delete(game.id);
+    }
+  }
+
   async function deleteUploadedAsset(asset) {
     if (!asset || !asset.key) return;
     try {
@@ -1601,7 +1630,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
             const thumbnailFile=new File([thumbnailBlob],'gamehub-auto-thumbnail.jpg',{type:'image/jpeg'});
             const thumbnailAsset=await uploadAsset(thumbnailFile,'image',gameId);
             uploadedAssets.push(thumbnailAsset);
-            shots.push(thumbnailAsset.url);
+            shots.push({url:thumbnailAsset.url,kind:'auto-thumbnail'});
           } else {
             console.warn('자동 썸네일 캡처 실패. 기본 썸네일로 등록합니다.');
           }
@@ -1920,6 +1949,10 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const pageHtml = viewerHTML(g.title,result.html,result.traceCode,id);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000);
+      // 기존 등록 게임도 제작자가 처음 실행할 때 실제 게임 HTML에서 미리보기 이미지를 생성한다.
+      if (g.creatorId === currentUser()?.id && !g.screenshots.some(item=>item && typeof item==='object' && item.kind==='auto-thumbnail')) {
+        captureAndSaveGameThumbnail(g,result.html).catch(error=>console.warn('게임 썸네일 자동 생성 실패:',error));
+      }
     } catch(err) { console.error(err); w.close(); showToast('게임을 실행할 수 없습니다: '+err.message); }
   }
   async function toggleLibrary(id) {
