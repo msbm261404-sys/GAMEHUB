@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261211.3" />
+<meta name="gh-build-version" content="20261211.4" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -270,6 +270,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   let client = null;
   let currentSession = null;
   let games = [];
+  const randomCoverChoices = new Map();
   let libraryIds = new Set();
   let wishlistIds = new Set();
   let page = 'home';
@@ -672,8 +673,18 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   }
 
   function coverMarkup(g) {
-    const src = g.screenshots && g.screenshots.length ? shotUrl(g.screenshots[0]) : '';
-    return src ? `<img src="${escapeHTML(src)}" alt="${escapeHTML(g.title)} 스크린샷" loading="lazy" referrerpolicy="no-referrer">` : `<div class="cover-gradient"><span>🎮</span></div>`;
+    const shots = (g.screenshots || []).map(shotUrl).filter(Boolean);
+    let src = '';
+    if (shots.length) {
+      // 썸네일 지정 항목이 따로 없는 현재 구조에서는 등록된 인게임 스크린샷 중
+      // 게임별로 한 장을 무작위 선택해 같은 화면에서 렌더링될 때는 유지한다.
+      if (!randomCoverChoices.has(g.id)) {
+        randomCoverChoices.set(g.id, shots[Math.floor(Math.random() * shots.length)]);
+      }
+      const chosen = randomCoverChoices.get(g.id);
+      src = shots.includes(chosen) ? chosen : shots[0];
+    }
+    return src ? `<img src="${escapeHTML(src)}" alt="${escapeHTML(g.title)} 게임 장면" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=&quot;cover-gradient&quot;><span>🎮</span></div>'">` : `<div class="cover-gradient"><span>🎮</span></div>`;
   }
   function filteredGames() {
     let list = [...games];
