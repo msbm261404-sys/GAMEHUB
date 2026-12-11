@@ -673,7 +673,9 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   }
 
   function coverMarkup(g) {
-    const shots = (g.screenshots || []).map(shotUrl).filter(Boolean);
+    const allShots = g.screenshots || [];
+    const autoShot = allShots.find(item=>item && typeof item==='object' && item.kind==='auto-thumbnail');
+    const shots = (autoShot ? [autoShot,...allShots.filter(item=>item!==autoShot)] : allShots).map(shotUrl).filter(Boolean);
     let src = '';
     if (shots.length) {
       // 썸네일 지정 항목이 따로 없는 현재 구조에서는 등록된 인게임 스크린샷 중
@@ -1400,9 +1402,9 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       const file = new File([blob],'gamehub-auto-thumbnail.jpg',{type:'image/jpeg'});
       uploaded = await uploadAsset(file,'image',game.id);
       const nextShots = [{url:uploaded.url,kind:'auto-thumbnail'},...(game.screenshots||[]).filter(Boolean)].slice(0,8);
-      const {data,error} = await client.from('games').update({screenshot_urls:nextShots}).eq('id',game.id).eq('user_id',currentUser().id).select('id').maybeSingle();
-      if (error) throw error;
-      if (!data) throw new Error('게임 등록자 권한으로 썸네일을 저장할 수 없습니다.');
+      const {data,error} = await client.functions.invoke('clever-function-gateway',{body:{action:'update-game',gameId:game.id,metadata:{screenshot_urls:nextShots}}});
+      if (error) throw new Error(await functionErrorText(error));
+      if (!data?.data?.updated) throw new Error('서버가 썸네일 저장을 확인하지 못했습니다.');
       game.screenshots = nextShots;
       randomCoverChoices.delete(game.id);
       if (typeof refreshGames === 'function') await refreshGames();
