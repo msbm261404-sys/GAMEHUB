@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#101923" />
-<meta name="gh-build-version" content="20261211.4" />
+<meta name="gh-build-version" content="20261211.5" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -1291,6 +1291,84 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       throw new Error(`GAMEHUB 전체 저장량 안전 한도 900MB에 도달했습니다. 현재 ${formatBytes(totalBytes)}입니다.`);
     }
   }
+  async function captureGameThumbnail(htmlFile) {
+    const source = await htmlFile.text();
+    const captureCode = `<script>
+(function(){
+  var finished=false;
+  function send(dataUrl,error){
+    if(finished)return;finished=true;
+    try{parent.postMessage({__gamehubThumbnail:1,dataUrl:dataUrl||null,error:error||null},'*');}catch(e){}
+  }
+  function wait(ms){return new Promise(function(resolve){setTimeout(resolve,ms);});}
+  async function capture(){
+    try{
+      var script=document.createElement('script');
+      script.src='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+      await new Promise(function(resolve,reject){script.onload=resolve;script.onerror=reject;document.head.appendChild(script);});
+      await wait(1400+Math.floor(Math.random()*4200));
+      var canvas=null;
+      if(typeof window.html2canvas==='function'){
+        canvas=await window.html2canvas(document.documentElement,{
+          backgroundColor:'#101820',scale:0.5,useCORS:true,allowTaint:false,
+          logging:false,width:1280,height:720,windowWidth:1280,windowHeight:720
+        });
+      }
+      if(!canvas){
+        var gameCanvas=document.querySelector('canvas');
+        if(gameCanvas&&gameCanvas.width&&gameCanvas.height)canvas=gameCanvas;
+      }
+      if(!canvas)throw new Error('게임 화면을 캡처할 수 없습니다.');
+      var data=canvas.toDataURL('image/jpeg',0.76);
+      if(!data||data.length<1000)throw new Error('캡처 이미지가 비어 있습니다.');
+      send(data,null);
+    }catch(error){
+      try{
+        var c=document.querySelector('canvas');
+        if(c&&c.width&&c.height){send(c.toDataURL('image/jpeg',0.76),null);return;}
+      }catch(_){}
+      send(null,String(error&&error.message||error));
+    }
+  }
+  if(document.readyState==='complete')setTimeout(capture,500);
+  else window.addEventListener('load',function(){setTimeout(capture,500);},{once:true});
+})();
+<\/script>`;
+    const html = /<\/body\s*>/i.test(source)
+      ? source.replace(/<\/body\s*>/i, captureCode + '</body>')
+      : source + captureCode;
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox','allow-scripts allow-pointer-lock');
+    frame.setAttribute('title','GAMEHUB 자동 썸네일 미리보기');
+    frame.style.cssText='position:fixed;left:-1400px;top:0;width:1280px;height:720px;border:0;pointer-events:none;z-index:-1;';
+    document.body.appendChild(frame);
+    try {
+      return await new Promise(resolve=>{
+        let settled=false;
+        const finish=value=>{
+          if(settled)return;settled=true;
+          window.removeEventListener('message',onMessage);
+          clearTimeout(timer);
+          resolve(value);
+        };
+        const onMessage=async event=>{
+          if(event.source!==frame.contentWindow||event.data?.__gamehubThumbnail!==1)return;
+          if(!event.data.dataUrl){finish(null);return;}
+          try{
+            const response=await fetch(event.data.dataUrl);
+            const blob=await response.blob();
+            finish(blob.type==='image/jpeg'&&blob.size>1000?blob:null);
+          }catch(_){finish(null);}
+        };
+        const timer=setTimeout(()=>finish(null),14000);
+        window.addEventListener('message',onMessage);
+        frame.srcdoc=html;
+      });
+    } finally {
+      frame.remove();
+    }
+  }
+
   async function uploadAsset(file,kind,gameId) {
     const user = currentUser();
     if (!user) throw new Error('로그인 세션이 만료되었습니다. 다시 로그인해 주세요.');
@@ -1512,7 +1590,25 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
         }
       }
 
-      await checkStorageQuota(imageFiles);      const shots = [];
+      await checkStorageQuota(imageFiles);
+      const shots = [];
+      // Generate a random-time in-game preview only when no images were supplied.
+      if (htmlFile && combinedCount===0) {
+        btn.textContent='게임 장면 자동 캡처 중…';
+        try {
+          const thumbnailBlob=await captureGameThumbnail(htmlFile);
+          if (thumbnailBlob) {
+            const thumbnailFile=new File([thumbnailBlob],'gamehub-auto-thumbnail.jpg',{type:'image/jpeg'});
+            const thumbnailAsset=await uploadAsset(thumbnailFile,'image',gameId);
+            uploadedAssets.push(thumbnailAsset);
+            shots.push(thumbnailAsset.url);
+          } else {
+            console.warn('자동 썸네일 캡처 실패. 기본 썸네일로 등록합니다.');
+          }
+        } catch(thumbnailError) {
+          console.warn('자동 썸네일 생성 실패:',thumbnailError);
+        }
+      }
       if (coverUrl) shots.push(coverUrl);
       for (const url of screenshotUrls) shots.push(url);
       for (const file of imageFiles) {
