@@ -1577,7 +1577,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     const r=gamehubMpPopupSessions.get(w);if(!r||!r.channel||!r.topic)return;
     r.pendingState={x:Math.max(0,Math.min(10000,p.x)),y:Math.max(0,Math.min(10000,p.y)),dir:Number.isFinite(p.dir)?p.dir:null,anim:typeof p.anim==='string'?p.anim.slice(0,20):'idle'};
     if(r.sendingState||r.sendTimer)return;
-    const wait=Math.max(0,33-(Date.now()-(r.lastSendAt||0)));
+    const wait=Math.max(0,66-(Date.now()-(r.lastSendAt||0)));
     r.sendTimer=setTimeout(async()=>{
       r.sendTimer=null;
       if(r.sendingState||!r.pendingState)return;
