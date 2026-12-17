@@ -1837,6 +1837,34 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       }catch(e){console.warn('[GAMEHUB MP] 상태 확인 오류:',e);}
     },5000);
   }
+  async function mpPopupVerifyTopic(topic){
+    const nonce='mpjoin_'+crypto.randomUUID();
+    let resolveEcho;
+    const received=new Promise(resolve=>{resolveEcho=resolve;});
+    const probe=client.channel(topic,{config:{private:true,broadcast:{self:true,ack:true}}});
+    probe.on('broadcast',{event:'ghm_connect_probe'},({payload})=>{if(payload?.nonce===nonce)resolveEcho(true);});
+    try{
+      await new Promise((resolve,reject)=>{
+        let settled=false;
+        const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('실시간 권한 확인 시간 초과(12초). 로그인 세션 또는 비공개 채널 권한을 확인하세요.'));}},12000);
+        probe.subscribe((state,err)=>{
+          if(settled)return;
+          if(state==='SUBSCRIBED'){settled=true;clearTimeout(timer);resolve(true);}
+          else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+            settled=true;clearTimeout(timer);
+            reject(new Error('실시간 권한 확인 실패 ('+state+'): '+(err?.message||'상세 오류 없음')));
+          }
+        });
+      });
+      const sendStatus=await probe.send({type:'broadcast',event:'ghm_connect_probe',payload:{nonce,at:Date.now()}});
+      if(sendStatus!=='ok')throw new Error('실시간 시험 메시지 송신 실패: '+String(sendStatus));
+      const echoed=await Promise.race([received,new Promise(resolve=>setTimeout(()=>resolve(false),4000))]);
+      if(!echoed)throw new Error('실시간 시험 메시지의 수신 확인을 받지 못했습니다.');
+      return true;
+    }finally{
+      try{await client.removeChannel(probe);}catch(err){console.warn('[GAMEHUB MP] 권한 시험 채널 정리 실패:',err?.message||err);}
+    }
+  }
   async function mpPopupConnect(w,gameId){
     const r=gamehubMpPopupSessions.get(w);if(!r||r.busy||r.topic)return;r.busy=true;r.closing=false;
     let room=null;
@@ -1855,7 +1883,9 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       const topic='ghm:'+row.server_id+':'+gameId;
       room=gamehubMpPopupTopics.get(topic);
       if(!room){
-        const channel=client.channel(topic,{config:{private:true,broadcast:{self:true,ack:true}}});
+        mpPopupSend(w,'status',{connected:false,message:'비공개 실시간 채널 권한 검사 중…'});
+        await mpPopupVerifyTopic(topic);
+        const channel=client.channel(topic,{config:{private:true,broadcast:{self:true}}});
         room={channel,windows:new Set(),ready:null,connected:false};
         gamehubMpPopupTopics.set(topic,room);
         channel.on('broadcast',{event:'game_state'},({payload})=>{
