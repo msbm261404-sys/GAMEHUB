@@ -225,6 +225,63 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .hero{box-shadow:none}
 }
+
+/* Final header layout: keep navigation and utility controls on separate rows
+   whenever their combined intrinsic widths would cause collisions. */
+@media (max-width: 1800px) {
+  .topbar {
+    height: auto;
+    min-height: 76px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .topbar > .brand {
+    order: 1;
+    flex: 0 0 185px;
+    min-width: 185px;
+  }
+  .topbar > .right-tools {
+    order: 2;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .topbar > .nav {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: clamp(12px, 2vw, 26px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    padding: 3px 0 5px;
+  }
+  .topbar > .nav button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 760px) {
+  .topbar > .brand { flex-basis: auto; min-width: 0; }
+  .topbar > .right-tools {
+    flex: 1 1 auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .topbar > .nav { gap: 14px; }
+}
+
 </style>
 </head>
 <body>
