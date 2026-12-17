@@ -1735,34 +1735,51 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     if(sessionError||!session)throw new Error('로그인 세션 확인 실패: '+(sessionError?.message||'세션이 없습니다.'));
     await client.realtime.setAuth(session.access_token);
     const topic='ghm:'+statusRow.server_id+':'+gameId;
-    const nonce='mpcheck_'+crypto.randomUUID();
-    let resolveEcho;
-    const received=new Promise(resolve=>{resolveEcho=resolve;});
-    const channel=client.channel(topic,{config:{private:true,broadcast:{self:true,ack:true}}});
-    channel.on('broadcast',{event:'ghm_health_check'},({payload})=>{if(payload?.nonce===nonce)resolveEcho(true);});
-    show('비공개 Realtime 채널 권한 검사 중…');
-    try{
-      await new Promise((resolve,reject)=>{
-        let settled=false;
-        const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('12초 내 채널 구독에 실패했습니다. Realtime 권한 또는 네트워크 오류를 확인하세요.'));}},12000);
-        channel.subscribe((state,err)=>{
-          if(settled)return;
-          if(state==='SUBSCRIBED'){settled=true;clearTimeout(timer);resolve(true);}
-          else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
-            settled=true;clearTimeout(timer);
-            reject(new Error('Realtime 채널 구독 실패 ('+state+'): '+(err?.message||'상세 오류 없음')));
-          }
-        });
+    const nonce='mppeer_'+crypto.randomUUID();
+    let resolveAToB,resolveBToA;
+    const gotAToB=new Promise(resolve=>{resolveAToB=resolve;});
+    const gotBToA=new Promise(resolve=>{resolveBToA=resolve;});
+    // Two independent Realtime channel clients using the exact same login session.
+    // This approximates two GAMEHUB windows opened under one account.
+    const channelA=client.channel(topic,{config:{private:true,broadcast:{ack:true}}});
+    const channelB=client.channel(topic,{config:{private:true,broadcast:{ack:true}}});
+    channelA.on('broadcast',{event:'ghm_same_account_probe'},({payload})=>{
+      if(payload?.nonce!==nonce)return;
+      if(payload.direction==='B_TO_A')resolveBToA(true);
+    });
+    channelB.on('broadcast',{event:'ghm_same_account_probe'},({payload})=>{
+      if(payload?.nonce!==nonce)return;
+      if(payload.direction==='A_TO_B')resolveAToB(true);
+    });
+    const waitSubscribed=(channel,label)=>new Promise((resolve,reject)=>{
+      let settled=false;
+      const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error(label+' 채널 구독이 12초 안에 완료되지 않았습니다.'));}},12000);
+      channel.subscribe((state,err)=>{
+        if(settled)return;
+        if(state==='SUBSCRIBED'){settled=true;clearTimeout(timer);resolve(true);}
+        else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+          settled=true;clearTimeout(timer);
+          reject(new Error(label+' 채널 연결 실패 ('+state+'): '+(err?.message||'상세 오류 없음')));
+        }
       });
-      show('채널 연결 성공 · 테스트 메시지 전송 중…');
-      const sendResult=await channel.send({type:'broadcast',event:'ghm_health_check',payload:{nonce,at:Date.now()}});
-      if(sendResult!=='ok')throw new Error('Realtime 송신 실패 상태: '+String(sendResult));
-      const echo=await Promise.race([received,new Promise(resolve=>setTimeout(()=>resolve(false),4000))]);
-      if(!echo)throw new Error('메시지를 송신했지만 수신 확인을 받지 못했습니다.');
-      show('통과: 실제 비공개 채널 구독 + Broadcast 송신 + 자기 수신 확인 완료. 다른 계정과의 상호 수신은 별도 검증 대상입니다.');
-      return {ok:true,topic};
+    });
+    show('같은 계정으로 채널 A와 B를 동시에 연결하는 중…');
+    try{
+      await Promise.all([waitSubscribed(channelA,'A'),waitSubscribed(channelB,'B')]);
+      show('두 채널 모두 연결됨 · A에서 B로 메시지 검사 중…');
+      const sendA=await channelA.send({type:'broadcast',event:'ghm_same_account_probe',payload:{nonce,direction:'A_TO_B',at:Date.now()}});
+      if(sendA!=='ok')throw new Error('A→B 송신 실패: '+String(sendA));
+      const aToB=await Promise.race([gotAToB,new Promise(resolve=>setTimeout(()=>resolve(false),5000))]);
+      if(!aToB)throw new Error('A 채널에서 보낸 메시지를 같은 계정의 B 채널이 받지 못했습니다.');
+      show('A→B 수신 통과 · B에서 A로 메시지 검사 중…');
+      const sendB=await channelB.send({type:'broadcast',event:'ghm_same_account_probe',payload:{nonce,direction:'B_TO_A',at:Date.now()}});
+      if(sendB!=='ok')throw new Error('B→A 송신 실패: '+String(sendB));
+      const bToA=await Promise.race([gotBToA,new Promise(resolve=>setTimeout(()=>resolve(false),5000))]);
+      if(!bToA)throw new Error('B 채널에서 보낸 메시지를 같은 계정의 A 채널이 받지 못했습니다.');
+      show('통과: 동일 계정의 독립 채널 2개가 A→B와 B→A 메시지를 모두 주고받았습니다. 게임 내부 플레이어 표시 코드는 별도 확인 대상입니다.');
+      return {ok:true,topic,gameId};
     }finally{
-      try{await client.removeChannel(channel);}catch(err){console.warn('[GAMEHUB MP] 진단 채널 정리 실패:',err);}
+      try{await Promise.all([client.removeChannel(channelA),client.removeChannel(channelB)]);}catch(err){console.warn('[GAMEHUB MP] 2채널 진단 정리 실패:',err?.message||err);}
     }
   }
   const gamehubMpPopupSessions=new Map();
