@@ -1817,7 +1817,11 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
         }else{
           r.sendFailures=0;
         }
-      }catch(err){console.warn('[GAMEHUB MP] 상태 전송 실패:',err?.message||err);}
+      }catch(err){
+        r.sendFailures=(r.sendFailures||0)+1;
+        if(r.sendFailures>=2)mpPopupSend(w,'status',{connected:false,message:'실시간 상태 전송 오류: '+(err?.message||'네트워크 연결을 확인하세요.')});
+        console.warn('[GAMEHUB MP] 상태 전송 실패:',err?.message||err);
+      }
       finally{
         r.sendingState=false;
         if(r.pendingState&&!r.sendTimer)mpPopupQueueState(w,r.pendingState);
