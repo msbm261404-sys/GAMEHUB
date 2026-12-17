@@ -1927,36 +1927,43 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   function externalViewerHTML(title,sourceUrl,traceCode,allowMultiplayer){
     const safeTitle=escapeHTML(title),safeTrace=escapeHTML(traceCode||'GHX-EXTERNAL');
     const safeSource=JSON.stringify(sourceUrl).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:46px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bar small{color:#91abc0}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:5px;cursor:pointer}.bar button:disabled{opacity:.45;cursor:not-allowed}.stage{position:relative;height:calc(100% - 46px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><div class="bar"><strong>${safeTitle}</strong><small>${safeTrace}</small><button id="mpConnect" ${allowMultiplayer?'':'disabled'}>멀티 연결</button><button id="mpDisconnect" ${allowMultiplayer?'':'disabled'}>연결 해제</button><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock allow-forms allow-popups allow-downloads" referrerpolicy="no-referrer" title="${safeTitle}"></iframe></div><script>
- const gameUrl=${safeSource},gameFrame=document.getElementById('game'),canMultiplayer=${!!allowMultiplayer};
+    return \`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{min-height:46px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px;flex-wrap:wrap}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bar small{color:#91abc0}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:5px;cursor:pointer}.bar button:disabled{opacity:.45;cursor:not-allowed}.mp-status{color:#9fc3dc;font-size:11px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{position:relative;height:calc(100% - 58px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><div class="bar"><strong>\${safeTitle}</strong><small>\${safeTrace}</small><span class="mp-status" id="mpStatus">멀티 연결 안 됨</span><button id="mpConnect" \${allowMultiplayer?'':'disabled'}>멀티 연결</button><button id="mpDisconnect" \${allowMultiplayer?'':'disabled'}>연결 해제</button><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock allow-forms allow-popups allow-downloads" referrerpolicy="no-referrer" title="\${safeTitle}"></iframe></div><script>
+ const gameUrl=\${safeSource},gameFrame=document.getElementById('game'),canMultiplayer=\${!!allowMultiplayer},mpStatus=document.getElementById('mpStatus');
  gameFrame.src=gameUrl;
  function sendToGame(type,payload={}){try{gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type,payload},'*');}catch(e){}}
+ function sendToHub(type,payload={}){try{if(window.opener&&!window.opener.closed)window.opener.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
+ function setMpStatus(type,payload={}){if(type==='init')mpStatus.textContent=payload.ok?'실시간 연결됨':('연결 실패: '+(payload.message||'알 수 없는 오류'));else if(type==='status')mpStatus.textContent=payload.connected?'실시간 연결됨':(payload.message||'연결 안 됨');}
  window.addEventListener('message',e=>{
   if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){
    const d=e.data;
-   if(['hello','connect','disconnect','state'].includes(d.type)&&window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},location.origin);
+   if(['hello','connect','disconnect','state'].includes(d.type))sendToHub(d.type,d.payload||{});
   }else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){
-   const d=e.data;if(['init','state','status','left'].includes(d.type))sendToGame(d.type,d.payload||{});
+   const d=e.data;
+   if(['init','state','status','left'].includes(d.type)){setMpStatus(d.type,d.payload||{});sendToGame(d.type,d.payload||{});}
   }
  });
- document.getElementById('mpConnect').addEventListener('click',()=>{if(canMultiplayer)sendToGame('connect');});
- document.getElementById('mpDisconnect').addEventListener('click',()=>{if(canMultiplayer)sendToGame('disconnect');});
+ document.getElementById('mpConnect').addEventListener('click',()=>{if(canMultiplayer)sendToHub('connect');});
+ document.getElementById('mpDisconnect').addEventListener('click',()=>{if(canMultiplayer)sendToHub('disconnect');});
  document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
- <\/script></body></html>`;
+ <\/script></body></html>\`;
   }
   function viewerHTML(title,source,traceCode,gameId){
     const safeSource=JSON.stringify(source).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
     const safeTitle=escapeHTML(title),safeTrace=escapeHTML(traceCode||'GHV-UNKNOWN');
-    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.stage{position:relative;height:calc(100% - 42px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><div class="bar"><div><strong>${safeTitle}</strong><small>실행 추적 코드 ${safeTrace}</small></div><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="${safeTitle}"></iframe></div><script>
-const gameSource=${safeSource},gameFrame=document.getElementById('game');gameFrame.srcdoc=gameSource;
+    return \`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{min-height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;font-size:12px}.bar .title{flex:1;min-width:120px}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.mp-status{color:#9fc3dc;font-size:11px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{position:relative;height:calc(100% - 54px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}</style></head><body><div class="bar"><div class="title"><strong>\${safeTitle}</strong><small>실행 추적 코드 \${safeTrace}</small></div><span class="mp-status" id="mpStatus">멀티 연결 안 됨</span><button id="mpConnect">멀티 연결</button><button id="mpDisconnect">연결 해제</button><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="\${safeTitle}"></iframe></div><script>
+const gameSource=\${safeSource},gameFrame=document.getElementById('game'),mpStatus=document.getElementById('mpStatus');gameFrame.srcdoc=gameSource;
+function sendToHub(type,payload={}){try{if(window.opener&&!window.opener.closed)window.opener.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
+function sendToGame(type,payload={}){try{gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type,payload},'*');}catch(e){}}
+function setMpStatus(type,payload={}){if(type==='init')mpStatus.textContent=payload.ok?'실시간 연결됨':('연결 실패: '+(payload.message||'알 수 없는 오류'));else if(type==='status')mpStatus.textContent=payload.connected?'실시간 연결됨':(payload.message||'연결 안 됨');}
 window.addEventListener('message',e=>{
- if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['hello','connect','disconnect','state'].includes(d.type)&&window.opener)window.opener.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},location.origin);}
- else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['init','state','status','left'].includes(d.type))gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type:d.type,payload:d.payload||{}},'*');}
+ if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['hello','connect','disconnect','state'].includes(d.type))sendToHub(d.type,d.payload||{});}
+ else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['init','state','status','left'].includes(d.type)){setMpStatus(d.type,d.payload||{});sendToGame(d.type,d.payload||{});}}
 });
+document.getElementById('mpConnect').addEventListener('click',()=>sendToHub('connect'));
+document.getElementById('mpDisconnect').addEventListener('click',()=>sendToHub('disconnect'));
 document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
-<\/script></body></html>`;
+<\/script></body></html>\`;
   }
-
   async function purchaseGame(gameId) {
     if (!currentUser()) { showToast('게임 구매에는 로그인이 필요합니다.'); openAuth('signin'); return; }
     const g=getGame(gameId); if(!g) return;
