@@ -1796,7 +1796,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       r.sendTimer=null;
       if(r.sendingState||!r.pendingState)return;
       const room=r.topic?gamehubMpPopupTopics.get(r.topic):null;
-      if(!room||!r.channel)return;
+      if(!room||!r.channel||!room.connected)return;
       const state=r.pendingState;r.pendingState=null;r.sendingState=true;r.lastSendAt=Date.now();
       try{
         const sendStatus=await r.channel.send({type:'broadcast',event:'game_state',payload:{
