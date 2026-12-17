@@ -1770,7 +1770,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
   const gamehubMpPopupTopics=new Map();
   function mpPopupSend(w,type,payload={}){try{if(w&&!w.closed)w.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
   async function mpPopupClose(w,message='멀티플레이 연결이 종료되었습니다.'){
-    const r=gamehubMpPopupSessions.get(w);if(!r||r.closing)return;r.closing=true;
+    const r=gamehubMpPopupSessions.get(w);if(!r||r.closing)return;r.closing=true;r.connectAttempt=(r.connectAttempt||0)+1;
     if(r.timer)clearInterval(r.timer);r.timer=null;if(r.sendTimer)clearTimeout(r.sendTimer);r.sendTimer=null;r.pendingState=null;
     const topic=r.topic;
     if(topic){
@@ -1870,7 +1870,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     }
   }
   async function mpPopupConnect(w,gameId){
-    const r=gamehubMpPopupSessions.get(w);if(!r||r.busy||r.topic)return;r.busy=true;r.closing=false;
+    const r=gamehubMpPopupSessions.get(w);if(!r||r.busy||r.topic)return;r.busy=true;r.closing=false;const attempt=r.connectAttempt=(r.connectAttempt||0)+1;
     let room=null;
     try{
       const {data:sd,error:se}=await client.auth.getSession(),session=sd?.session;
@@ -1889,6 +1889,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       if(!room){
         mpPopupSend(w,'status',{connected:false,message:'비공개 실시간 채널 권한 검사 중…'});
         await mpPopupVerifyTopic(topic);
+        if(r.connectAttempt!==attempt||r.closing||w.closed)throw new Error('연결 요청이 취소되었습니다.');
         const channel=client.channel(topic,{config:{private:true,broadcast:{self:true}}});
         room={channel,windows:new Set(),ready:null,connected:false};
         gamehubMpPopupTopics.set(topic,room);
@@ -1943,7 +1944,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       }
       room.windows.add(w);r.topic=topic;r.channel=room.channel;
       await room.ready;
-      if(!gamehubMpPopupSessions.has(w)||w.closed)throw new Error('게임 창이 닫혀 연결을 취소했습니다.');
+      if(r.connectAttempt!==attempt||r.closing||!gamehubMpPopupSessions.has(w)||w.closed)throw new Error('게임 창이 닫혔거나 연결 요청이 취소되었습니다.');
       mpPopupSend(w,'init',{ok:true,message:'멀티플레이 서버에 연결되었습니다.',playerId:r.instanceId});
       mpPopupStartStatusCheck(w,gameId);
     }catch(e){
