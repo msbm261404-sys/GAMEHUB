@@ -915,7 +915,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       }
       const linked=new Set((links||[]).map(x=>String(x.game_id)));
       const own=games.filter(g=>g.creatorId===currentUser().id);
-      root.innerHTML='<section class="reviews gh-mp-panel"><div class="gh-mp-head"><div><div class="section-kicker">DEVELOPER MULTIPLAYER</div><h3>내 개발자 멀티 서버</h3><p>서버 1개 · 게임별 독립 채널 · 공개된 연결 게임만 플레이어 접속 가능</p></div><span class="gh-mp-pill '+(server.is_active?'active':'inactive')+'">'+(server.is_active?'● 활성화':'● 비활성화')+'</span></div><div class="gh-mp-code"><div><small>서버 고유 코드</small><strong>'+escapeHTML(server.server_code)+'</strong><small>서버 식별용 코드이며 비밀번호나 비밀 API 키가 아닙니다.</small></div><button class="btn secondary small" data-action="mp-copy-code">코드 복사</button></div><div class="gh-mp-code" style="margin-top:10px"><div><small>서버 전용 AI 프롬프트</small><strong style="font-size:15px;letter-spacing:0;color:#e8f2fb">게임 HTML 멀티플레이 연동 지시문</strong><small>아래 칸에 발급된 서버 정보가 포함된 전용 프롬프트가 표시됩니다. 게임 HTML 파일과 함께 AI에 전달하세요.</small></div><button class="btn green small" data-action="mp-copy-server-prompt">전용 프롬프트 복사</button></div><textarea id="ghMpServerPrompt" readonly aria-label="서버 전용 AI 프롬프트" style="display:block;width:100%;min-height:260px;max-height:480px;resize:vertical;margin:10px 0 16px;padding:12px;border:1px solid #405d76;border-radius:7px;background:#0e1b27;color:#dce9f4;font:12px/1.65 ui-monospace,monospace"></textarea><div class="gh-mp-controls"><button class="btn '+(server.is_active?'secondary':'green')+'" data-action="mp-toggle-server" data-active="'+(server.is_active?'false':'true')+'">'+(server.is_active?'서버 비활성화':'서버 다시 활성화')+'</button><span class="gh-mp-hint">'+(server.is_active?'활성화 중인 연결 게임은 멀티 접속을 받을 수 있습니다.':'비활성화하면 실시간 통신 권한이 차단됩니다. 연결된 게임은 종료 알림과 5초 주기 상태 확인으로 연결을 종료해야 합니다.')+'</span></div><div class="gh-mp-game-list"><h4>게임 연결 관리</h4>'+(own.length?own.map(g=>{const on=linked.has(String(g.id));return '<div class="gh-mp-game"><div><strong>'+escapeHTML(g.title)+'</strong><small>'+(on?'이 서버에 연결됨':'연결되지 않음')+' · '+(g.published===false?'비공개 게임':'공개 게임')+'</small></div><div class="gh-mp-actions"><button class="btn '+(on?'secondary':'green')+' small" data-action="mp-link-game" data-id="'+escapeHTML(g.id)+'" data-link="'+(on?'false':'true')+'">'+(on?'연결 해제':'서버에 연결')+'</button>'+(on?'<button class="btn secondary small" data-action="mp-copy-prompt" data-id="'+escapeHTML(g.id)+'">AI 구현 프롬프트 복사</button>':'')+'</div></div>';}).join(''):'<div class="empty-state">먼저 게임을 등록해 주세요.</div>')+'</div><div class="dev-note">중요: 현재 제공되는 것은 Supabase Realtime 기반 실시간 메시지 중계 서버입니다. 게임 상태를 중계할 수 있지만, 전용 게임 프로세스나 서버 권한 판정 기능을 실행하는 서버는 아닙니다. 점수·재화·승패 등 부정행위 방지가 필요한 값은 클라이언트 메시지를 신뢰하면 안 됩니다. 게임은 공개 상태여야 플레이어가 연결할 수 있습니다.</div></section>';
+      root.innerHTML='<section class="reviews gh-mp-panel"><div class="gh-mp-head"><div><div class="section-kicker">DEVELOPER MULTIPLAYER</div><h3>내 개발자 멀티 서버</h3><p>서버 1개 · 게임별 독립 채널 · 공개된 연결 게임만 플레이어 접속 가능</p></div><span class="gh-mp-pill '+(server.is_active?'active':'inactive')+'">'+(server.is_active?'● 활성화':'● 비활성화')+'</span></div><div class="gh-mp-code"><div><small>서버 고유 코드</small><strong>'+escapeHTML(server.server_code)+'</strong><small>서버 식별용 코드이며 비밀번호나 비밀 API 키가 아닙니다.</small></div><button class="btn secondary small" data-action="mp-copy-code">코드 복사</button></div><div class="gh-mp-code" style="margin-top:10px"><div><small>서버 전용 AI 프롬프트</small><strong style="font-size:15px;letter-spacing:0;color:#e8f2fb">게임 HTML 멀티플레이 연동 지시문</strong><small>아래 칸에 발급된 서버 정보가 포함된 전용 프롬프트가 표시됩니다. 게임 HTML 파일과 함께 AI에 전달하세요.</small></div><button class="btn green small" data-action="mp-copy-server-prompt">전용 프롬프트 복사</button></div><textarea id="ghMpServerPrompt" readonly aria-label="서버 전용 AI 프롬프트" style="display:block;width:100%;min-height:260px;max-height:480px;resize:vertical;margin:10px 0 16px;padding:12px;border:1px solid #405d76;border-radius:7px;background:#0e1b27;color:#dce9f4;font:12px/1.65 ui-monospace,monospace"></textarea><div class="gh-mp-controls"><button class="btn '+(server.is_active?'secondary':'green')+'" data-action="mp-toggle-server" data-active="'+(server.is_active?'false':'true')+'">'+(server.is_active?'서버 비활성화':'서버 다시 활성화')+'</button><button class="btn secondary small" data-action="mp-self-test">실시간 연결 진단</button><span id="ghMpProbeStatus" class="gh-mp-hint">현재 계정의 비공개 채널 접속 및 Broadcast 송수신을 검사합니다.</span><span class="gh-mp-hint">'+(server.is_active?'활성화 중인 연결 게임은 멀티 접속을 받을 수 있습니다.':'비활성화하면 실시간 통신 권한이 차단됩니다. 연결된 게임은 종료 알림과 5초 주기 상태 확인으로 연결을 종료해야 합니다.')+'</span></div><div class="gh-mp-game-list"><h4>게임 연결 관리</h4>'+(own.length?own.map(g=>{const on=linked.has(String(g.id));return '<div class="gh-mp-game"><div><strong>'+escapeHTML(g.title)+'</strong><small>'+(on?'이 서버에 연결됨':'연결되지 않음')+' · '+(g.published===false?'비공개 게임':'공개 게임')+'</small></div><div class="gh-mp-actions"><button class="btn '+(on?'secondary':'green')+' small" data-action="mp-link-game" data-id="'+escapeHTML(g.id)+'" data-link="'+(on?'false':'true')+'">'+(on?'연결 해제':'서버에 연결')+'</button>'+(on?'<button class="btn secondary small" data-action="mp-copy-prompt" data-id="'+escapeHTML(g.id)+'">AI 구현 프롬프트 복사</button>':'')+'</div></div>';}).join(''):'<div class="empty-state">먼저 게임을 등록해 주세요.</div>')+'</div><div class="dev-note">중요: 현재 제공되는 것은 Supabase Realtime 기반 실시간 메시지 중계 서버입니다. 게임 상태를 중계할 수 있지만, 전용 게임 프로세스나 서버 권한 판정 기능을 실행하는 서버는 아닙니다. 점수·재화·승패 등 부정행위 방지가 필요한 값은 클라이언트 메시지를 신뢰하면 안 됩니다. 게임은 공개 상태여야 플레이어가 연결할 수 있습니다.</div></section>';
       root.dataset.serverId=server.id;
       root.dataset.serverCode=server.server_code;
       root.dataset.serverActive=String(server.is_active);
@@ -1714,6 +1714,57 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     } catch (_) {}
     return error?.message || '서버 요청에 실패했습니다.';
   }
+  async function runMultiplayerSelfTest(){
+    const root=document.getElementById('developerMultiplayer');
+    const statusEl=document.getElementById('ghMpProbeStatus');
+    const show=message=>{if(statusEl)statusEl.textContent=message;};
+    if(!currentUser())throw new Error('로그인이 필요합니다.');
+    const serverId=root?.dataset.serverId;
+    if(!serverId)throw new Error('내 개발자 서버를 찾을 수 없습니다.');
+    show('연결 대상 게임을 확인하는 중…');
+    const {data:links,error:linkError}=await client.from('gamehub_multiplayer_server_games').select('game_id').eq('server_id',serverId).limit(1);
+    if(linkError)throw new Error('서버 연결 게임 조회 실패: '+linkError.message);
+    const gameId=links?.[0]?.game_id;
+    if(!gameId)throw new Error('서버에 연결된 게임이 없습니다.');
+    const {data:statusRows,error:statusError}=await client.rpc('gamehub_multiplayer_get_game_status',{p_game_id:gameId});
+    if(statusError)throw new Error('게임 접속 권한 검사 실패: '+statusError.message);
+    const statusRow=Array.isArray(statusRows)?statusRows[0]:statusRows;
+    if(!statusRow?.server_id||statusRow.is_active===false)throw new Error('현재 계정으로 이 게임 서버에 접속할 수 없습니다.');
+    const {data:sessionData,error:sessionError}=await client.auth.getSession();
+    const session=sessionData?.session;
+    if(sessionError||!session)throw new Error('로그인 세션 확인 실패: '+(sessionError?.message||'세션이 없습니다.'));
+    await client.realtime.setAuth(session.access_token);
+    const topic='ghm:'+statusRow.server_id+':'+gameId;
+    const nonce='mpcheck_'+crypto.randomUUID();
+    let resolveEcho;
+    const received=new Promise(resolve=>{resolveEcho=resolve;});
+    const channel=client.channel(topic,{config:{private:true,broadcast:{self:true,ack:true}}});
+    channel.on('broadcast',{event:'ghm_health_check'},({payload})=>{if(payload?.nonce===nonce)resolveEcho(true);});
+    show('비공개 Realtime 채널 권한 검사 중…');
+    try{
+      await new Promise((resolve,reject)=>{
+        let settled=false;
+        const timer=setTimeout(()=>{if(!settled){settled=true;reject(new Error('12초 내 채널 구독에 실패했습니다. Realtime 권한 또는 네트워크 오류를 확인하세요.'));}},12000);
+        channel.subscribe((state,err)=>{
+          if(settled)return;
+          if(state==='SUBSCRIBED'){settled=true;clearTimeout(timer);resolve(true);}
+          else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+            settled=true;clearTimeout(timer);
+            reject(new Error('Realtime 채널 구독 실패 ('+state+'): '+(err?.message||'상세 오류 없음')));
+          }
+        });
+      });
+      show('채널 연결 성공 · 테스트 메시지 전송 중…');
+      const sendResult=await channel.send({type:'broadcast',event:'ghm_health_check',payload:{nonce,at:Date.now()}});
+      if(sendResult!=='ok')throw new Error('Realtime 송신 실패 상태: '+String(sendResult));
+      const echo=await Promise.race([received,new Promise(resolve=>setTimeout(()=>resolve(false),4000))]);
+      if(!echo)throw new Error('메시지를 송신했지만 수신 확인을 받지 못했습니다.');
+      show('통과: 실제 비공개 채널 구독 + Broadcast 송신 + 자기 수신 확인 완료. 다른 계정과의 상호 수신은 별도 검증 대상입니다.');
+      return {ok:true,topic};
+    }finally{
+      try{await client.removeChannel(channel);}catch(err){console.warn('[GAMEHUB MP] 진단 채널 정리 실패:',err);}
+    }
+  }
   const gamehubMpPopupSessions=new Map();
   // 한 계정의 여러 게임 창은 하나의 Realtime 채널을 공유하고 창별 instanceId로 플레이어를 구분한다.
   const gamehubMpPopupTopics=new Map();
@@ -1748,10 +1799,17 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       if(!room||!r.channel)return;
       const state=r.pendingState;r.pendingState=null;r.sendingState=true;r.lastSendAt=Date.now();
       try{
-        await r.channel.send({type:'broadcast',event:'game_state',payload:{
+        const sendStatus=await r.channel.send({type:'broadcast',event:'game_state',payload:{
           uid:r.instanceId,instanceId:r.instanceId,accountId:r.uid,
           x:state.x,y:state.y,dir:state.dir,anim:state.anim,t:r.lastSendAt
         }});
+        if(sendStatus!=='ok'){
+          r.sendFailures=(r.sendFailures||0)+1;
+          if(r.sendFailures>=2)mpPopupSend(w,'status',{connected:false,message:'실시간 상태 전송 실패 ('+String(sendStatus)+'). 채널 권한과 네트워크를 확인하세요.'});
+          console.warn('[GAMEHUB MP] Broadcast send status:',sendStatus);
+        }else{
+          r.sendFailures=0;
+        }
       }catch(err){console.warn('[GAMEHUB MP] 상태 전송 실패:',err?.message||err);}
       finally{
         r.sendingState=false;
@@ -1790,8 +1848,8 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
       const topic='ghm:'+row.server_id+':'+gameId;
       room=gamehubMpPopupTopics.get(topic);
       if(!room){
-        const channel=client.channel(topic,{config:{private:true,broadcast:{self:true}}});
-        room={channel,windows:new Set(),ready:null};
+        const channel=client.channel(topic,{config:{private:true,broadcast:{self:true,ack:true}}});
+        room={channel,windows:new Set(),ready:null,connected:false};
         gamehubMpPopupTopics.set(topic,room);
         channel.on('broadcast',{event:'game_state'},({payload})=>{
           if(!payload||typeof payload.uid!=='string'||!Number.isFinite(payload.x)||!Number.isFinite(payload.y))return;
@@ -1809,14 +1867,26 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
         room.ready=new Promise((resolve,reject)=>{
           let settled=false;
           const timeout=setTimeout(()=>{
-            if(settled)return;settled=true;reject(new Error('Realtime 채널 연결 시간 초과(12초). Supabase Realtime 권한 정책 또는 네트워크를 확인하세요.'));
+            if(settled)return;
+            settled=true;
+            reject(new Error('Realtime 채널 연결 시간 초과(12초). Supabase Realtime 권한 정책 또는 네트워크를 확인하세요.'));
           },12000);
           channel.subscribe((state,err)=>{
-            if(settled)return;
-            if(state==='SUBSCRIBED'){settled=true;clearTimeout(timeout);resolve(true);}
-            else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
-              settled=true;clearTimeout(timeout);
-              reject(new Error('Realtime 연결 실패 ('+state+'): '+(err?.message||err?.code||'상세 오류 코드가 제공되지 않았습니다.')));
+            if(state==='SUBSCRIBED'){
+              room.connected=true;
+              if(!settled){settled=true;clearTimeout(timeout);resolve(true);}
+              for(const target of [...room.windows]){
+                if(target.closed){room.windows.delete(target);continue;}
+                mpPopupSend(target,'status',{connected:true,message:'Realtime 채널 연결됨'});
+              }
+            }else if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'||state==='CLOSED'){
+              room.connected=false;
+              const message='Realtime 연결 끊김 ('+state+'): '+(err?.message||err?.code||'네트워크/권한 오류');
+              for(const target of [...room.windows]){
+                if(target.closed){room.windows.delete(target);continue;}
+                mpPopupSend(target,'status',{connected:false,message});
+              }
+              if(!settled){settled=true;clearTimeout(timeout);reject(new Error(message));}
             }
           });
         });
@@ -2060,7 +2130,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
     if(target.dataset.viewProfile){openPublicProfile(target.dataset.viewProfile);return;}
     if(target.dataset.homeRefresh){loadHomeInsights().catch(err=>showToast('새로고침 실패: '+(err.message||'')));return;}
-    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'mp-refresh':loadDeveloperMultiplayer();break;case'mp-create-server':(async()=>{try{const {error}=await client.rpc('gamehub_multiplayer_create_server');if(error)throw error;await loadDeveloperMultiplayer();showToast('개발자 멀티 서버를 생성했습니다.');}catch(err){showToast('서버 생성 실패: '+(err.message||''));}})();break;case'mp-toggle-server':(async()=>{const active=target.dataset.active==='true';if(!confirm(active?'멀티 서버를 다시 활성화할까요?':'서버를 비활성화할까요? 연결된 플레이어의 통신을 차단하고 종료 알림을 보냅니다.'))return;try{if(!active)await notifyMultiplayerServerDisabled(document.getElementById('developerMultiplayer'));const {error}=await client.rpc('gamehub_multiplayer_set_active',{p_active:active});if(error)throw error;await loadDeveloperMultiplayer();showToast(active?'멀티 서버를 활성화했습니다.':'멀티 서버를 비활성화했습니다.');}catch(err){showToast('서버 상태 변경 실패: '+(err.message||''));}})();break;case'mp-link-game':(async()=>{const link=target.dataset.link==='true';try{const {error}=await client.rpc('gamehub_multiplayer_link_game',{p_game_id:id,p_link:link});if(error)throw error;await loadDeveloperMultiplayer();showToast(link?'게임을 멀티 서버에 연결했습니다.':'게임 연결을 해제했습니다.');}catch(err){showToast('게임 연결 변경 실패: '+(err.message||''));}})();break;case'mp-copy-code':copyMultiplayerText(document.getElementById('developerMultiplayer')?.dataset.serverCode||'');break;case'mp-copy-server-prompt':copyMultiplayerText(buildMultiplayerServerPrompt());break;case'mp-copy-prompt':copyMultiplayerText(buildMultiplayerPrompt(id));break;case'collection-add':openAddToCollection(id);break;case'open-collections':page='collections';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});break;case'collections-refresh':loadCollections();break;case'collection-edit':handleCollectionAction('edit',id);break;case'collection-visibility':handleCollectionAction('visibility',id);break;case'collection-delete':handleCollectionAction('delete',id);break;case'collection-remove':handleCollectionAction('remove',id,target.dataset.collectionId);break;case'edit-game':openEditGame(id);break;case'edit-game-price':openGamePriceEditor(id);break;case'delete-game':(async()=>{const game=games.find(g=>String(g.id)===String(id));if(!game)return;const ok=confirm('「'+game.title+'」 게임을 GAMEHUB 상점에서 내릴까요?\n\n공개 목록에서 제거되고 멀티 서버 연결도 해제됩니다. 구매·판매 및 정산 기록은 보존됩니다. 이 작업은 파일과 기록을 완전히 영구 삭제하는 작업은 아닙니다.');if(!ok)return;try{const {data,error}=await client.rpc('gamehub_unpublish_my_game',{p_game_id:id});if(error)throw error;if(data!==true)throw new Error('게임 내리기 결과를 확인하지 못했습니다.');if(String(currentGameId)===String(id))currentGameId=null;await refreshGames();if(page==='developer')renderDeveloper();showToast('게임을 상점에서 내렸습니다. 구매 및 판매 기록은 보존됩니다.');}catch(err){showToast('게임 삭제 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'report-game':openGameReport(id);break;case'library':toggleLibrary(id);break;case'wishlist-toggle':(async()=>{if(!currentUser()){openAuth('signin');return;}try{if(wishlistIds.has(id)){const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)throw error;wishlistIds.delete(id);showToast('찜 목록에서 제거했습니다.');}else{const {error}=await client.from('gamehub_wishlist').insert({user_id:currentUser().id,game_id:id});if(error)throw error;wishlistIds.add(id);showToast('찜 목록에 추가했습니다.');}renderDetail();}catch(err){showToast('찜 변경 실패: '+(err.message||''));}})();break;case'buy-game':purchaseGame(id);break;}return;}
+    if(target.dataset.action){const id=target.dataset.id;switch(target.dataset.action){case'upload':openUpload();break;case'developer-login':openAuth('signin');break;case'developer-refresh':(async()=>{try{await refreshGames();await refreshWallet();if(page==='developer')renderDeveloper();showToast('개발자 정보를 새로고침했습니다.');}catch(err){showToast('새로고침 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'developer-wallet':(async()=>{try{await refreshWallet();openWallet();}catch(err){showToast(err.message||'지갑을 불러오지 못했습니다.');}})();break;case'mp-refresh':loadDeveloperMultiplayer();break;case'mp-self-test':runMultiplayerSelfTest().catch(err=>{const el=document.getElementById('ghMpProbeStatus');if(el)el.textContent='진단 실패: '+(err.message||'원인을 확인하지 못했습니다.');});break;case'mp-create-server':(async()=>{try{const {error}=await client.rpc('gamehub_multiplayer_create_server');if(error)throw error;await loadDeveloperMultiplayer();showToast('개발자 멀티 서버를 생성했습니다.');}catch(err){showToast('서버 생성 실패: '+(err.message||''));}})();break;case'mp-toggle-server':(async()=>{const active=target.dataset.active==='true';if(!confirm(active?'멀티 서버를 다시 활성화할까요?':'서버를 비활성화할까요? 연결된 플레이어의 통신을 차단하고 종료 알림을 보냅니다.'))return;try{if(!active)await notifyMultiplayerServerDisabled(document.getElementById('developerMultiplayer'));const {error}=await client.rpc('gamehub_multiplayer_set_active',{p_active:active});if(error)throw error;await loadDeveloperMultiplayer();showToast(active?'멀티 서버를 활성화했습니다.':'멀티 서버를 비활성화했습니다.');}catch(err){showToast('서버 상태 변경 실패: '+(err.message||''));}})();break;case'mp-link-game':(async()=>{const link=target.dataset.link==='true';try{const {error}=await client.rpc('gamehub_multiplayer_link_game',{p_game_id:id,p_link:link});if(error)throw error;await loadDeveloperMultiplayer();showToast(link?'게임을 멀티 서버에 연결했습니다.':'게임 연결을 해제했습니다.');}catch(err){showToast('게임 연결 변경 실패: '+(err.message||''));}})();break;case'mp-copy-code':copyMultiplayerText(document.getElementById('developerMultiplayer')?.dataset.serverCode||'');break;case'mp-copy-server-prompt':copyMultiplayerText(buildMultiplayerServerPrompt());break;case'mp-copy-prompt':copyMultiplayerText(buildMultiplayerPrompt(id));break;case'collection-add':openAddToCollection(id);break;case'open-collections':page='collections';currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});break;case'collections-refresh':loadCollections();break;case'collection-edit':handleCollectionAction('edit',id);break;case'collection-visibility':handleCollectionAction('visibility',id);break;case'collection-delete':handleCollectionAction('delete',id);break;case'collection-remove':handleCollectionAction('remove',id,target.dataset.collectionId);break;case'edit-game':openEditGame(id);break;case'edit-game-price':openGamePriceEditor(id);break;case'delete-game':(async()=>{const game=games.find(g=>String(g.id)===String(id));if(!game)return;const ok=confirm('「'+game.title+'」 게임을 GAMEHUB 상점에서 내릴까요?\n\n공개 목록에서 제거되고 멀티 서버 연결도 해제됩니다. 구매·판매 및 정산 기록은 보존됩니다. 이 작업은 파일과 기록을 완전히 영구 삭제하는 작업은 아닙니다.');if(!ok)return;try{const {data,error}=await client.rpc('gamehub_unpublish_my_game',{p_game_id:id});if(error)throw error;if(data!==true)throw new Error('게임 내리기 결과를 확인하지 못했습니다.');if(String(currentGameId)===String(id))currentGameId=null;await refreshGames();if(page==='developer')renderDeveloper();showToast('게임을 상점에서 내렸습니다. 구매 및 판매 기록은 보존됩니다.');}catch(err){showToast('게임 삭제 실패: '+(err.message||'잠시 후 다시 시도해 주세요.'));}})();break;case'home':goHome();break;case'browse':browse();break;case'launch':launchGame(id);break;case'launch-html':launchGame(id,true);break;case'report-game':openGameReport(id);break;case'library':toggleLibrary(id);break;case'wishlist-toggle':(async()=>{if(!currentUser()){openAuth('signin');return;}try{if(wishlistIds.has(id)){const {error}=await client.from('gamehub_wishlist').delete().eq('user_id',currentUser().id).eq('game_id',id);if(error)throw error;wishlistIds.delete(id);showToast('찜 목록에서 제거했습니다.');}else{const {error}=await client.from('gamehub_wishlist').insert({user_id:currentUser().id,game_id:id});if(error)throw error;wishlistIds.add(id);showToast('찜 목록에 추가했습니다.');}renderDetail();}catch(err){showToast('찜 변경 실패: '+(err.message||''));}})();break;case'buy-game':purchaseGame(id);break;}return;}
     if(target.dataset.category){activeCategory=target.dataset.category;render();return;}
     if(target.dataset.shot!==undefined){detailImageIndex=Number(target.dataset.shot)||0;renderDetail();return;}
     if(target.dataset.rating){selectedReviewRating=Number(target.dataset.rating);const picker=target.parentElement;picker.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',Number(b.dataset.rating)<=selectedReviewRating));return;}
