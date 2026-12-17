@@ -710,7 +710,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     friends.forEach(friend=>activity.push({kind:'friend',time:Date.now(),icon:'🟢',title:friend.display_name+'님이 '+friend.current_game_title+' 플레이 중',sub:'친구가 현재 온라인입니다.',userId:friend.user_id,gameTitle:friend.current_game_title}));
     [...games].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5).forEach(game=>activity.push({kind:'game',time:new Date(game.createdAt).getTime(),icon:'🎮',title:game.title+' 게임 등록',sub:(game.category||'기타')+' · '+dateText(game.createdAt),gameId:game.id}));
     activity.sort((a,b)=>b.time-a.time);
-    const activityHtml=activity.slice(0,8).map(item=>`<div class="gh-home-activity"><span class="gh-home-activity-icon">${item.icon}</span><div class="gh-home-activity-copy"><b>${escapeHTML(item.title)}</b><small>${escapeHTML(item.sub)}</small>${item.userId?`<button class="gh-home-activity-action" data-view-profile="${item.userId}">프로필 보기</button>`:item.gameId?`<button class="gh-home-activity-action" data-open-game="${item.gameId}">게임 보기</button>`}</div></div>`).join('');
+    const activityHtml=activity.slice(0,8).map(item=>`<div class="gh-home-activity"><span class="gh-home-activity-icon">${item.icon}</span><div class="gh-home-activity-copy"><b>${escapeHTML(item.title)}</b><small>${escapeHTML(item.sub)}</small>${item.userId?`<button class="gh-home-activity-action" data-view-profile="${item.userId}">프로필 보기</button>`:item.gameId?`<button class="gh-home-activity-action" data-open-game="${item.gameId}">게임 보기</button>`:''}</div></div>`).join('');
     const recommendationNote=recentPlays.length?'최근 플레이한 장르와 태그를 바탕으로 추천합니다.':'아직 플레이 기록이 없어 평점과 리뷰가 좋은 게임을 먼저 보여줍니다.';
     root.innerHTML=`<div class="gh-home-insights">
       <section class="gh-home-panel"><div class="gh-home-panel-head"><div><h2>✨ 추천 게임</h2><div class="gh-home-sub">${recommendationNote}</div></div><button class="gh-home-refresh" data-home-refresh>새로고침</button></div>
@@ -1998,7 +1998,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   document.getElementById('searchBtn').addEventListener('click',()=>{searchTerm=document.getElementById('searchInput').value.trim();page='home';render();});
   document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){searchTerm=e.currentTarget.value.trim();page='home';render();}});
   app.addEventListener('click',async e=>{
-    const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful],[data-view-profile],[data-home-refresh],[data-nav]'); if(!target)return;
+    const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful],[data-review-delete],[data-view-profile],[data-home-refresh],[data-nav]'); if(!target)return;
     if(target.dataset.nav){const destination=target.dataset.nav;if(['developer','multiplayer'].includes(destination)){page=destination;currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}return;}
     if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
     if(target.dataset.viewProfile){openPublicProfile(target.dataset.viewProfile);return;}
