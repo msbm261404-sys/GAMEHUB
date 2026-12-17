@@ -1776,6 +1776,12 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     if(topic){
       const room=gamehubMpPopupTopics.get(topic);
       if(room){
+        if(room.connected&&r.instanceId){
+          try{
+            const leaveStatus=await room.channel.send({type:'broadcast',event:'player_left',payload:{uid:r.instanceId,instanceId:r.instanceId,accountId:r.uid}});
+            if(leaveStatus!=='ok')console.warn('[GAMEHUB MP] 퇴장 알림 전송 실패:',leaveStatus);
+          }catch(err){console.warn('[GAMEHUB MP] 퇴장 알림 전송 오류:',err?.message||err);}
+        }
         room.windows.delete(w);
         if(room.windows.size===0){
           gamehubMpPopupTopics.delete(topic);
@@ -1785,6 +1791,7 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
     }
     r.topic=null;r.channel=null;r.uid=null;r.busy=false;
     mpPopupSend(w,'status',{connected:false,message});
+    if(w.closed)gamehubMpPopupSessions.delete(w);
   }
   // 네트워크 지연 중 상태 패킷이 쌓이지 않도록 창별 최신 위치 하나만 전송한다.
   function mpPopupQueueState(w,p){
@@ -1859,6 +1866,15 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
             const senderInstance=String(payload.instanceId||payload.uid);
             if(senderInstance===targetSession.instanceId)continue;
             mpPopupSend(target,'state',{uid:senderInstance,instanceId:senderInstance,accountId:payload.accountId||null,x:payload.x,y:payload.y,dir:payload.dir,anim:payload.anim});
+          }
+        });
+        channel.on('broadcast',{event:'player_left'},({payload})=>{
+          if(!payload||typeof payload.instanceId!=='string')return;
+          for(const target of [...room.windows]){
+            const targetSession=gamehubMpPopupSessions.get(target);
+            if(!targetSession||target.closed){room.windows.delete(target);continue;}
+            if(targetSession.instanceId===payload.instanceId)continue;
+            mpPopupSend(target,'left',{uid:payload.instanceId,instanceId:payload.instanceId,accountId:payload.accountId||null});
           }
         });
         channel.on('broadcast',{event:'server_disabled'},()=>{
