@@ -2769,94 +2769,142 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
 <script id="gh-christmas-main-snow">
 (()=>{
  const canvas=document.getElementById('ghChristmasSnow');
- if(!canvas)return;
- const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
- if(reduceMotion.matches)return;
+ if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const ctx=canvas.getContext('2d',{alpha:true});
  if(!ctx)return;
 
  let width=0,height=0,dpr=1,docHeight=0,scrollTop=0,last=0,lastTargetRefresh=0,settled=0,surfaces=[];
- const flakes=[];
- const targetSelector='#app .hero,#app .gh-home-panel,#app .side-card,#app .dev-hero,#app .gh-mp-entry,#app .gh-profile-editor,#app .economy-card,#app .footer';
+ let geometryQueued=false;
+ const flakes=[],surfaceIds=new WeakMap();
+ let nextSurfaceId=1;
+ const targetSelector='#app .hero,#app .game-card,#app .gh-home-panel,#app .side-card,#app .reviews,#app .dev-hero,#app .gh-section,#app .gh-mp-entry,#app .gh-profile-editor,#app .subsection,#app .economy-card,#app .dev-stat,#app .gh-stat,#app .footer';
  const random=(a,b)=>a+Math.random()*(b-a);
+ const makeRng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
 
- function refreshGeometry(){
+ function buildProfile(el,widthValue){
+  let id=surfaceIds.get(el);
+  if(!id){id=nextSurfaceId++;surfaceIds.set(el,id);}
+  const rng=makeRng(id*7919+Math.round(widthValue)*31);
+  const count=Math.max(10,Math.min(96,Math.ceil(widthValue/10)));
+  const raw=Array.from({length:count+2},()=>rng());
+  const points=[];
+  for(let i=0;i<count;i++){
+   const smooth=(raw[i]+raw[i+1]*2+raw[i+2])/4;
+   points.push({
+    t:i/(count-1),
+    peak:2.5+smooth*6.4+rng()*1.1,
+    drip:rng()<.16?1.4+rng()*3.8:0,
+    ripple:(rng()-.5)*1.15
+   });
+  }
+  return points;
+ }
+
+ function resizeCanvas(){
   dpr=Math.min(window.devicePixelRatio||1,1.2);
   width=window.innerWidth;height=window.innerHeight;
   canvas.width=Math.max(1,Math.round(width*dpr));
   canvas.height=Math.max(1,Math.round(height*dpr));
   ctx.setTransform(dpr,0,0,dpr,0,0);
   docHeight=Math.max(height,document.documentElement.scrollHeight,document.body.scrollHeight);
-
   const wanted=Math.max(36,Math.min(150,Math.ceil(docHeight/Math.max(height,720))*26));
   while(flakes.length<wanted)flakes.push({x:random(0,width),y:random(0,docHeight),r:random(.75,1.9),v:random(.3,.9),drift:random(-.16,.16),phase:random(0,Math.PI*2),alpha:random(.32,.72)});
   if(flakes.length>wanted)flakes.length=wanted;
-
-  const candidates=[...document.querySelectorAll(targetSelector)].filter(el=>{
-   const r=el.getBoundingClientRect();
-   return r.width>=180&&r.height>=90;
-  });
-  const outermost=candidates.filter(el=>!candidates.some(other=>other!==el&&other.contains(el))).slice(0,36);
-  const pageScroll=window.scrollY||document.documentElement.scrollTop||0;
-  surfaces=outermost.map(el=>{
-   const r=el.getBoundingClientRect(),style=getComputedStyle(el);
-   const radius=parseFloat(style.borderTopLeftRadius)||parseFloat(style.borderRadius)||0;
-   return {
-    left:r.left,right:r.right,top:r.top+pageScroll,width:r.width,height:r.height,
-    radius:Math.min(radius,24,r.width*.12),
-    seed:r.left*.017+r.top*.013+r.width*.009
-   };
-  }).filter(s=>s.width>=180&&s.height>=90);
  }
 
- function drawSnowCap(surface,top,level){
-  if(top>height||top+surface.height<0||top < -8)return;
-  const inset=Math.max(3,Math.min(13,surface.radius*.72));
-  const left=Math.max(-8,surface.left+inset);
-  const right=Math.min(width+8,surface.right-inset);
-  const w=right-left;
-  if(w<100)return;
+ function refreshSurfaces(){
+  const appRoot=document.getElementById('app');
+  if(!appRoot)return;
+  const candidates=[...appRoot.querySelectorAll(targetSelector.replace('#app ','') )].filter(el=>{
+   const r=el.getBoundingClientRect(),style=getComputedStyle(el);
+   return r.width>=150&&r.height>=65&&r.bottom>-20&&r.top<height+20&&style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)!==0;
+  });
+  const candidateSet=new Set(candidates);
+  const visible=candidates.filter(el=>{
+   const r=el.getBoundingClientRect();
+   for(let p=el.parentElement;p&&p!==appRoot;p=p.parentElement){
+    if(!candidateSet.has(p))continue;
+    const pr=p.getBoundingClientRect();
+    if(Math.abs(pr.top-r.top)<7&&pr.left<=r.left+10&&pr.right>=r.right-10)return false;
+   }
+   return true;
+  }).slice(0,80);
+  surfaces=visible.map(el=>{
+   const r=el.getBoundingClientRect(),style=getComputedStyle(el);
+   const radius=Math.max(parseFloat(style.borderTopLeftRadius)||0,parseFloat(style.borderTopRightRadius)||0);
+   return {
+    left:r.left,right:r.right,top:r.top,width:r.width,height:r.height,
+    inset:Math.min(20,Math.max(2,radius*.58)),
+    profile:buildProfile(el,r.width)
+   };
+  });
+ }
 
-  const depth=2.4+level;
-  const seed=surface.seed;
+ function refreshAll(){
+  resizeCanvas();
+  refreshSurfaces();
+  scrollTop=window.scrollY||document.documentElement.scrollTop||0;
+  lastTargetRefresh=performance.now();
+ }
+
+ function queueSurfaceRefresh(){
+  if(geometryQueued)return;
+  geometryQueued=true;
+  requestAnimationFrame(()=>{
+   geometryQueued=false;
+   refreshSurfaces();
+   scrollTop=window.scrollY||document.documentElement.scrollTop||0;
+  });
+ }
+
+ function drawSnowCap(surface,level){
+  const top=surface.top;
+  if(top>height+3||top < -14)return;
+  const left=Math.max(-8,surface.left+surface.inset);
+  const right=Math.min(width+8,surface.right-surface.inset);
+  const w=right-left;
+  if(w<90)return;
+  const pts=surface.profile;
+  const topY=top+1.15;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(left-1,top-5,w+2,depth+9);
-  ctx.clip();
-
-  ctx.beginPath();
-  ctx.moveTo(left,top-1.1+Math.sin(seed)*.35);
-  for(let x=left+18;x<right;x+=18){
-   const ridge=top-1.25+Math.sin(x*.018+seed)*.42+Math.sin(x*.043+seed*1.7)*.18;
-   ctx.lineTo(x,ridge);
+  ctx.moveTo(left,topY+1.1);
+  ctx.lineTo(left,topY-pts[0].peak);
+  for(let i=1;i<pts.length;i++){
+   const prev=pts[i-1],p=pts[i];
+   const x=left+p.t*w,y=topY-p.peak+p.ripple;
+   const midX=left+(prev.t+p.t)*.5*w;
+   const midY=topY-(prev.peak+p.peak)*.5+(prev.ripple+p.ripple)*.5;
+   ctx.quadraticCurveTo(left+prev.t*w,topY-prev.peak+prev.ripple,midX,midY);
   }
-  ctx.lineTo(right,top-1.15+Math.sin(right*.018+seed)*.35);
-
-  for(let x=right;x>left;x-=16){
-   const lower=top+depth+Math.sin(x*.021+seed)*.48+Math.sin(x*.047+seed*.8)*.22;
-   ctx.lineTo(x,lower);
+  ctx.lineTo(right,topY+2.1);
+  for(let i=pts.length-1;i>=0;i--){
+   const p=pts[i],x=left+p.t*w;
+   const base=topY+1.9+p.drip+Math.sin(p.t*31)*.42;
+   ctx.quadraticCurveTo(x+Math.min(5,w/80),base+1.1,x,base);
   }
   ctx.closePath();
 
-  const grad=ctx.createLinearGradient(0,top-2,0,top+depth+1);
-  grad.addColorStop(0,'rgba(255,255,251,.96)');
-  grad.addColorStop(.58,'rgba(246,248,244,.93)');
-  grad.addColorStop(1,'rgba(216,229,232,.72)');
+  const depth=4+level*1.8;
+  const grad=ctx.createLinearGradient(0,topY-9,0,topY+depth+5);
+  grad.addColorStop(0,'rgba(255,255,253,.98)');
+  grad.addColorStop(.52,'rgba(247,249,246,.97)');
+  grad.addColorStop(1,'rgba(210,226,232,.78)');
   ctx.fillStyle=grad;
-  ctx.shadowColor='rgba(5,16,20,.12)';
-  ctx.shadowBlur=2;
-  ctx.shadowOffsetY=1;
+  ctx.shadowColor='rgba(3,14,18,.18)';
+  ctx.shadowBlur=3;
+  ctx.shadowOffsetY=1.5;
   ctx.fill();
 
   ctx.shadowColor='transparent';
   ctx.beginPath();
-  ctx.moveTo(left,top-.65);
-  for(let x=left+22;x<right;x+=22){
-   ctx.lineTo(x,top-.9+Math.sin(x*.018+seed)*.32);
+  ctx.moveTo(left,topY-.4);
+  for(let i=0;i<pts.length;i++){
+   const p=pts[i],x=left+p.t*w;
+   ctx.lineTo(x,topY-p.peak+p.ripple);
   }
-  ctx.lineTo(right,top-.6);
-  ctx.strokeStyle='rgba(255,255,255,.9)';
-  ctx.lineWidth=.7;
+  ctx.strokeStyle='rgba(255,255,255,.92)';
+  ctx.lineWidth=.85;
   ctx.stroke();
   ctx.restore();
  }
@@ -2864,12 +2912,10 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
  function frame(t){
   requestAnimationFrame(frame);
   if(document.hidden||t-last<32)return;
-  const dt=Math.min(48,t-(last||t));
-  last=t;
+  const dt=Math.min(48,t-(last||t));last=t;
   scrollTop=window.scrollY||document.documentElement.scrollTop||0;
-  if(t-lastTargetRefresh>900){refreshGeometry();lastTargetRefresh=t;}
+  if(t-lastTargetRefresh>1100){refreshSurfaces();lastTargetRefresh=t;}
   settled=Math.min(1.35,.55+t/150000);
-
   ctx.clearRect(0,0,width,height);
   for(const flake of flakes){
    flake.y+=flake.v*dt/16;
@@ -2881,22 +2927,26 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
    if(y<-5||y>height+6)continue;
    ctx.globalAlpha=flake.alpha;
    ctx.fillStyle='#fffefa';
-   ctx.beginPath();
-   ctx.arc(flake.x,y,flake.r,0,Math.PI*2);
-   ctx.fill();
+   ctx.beginPath();ctx.arc(flake.x,y,flake.r,0,Math.PI*2);ctx.fill();
   }
   ctx.globalAlpha=1;
-  for(const surface of surfaces)drawSnowCap(surface,surface.top-scrollTop,settled);
+  for(const surface of surfaces)drawSnowCap(surface,settled);
   ctx.globalAlpha=1;
  }
 
- refreshGeometry();
- window.addEventListener('resize',()=>{refreshGeometry();},{passive:true});
- window.addEventListener('scroll',()=>{scrollTop=window.scrollY||0;},{passive:true});
+ refreshAll();
+ window.addEventListener('resize',()=>{refreshAll();},{passive:true});
+ window.addEventListener('scroll',queueSurfaceRefresh,{passive:true,capture:true});
+ window.addEventListener('orientationchange',()=>{refreshAll();},{passive:true});
+ if(window.ResizeObserver){
+  const ro=new ResizeObserver(()=>queueSurfaceRefresh());
+  const appRoot=document.getElementById('app');
+  if(appRoot)ro.observe(appRoot);
+ }
  const appRoot=document.getElementById('app');
  if(appRoot&&window.MutationObserver){
-  const observer=new MutationObserver(()=>{lastTargetRefresh=0;});
-  observer.observe(appRoot,{subtree:true,childList:true});
+  const observer=new MutationObserver(()=>queueSurfaceRefresh());
+  observer.observe(appRoot,{subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']});
  }
  requestAnimationFrame(frame);
 })();
