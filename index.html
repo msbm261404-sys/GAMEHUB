@@ -1792,7 +1792,9 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
   const thumbnailCaptureInProgress = new Set();
   async function captureAndSaveGameThumbnail(game,htmlSource) {
     if (!game || !currentUser() || game.creatorId !== currentUser().id || thumbnailCaptureInProgress.has(game.id)) return;
-    if ((game.screenshots||[]).some(item=>item && typeof item==='object' && item.kind==='auto-thumbnail')) return;
+    // The server accepts screenshot_urls as URL strings, not {url,kind} objects.
+    // Existing screenshots also mean an automatic cover is not needed.
+    if ((game.screenshots||[]).some(item=>!!shotUrl(item))) return;
     thumbnailCaptureInProgress.add(game.id);
     let uploaded = null;
     try {
@@ -1800,8 +1802,16 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
       if (!blob) return;
       const file = new File([blob],'gamehub-auto-thumbnail.jpg',{type:'image/jpeg'});
       uploaded = await uploadAsset(file,'image',game.id);
-      const nextShots = [{url:uploaded.url,kind:'auto-thumbnail'},...(game.screenshots||[]).filter(Boolean)].slice(0,8);
-      const {data,error} = await client.functions.invoke('clever-function-gateway',{body:{action:'update-game',gameId:game.id,metadata:{screenshot_urls:nextShots}}});
+      const nextShots = [uploaded.url,...(game.screenshots||[]).map(shotUrl).filter(Boolean)].slice(0,8);
+      const metadata = {
+        title:game.title,
+        description:game.description,
+        category:game.category||'기타',
+        tags:Array.isArray(game.tags)?game.tags:[],
+        external_url:game.externalUrl||null,
+        screenshot_urls:nextShots
+      };
+      const {data,error} = await client.functions.invoke('clever-function-gateway',{body:{action:'update-game',gameId:game.id,metadata}});
       if (error) throw new Error(await functionErrorText(error));
       if (!data?.data?.updated) throw new Error('서버가 썸네일 저장을 확인하지 못했습니다.');
       game.screenshots = nextShots;
@@ -1975,8 +1985,8 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
       try { await refreshWallet(); }
       catch(err) { showToast('등록비 잔액을 확인하지 못했습니다: '+(err.message||'')); return; }
     }
-    if (Number(walletInfo?.balance||0) < 30) {
-      showToast('새 게임 등록에는 30토큰이 필요합니다. 토큰을 준비한 뒤 다시 시도해 주세요.');
+    if (Number(walletInfo?.balance||0) < 8) {
+      showToast('새 게임 등록에는 8토큰이 필요합니다. 토큰을 준비한 뒤 다시 시도해 주세요.');
       return;
     }
     const priceTokens = String(fd.get('pricing')||'free')==='paid' ? Number(fd.get('priceTokens')) : 0;
@@ -2039,7 +2049,7 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
             const thumbnailFile=new File([thumbnailBlob],'gamehub-auto-thumbnail.jpg',{type:'image/jpeg'});
             const thumbnailAsset=await uploadAsset(thumbnailFile,'image',gameId);
             uploadedAssets.push(thumbnailAsset);
-            shots.push({url:thumbnailAsset.url,kind:'auto-thumbnail'});
+            shots.push(thumbnailAsset.url);
           } else {
             console.warn('자동 썸네일 캡처 실패. 기본 썸네일로 등록합니다.');
           }
@@ -2077,7 +2087,7 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
       await refreshGames();
       modalRoot.innerHTML=''; page='detail'; currentGameId=gameId; detailImageIndex=0; render();
       window.scrollTo({top:0,behavior:'smooth'});
-      showToast(ownershipCode ? `게임 등록 완료 · 30토큰 차감 · 플레이 10회 달성 시 자동 환급 · 귀속 코드 ${ownershipCode}` : '게임 등록 완료 · 30토큰 차감 · 플레이 10회 달성 시 자동 환급');
+      showToast(ownershipCode ? `게임 등록 완료 · 8토큰 차감 · 플레이 10회 달성 시 자동 환급 · 귀속 코드 ${ownershipCode}` : '게임 등록 완료 · 8토큰 차감 · 플레이 10회 달성 시 자동 환급');
     } catch (err) {
       console.error(err);
       // Network errors can arrive after the server committed the game. Check the
@@ -2092,7 +2102,7 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
         try { await refreshGames(); } catch (_) { /* server already confirmed the game row */ }
         modalRoot.innerHTML=''; page='home'; currentGameId=null; render();
         await refreshWallet().catch(()=>{});
-        showToast('게임 등록은 완료되었어요. 30토큰이 차감되었으며, 유효 플레이 10회 달성 시 자동 환급됩니다. 목록을 새로고침했습니다.');
+        showToast('게임 등록은 완료되었어요. 8토큰이 차감되었으며, 유효 플레이 10회 달성 시 자동 환급됩니다. 목록을 새로고침했습니다.');
         return;
       }
       if (uploadReservationId) {
