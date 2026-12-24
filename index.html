@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#101923" />
+<meta name="theme-color" content="#10271d" />
 <title>GAMEHUB - 게임 상점 및 개발자 센터</title>
 <style>
 :root{--bg:#101923;--nav:#171f2b;--panel:#1b2838;--panel2:#223348;--panel3:#263c53;--line:#30465d;--text:#e7edf4;--muted:#9aafc4;--blue:#66c0f4;--blue2:#2e91c8;--green:#a4d007;--gold:#f4c95d;--danger:#e16b70;--shadow:0 18px 55px rgba(0,0,0,.34)}
@@ -308,6 +308,90 @@ button:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.65)}
 .gh-christmas-prize{padding:26px 18px;text-align:center}.gh-christmas-prize-icon{font-size:66px;line-height:1.4;filter:drop-shadow(0 7px 12px rgba(255,220,139,.24))}
 .gh-christmas-prize h3{margin:8px 0 5px;color:#ffe5ac;font-size:23px}.gh-christmas-prize p{color:#c5d3dc;font-size:12px;line-height:1.7}
 .gh-christmas-prize-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+
+/* Full Christmas skin: evergreen, cranberry, warm ivory and candle gold. */
+:root{--bg:#101c16;--nav:#14271d;--panel:#1b3024;--panel2:#25402e;--panel3:#34533a;--line:#53694e;--text:#f6f0e4;--muted:#c3c8b6;--blue:#e4d6b1;--blue2:#b88d48;--green:#b4d18b;--gold:#f1ca70;--danger:#df7779;--shadow:0 18px 55px rgba(0,0,0,.38)}
+html{scroll-padding-top:90px}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(132,38,49,.24),transparent 36%),radial-gradient(ellipse at 92% 10%,rgba(177,139,62,.15),transparent 30%),radial-gradient(ellipse at 50% -20%,#254837 0,#142c20 36%,var(--bg) 78%);color:var(--text)}
+a{color:#e7ca84}a:hover{color:#fff0c8}
+.top-wrap{background:rgba(13,33,23,.95);border-bottom:1px solid rgba(227,193,116,.38);box-shadow:0 7px 24px rgba(0,0,0,.28)}
+.topbar{position:relative}
+.topbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#9b303d 16%,#dfbf70 36%,#2d6944 56%,#dfbf70 78%,transparent);opacity:.58;pointer-events:none}
+.brand{color:#fff6e5}
+.brand-mark{background:radial-gradient(circle at 32% 25%,#fff0bd,#d4a94d 55%,#8d2634 100%);color:#762b2c;border:1px solid #f2d99c;box-shadow:0 0 0 3px rgba(202,165,80,.13),inset 0 1px 6px #fff3cf}
+.brand small{color:#d5bd83}
+.nav button{color:#d4d1bd}
+.nav button:hover,.nav button.active{color:#fff2cb}
+.nav button.nav-multiplayer{color:#e8d69c;border-color:#a65c56;background:rgba(138,42,53,.22)}
+.nav button.nav-multiplayer:hover,.nav button.nav-multiplayer.active{background:rgba(158,52,59,.38);color:#fff0ce}
+.search{background:#0f2118;border-color:#58694b}
+.search input{color:#fff3dc}
+.search button{background:linear-gradient(180deg,#b64e53,#7f2938);color:#fff4df}
+.btn{background:linear-gradient(180deg,#b74d54,#862d3a);color:#fff4e6;box-shadow:0 4px 12px rgba(47,7,12,.3)}
+.btn.secondary{background:linear-gradient(180deg,#355d43,#21402e);border:1px solid #527653;color:#e4f0d7}
+.btn.ghost{background:rgba(20,44,30,.42);border:1px solid #71815b;color:#ecdfbc}
+.btn.green{background:linear-gradient(180deg,#c8dc9b,#8baa62);color:#152719}
+.page{position:relative}
+.section-kicker{color:#d7b66a}
+.hero{background:linear-gradient(112deg,#284735,#172d20 62%,#542b31);border-color:#6a7650;box-shadow:0 20px 55px rgba(0,0,0,.42)}
+.hero-art{background:radial-gradient(circle at 70% 28%,rgba(205,156,74,.68),transparent 14%),radial-gradient(circle at 30% 36%,rgba(151,37,51,.48),transparent 34%),linear-gradient(145deg,#31573d,#14281e 68%,#441f2a)}
+.hero-art:after{background:linear-gradient(90deg,transparent 45%,rgba(13,23,17,.32)),linear-gradient(0deg,rgba(9,17,12,.64),transparent 60%)}
+.hero-empty{background:radial-gradient(circle at 50% 25%,#42684a,#1e3828 72%);border-right:1px solid rgba(219,189,119,.14)}
+.hero-empty .orb{background:radial-gradient(circle at 30% 25%,#f7e7b4,#d5a34f 58%,#8b3341);color:#6f2830;box-shadow:0 14px 35px #07130b99}
+.hero-empty p,.hero-info p{color:#d0d5c5}
+.hero-info{background:linear-gradient(135deg,#264632,#172a20)}
+.hero-info .mini-label{color:#e2c77f}
+.hero-meta{color:#c4b887}
+.feature-heading span{color:#c3b98e}
+.game-card{background:linear-gradient(180deg,#274431,#172b20);border-color:#4c6548;box-shadow:0 7px 20px rgba(0,0,0,.16)}
+.game-card:hover{border-color:#d3b36d;box-shadow:0 13px 28px rgba(0,0,0,.34),0 0 0 1px rgba(222,190,115,.15)}
+.cover{background:radial-gradient(circle at 76% 16%,rgba(204,157,81,.36),transparent 25%),linear-gradient(135deg,#456648,#173023)}
+.cover-gradient{background:radial-gradient(circle at 65% 25%,#b08d57,#4b6648 38%,#14281d 80%)}
+.cover .cover-type{background:#14241be8;color:#f2dfac;border-color:#b09a62}
+.card-bottom{border-color:#52664a}
+.rating .stars,.score-stars,.review-stars,.star-picker button.selected{color:#f1ca70}
+.rating{color:#e4ddc8}
+.tag{color:#f0dfaf;background:rgba(133,46,55,.31);border:1px solid rgba(190,126,91,.25)}
+.empty-state{border-color:#75815a;background:rgba(25,53,35,.84);color:#d3d8c4}
+.empty-state h3{color:#fff1d7}
+.category-strip button{background:#1a3424;border-color:#516a49;color:#d3d5c2}
+.category-strip button.active,.category-strip button:hover{background:#7d3039;border-color:#d2b069;color:#fff3d9}
+.toolbar select{background:#173022;border-color:#65744d;color:#f1e8d2}
+.detail-head h1{color:#fff2d9}
+.breadcrumb{color:#b9b28f}.breadcrumb button{color:#e0c47d}
+.media-stage{background:#0d1b13;border-color:#59694c}
+.media-stage img{background:#101c14}
+.thumb{background:#1b3424}.thumb.selected,.thumb:hover{border-color:#e0bf72}
+.description h3,.reviews h3{color:#f0e4c8}
+.description p{color:#d7d7c8}
+.side-card{background:linear-gradient(180deg,#2a4833,#172c20);border-color:#60734f}
+.side-cover{background:linear-gradient(135deg,#a57d4c,#29432e)}
+.side-card .side-desc{color:#d3d6c6}
+.info-table{border-color:#56684b}
+.info-line span:first-child{color:#c1b78f}.info-line span:last-child{color:#e5e0ce}
+.reviews{background:#1a3023;border-color:#506747}
+.review-summary,.review-form{border-color:#52664b}
+.score-big{color:#fff2d5}.score-note,.review-date{color:#c0b68e}
+.review-item{background:#243e2b;border-color:#506747}
+.avatar{background:linear-gradient(135deg,#b84d54,#345b3c)}
+.review-body{color:#e0dfd2}
+.review-actions button{border-color:#657650;background:#2b4b33;color:#e3d9bb}
+.review-actions button.voted{border-color:#d5b46c;color:#fff0c4;background:#7d333a}
+.no-reviews{color:#c0b58b}
+.modal{background:#1b3023;border-color:#8a7950;box-shadow:0 25px 80px #000c}
+.modal-head{background:linear-gradient(100deg,#254632,#4c2930);border-color:#685c43}
+.close{color:#e3d2a6}
+.form-group label{color:#e6d9b7}.form-group small{color:#b6b293}
+.field,.form-group input,.form-group textarea,.form-group select{background:#102118;border-color:#526b4d;color:#f5ecd9}
+.field:focus,.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:#e2be6d}
+.file-drop{border-color:#7d845e;background:#172d20}
+.modal-foot{border-color:#5a684b}
+.toast{background:#f2e3ba;color:#4b2830}
+.footer{border-color:#526447;color:#b0ab81}.footer strong{color:#e7d09a}
+.notice{background:#203c29;border-left-color:#bd5154;color:#e0ddc5}
+.library-empty{color:#c9c29d}.library-empty h2{color:#fff0d4}
+.glass-card,.community-post,.economy-card,.dev-stat,.gh-stat,.gh-home-panel,.gh-mp-entry,.dev-hero{border-color:#526849}
+
 @media(max-width:640px){.gh-christmas-notice-inner{padding:9px 13px;font-size:11px}.gh-christmas-notice button{padding:7px 9px;font-size:10px}.gh-christmas-rate-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-christmas-event-hero h3{font-size:18px}}
 @media(prefers-reduced-motion:reduce){#ghChristmasSnow{display:none}}
 </style>
@@ -2645,7 +2729,73 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
 </script>
 
 <script id="gh-christmas-main-snow">
-(()=>{const c=document.getElementById('ghChristmasSnow');if(!c||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const x=c.getContext('2d',{alpha:true});let w=0,h=0,d=1,last=0;const mobile=matchMedia('(max-width:640px)').matches;const f=Array.from({length:mobile?24:52},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:.7+Math.random()*1.8,v:.35+Math.random()*.85,dx:(Math.random()-.5)*.42,a:.28+Math.random()*.48}));function resize(){d=Math.min(devicePixelRatio||1,1.2);w=innerWidth;h=innerHeight;c.width=Math.max(1,Math.floor(w*d));c.height=Math.max(1,Math.floor(h*d));x.setTransform(d,0,0,d,0,0);}function frame(t){requestAnimationFrame(frame);if(document.hidden||t-last<38)return;const dt=Math.min(55,t-(last||t));last=t;x.clearRect(0,0,w,h);for(const p of f){p.y+=p.v*dt/16;p.x+=p.dx*dt/16+Math.sin((t+p.y)*.001)*.12;if(p.y>h+4){p.y=-5;p.x=Math.random()*w;}if(p.x<0)p.x=w;if(p.x>w)p.x=0;x.globalAlpha=p.a;x.fillStyle='#fff';x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();}x.globalAlpha=1;}resize();addEventListener('resize',resize,{passive:true});requestAnimationFrame(frame);})();
+(()=>{
+ const canvas=document.getElementById('ghChristmasSnow');
+ if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const ctx=canvas.getContext('2d',{alpha:true});
+ let width=0,height=0,dpr=1,docHeight=0,scrollTop=0,last=0,lastTargetRefresh=0,accumulation=0,targets=[];
+ const flakes=[];
+ const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const targetSelector='#app .hero,#app .game-card,#app .gh-home-panel,#app .side-card,#app .reviews,#app .dev-hero,#app .gh-section,#app .gh-mp-entry,#app .gh-profile-editor,#app .subsection,#app .economy-card,#app .dev-stat,#app .gh-stat,#app .footer';
+ const random=(a,b)=>a+Math.random()*(b-a);
+ function refreshGeometry(){
+  dpr=Math.min(window.devicePixelRatio||1,1.15);
+  width=window.innerWidth;height=window.innerHeight;
+  canvas.width=Math.max(1,Math.round(width*dpr));
+  canvas.height=Math.max(1,Math.round(height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  docHeight=Math.max(height,document.documentElement.scrollHeight,document.body.scrollHeight);
+  const wanted=Math.max(46,Math.min(190,Math.ceil(docHeight/Math.max(height,700))*34));
+  while(flakes.length<wanted)flakes.push({x:random(0,width),y:random(0,docHeight),r:random(.7,2.1),v:random(.28,.95),drift:random(-.22,.22),phase:random(0,Math.PI*2),alpha:random(.28,.78)});
+  if(flakes.length>wanted)flakes.length=wanted;
+  targets=[...document.querySelectorAll(targetSelector)].slice(0,90);
+ }
+ function snowCap(rect,level){
+  if(rect.width<90||rect.height<30||rect.bottom<0||rect.top>height)return;
+  const left=Math.max(-20,rect.left),right=Math.min(width+20,rect.right),w=right-left;
+  if(w<30)return;
+  const y=Math.max(-2,rect.top+1),depth=level;
+  ctx.beginPath();
+  ctx.moveTo(left,y+depth*.58);
+  ctx.bezierCurveTo(left+w*.08,y-depth*.22,left+w*.16,y+depth*.34,left+w*.25,y+depth*.14);
+  ctx.bezierCurveTo(left+w*.38,y-depth*.45,left+w*.47,y+depth*.45,left+w*.60,y+depth*.12);
+  ctx.bezierCurveTo(left+w*.74,y-depth*.22,left+w*.82,y+depth*.34,right,y+depth*.26);
+  ctx.lineTo(right,y+depth+1);ctx.lineTo(left,y+depth+1);ctx.closePath();
+  ctx.fillStyle='rgba(250,248,235,.91)';ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.92)';ctx.lineWidth=.8;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(left+w*.05,y+depth*.63);ctx.quadraticCurveTo(left+w*.35,y+depth*.44,left+w*.56,y+depth*.60);ctx.quadraticCurveTo(left+w*.82,y+depth*.42,right-w*.04,y+depth*.62);
+  ctx.strokeStyle='rgba(255,255,255,.62)';ctx.lineWidth=1.2;ctx.stroke();
+ }
+ function frame(t){
+  requestAnimationFrame(frame);
+  if(document.hidden)return;
+  if(t-last<32)return;
+  const dt=Math.min(48,t-(last||t));last=t;
+  scrollTop=window.scrollY||document.documentElement.scrollTop||0;
+  if(t-lastTargetRefresh>650){refreshGeometry();lastTargetRefresh=t;}
+  accumulation=Math.min(11,3.5+t/24000);
+  ctx.clearRect(0,0,width,height);
+  for(const flake of flakes){
+   flake.y+=flake.v*dt/16;
+   flake.x+=flake.drift*dt/16+Math.sin(t*.00065+flake.phase)*.13;
+   if(flake.y>docHeight+8){flake.y=-8;flake.x=random(0,width);}
+   if(flake.x<-4)flake.x=width+4;if(flake.x>width+4)flake.x=-4;
+   const y=flake.y-scrollTop;
+   if(y<-5||y>height+6)continue;
+   ctx.globalAlpha=flake.alpha;ctx.fillStyle='#fffdf5';ctx.beginPath();ctx.arc(flake.x,y,flake.r,0,Math.PI*2);ctx.fill();
+   if(flake.r>1.55){ctx.globalAlpha=flake.alpha*.45;ctx.beginPath();ctx.arc(flake.x,y,flake.r*2.1,0,Math.PI*2);ctx.fill();}
+  }
+  ctx.globalAlpha=1;
+  for(const el of targets){if(!el.isConnected)continue;const rect=el.getBoundingClientRect();if(rect.bottom<-5||rect.top>height+5)continue;snowCap(rect,accumulation);}
+  ctx.globalAlpha=1;
+ }
+ refreshGeometry();
+ window.addEventListener('resize',refreshGeometry,{passive:true});
+ window.addEventListener('scroll',()=>{scrollTop=window.scrollY||0;},{passive:true});
+ const appRoot=document.getElementById('app');
+ if(appRoot&&window.MutationObserver){const observer=new MutationObserver(()=>{lastTargetRefresh=0;});observer.observe(appRoot,{subtree:true,childList:true});}
+ requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
