@@ -503,6 +503,15 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
 
 @media(prefers-reduced-motion:reduce){#ghChristmasSnow{display:none}}
 </style>
+<style id="gh-admin-style">
+.gh-admin-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;padding:22px;background:linear-gradient(115deg,#263d53,#172638);border:1px solid #46627b;margin-bottom:18px}
+.gh-admin-hero h1{margin:4px 0 8px;font-size:26px}.gh-admin-hero p{margin:0;color:#a8bdd0;font-size:12px;line-height:1.6}
+.gh-admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.gh-admin-tabs button{background:#1a2d40;border:1px solid #3a536a;color:#a9bfd2;padding:9px 15px;border-radius:3px;font-weight:800;font-size:12px}.gh-admin-tabs button.active{background:#315c7b;border-color:#71b8e0;color:#fff}
+.gh-admin-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0 16px}.gh-admin-tools input{max-width:360px;min-width:180px}
+.gh-admin-list{display:grid;gap:9px}.gh-admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;background:#1a2c3e;border:1px solid #30495f;padding:13px}.gh-admin-main{min-width:0}.gh-admin-main strong{display:block;font-size:13px;overflow-wrap:anywhere}.gh-admin-main small{display:block;color:#91a9bd;font-size:10px;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}.gh-admin-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.gh-admin-actions button{padding:7px 9px;font-size:10px}.gh-admin-status{display:inline-block;margin-left:7px;padding:3px 6px;border:1px solid #506b83;color:#a9c4d9;font-size:9px;border-radius:2px}.gh-admin-status.warn{border-color:#a65a5e;color:#ffc4c6}.gh-admin-thumb{display:inline-flex;align-items:center;gap:6px;margin:7px 7px 0 0;padding:5px;background:#102031;border:1px solid #38526a}.gh-admin-thumb img{width:55px;height:36px;object-fit:cover}.gh-admin-thumb button{font-size:9px;padding:4px 6px}
+.gh-admin-audit{display:grid;gap:7px}.gh-admin-audit article{padding:11px;background:#1a2c3e;border:1px solid #30495f;font-size:11px}.gh-admin-audit small{display:block;color:#8fa8be;margin-top:5px}
+@media(max-width:680px){.gh-admin-row{grid-template-columns:1fr}.gh-admin-actions{justify-content:flex-start}.gh-admin-hero h1{font-size:22px}}
+</style>
 </head>
 <body>
 <div class="top-wrap">
@@ -515,6 +524,7 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
       <button data-nav="library">내 라이브러리</button>
       <button data-nav="multiplayer" class="nav-multiplayer">멀티플레이</button>
       <button data-nav="developer">개발자 센터</button>
+      <button data-nav="admin" id="gamehubAdminNav" style="display:none;color:#ffd36c">관리자</button>
     </nav>
     <div class="right-tools">
       <div class="search"><input id="searchInput" type="search" placeholder="게임 검색" aria-label="게임 검색"><button id="searchBtn" aria-label="검색">⌕</button></div>
@@ -564,6 +574,11 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
   let selectedReviewRating = 5;
   let authMode = 'signin';
   let initialized = false;
+  let gamehubAdmin = false;
+  let adminData = null;
+  let adminTab = 'games';
+  let adminSearch = '';
+  let adminLoading = false;
   let walletInfo = null;
   let publicProfiles = new Map();
   let socialProfile = null;
@@ -1571,9 +1586,68 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
     root.innerHTML='<section class="reviews"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3 style="margin:0">개발자 통계</h3><small style="color:#8fa8bd">서버 실행 기록과 구매 내역 기준 · '+period+'</small></div><select id="developerStatsPeriod" class="field" style="width:auto"><option value="0" '+(developerStatsDays===0?'selected':'')+'>전체 기간</option><option value="7" '+(developerStatsDays===7?'selected':'')+'>최근 7일</option><option value="30" '+(developerStatsDays===30?'selected':'')+'>최근 30일</option><option value="90" '+(developerStatsDays===90?'selected':'')+'>최근 90일</option></select></div><div class="dev-stats gh-analytics-grid">'+statHtml+'</div><div class="gh-analytics-section"><h3>일별 플레이 추이</h3><p class="dev-note">하루 동안 내 게임이 실행된 횟수입니다. 사용자 수나 플레이 시간과는 다른 지표입니다.</p>'+chart+'</div><div class="gh-analytics-section"><h3>게임별 성과</h3><div class="dev-game-list">'+gameHtml+'</div></div><div class="gh-analytics-section"><h3>최근 구매 내역</h3>'+salesTable+'</div><p class="dev-note">외부 링크 게임은 로그인한 사용자의 실행만 집계됩니다. 구매 내역은 결제 기록에 저장된 토큰 금액과 실제 제작자 적립액을 사용합니다. 현금 수익이나 출금 가능 금액을 뜻하지 않습니다.</p></section>';
   }
 
+
+  async function adminCall(body) {
+    if(!currentUser()) throw new Error('로그인이 필요합니다.');
+    const {data,error}=await client.functions.invoke('gamehub-admin',{body});
+    if(error) throw new Error(await functionErrorText(error));
+    if(data?.error) throw new Error(data.error);
+    return data;
+  }
+  async function refreshAdminNav() {
+    const nav=document.getElementById('gamehubAdminNav');
+    if(!currentUser()){gamehubAdmin=false;if(nav)nav.style.display='none';return false;}
+    try{const result=await adminCall({action:'bootstrap'});gamehubAdmin=result?.is_admin===true;}catch(_){gamehubAdmin=false;}
+    if(nav)nav.style.display=gamehubAdmin?'inline-flex':'none';
+    if(!gamehubAdmin&&page==='admin'){page='home';render();}
+    return gamehubAdmin;
+  }
+  async function loadAdminData() {
+    if(adminLoading)return;adminLoading=true;
+    try{const result=await adminCall({action:'overview'});adminData={games:result.games||[],users:result.users||[],audit:result.audit||[]};}
+    catch(err){showToast('관리 데이터 조회 실패: '+(err.message||''));}
+    finally{adminLoading=false;if(page==='admin')renderAdminPage();}
+  }
+  function adminDate(value){if(!value)return '기록 없음';try{return new Date(value).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'});}catch(_){return '';}}
+  function renderAdminPage() {
+    if(!currentUser()){app.innerHTML='<div class="empty-state"><h3>관리자 로그인 필요</h3><p>관리자 계정으로 로그인해 주세요.</p><button class="btn green" data-action="developer-login">로그인</button></div>';return;}
+    if(!gamehubAdmin){app.innerHTML='<div class="empty-state"><h3>관리자 권한이 없습니다</h3><p>이 계정에는 GAMEHUB 관리자 권한이 연결되어 있지 않습니다.</p></div>';return;}
+    if(!adminData){app.innerHTML='<div class="gh-admin-hero"><div><div class="section-kicker">GAMEHUB CONTROL CENTER</div><h1>관리자 센터</h1><p>게임과 이용자, 운영 기록을 관리합니다.</p></div></div><div class="empty-state">관리 데이터를 불러오는 중…</div>';if(!adminLoading)loadAdminData();return;}
+    const query=adminSearch.trim().toLowerCase();
+    const tabs='<div class="gh-admin-tabs"><button data-admin-tab="games" class="'+(adminTab==='games'?'active':'')+'">게임 관리 ('+adminData.games.length+')</button><button data-admin-tab="users" class="'+(adminTab==='users'?'active':'')+'">이용자 관리 ('+adminData.users.length+')</button><button data-admin-tab="audit" class="'+(adminTab==='audit'?'active':'')+'">관리 기록 ('+adminData.audit.length+')</button></div>';
+    let content='';
+    if(adminTab==='games'){
+      const users=new Map(adminData.users.map(u=>[u.id,u]));
+      const list=adminData.games.filter(g=>(String(g.title||'')+' '+String(users.get(g.user_id)?.email||'')+' '+String(g.id)).toLowerCase().includes(query));
+      content='<div class="gh-admin-tools"><input class="field" id="ghAdminSearch" value="'+escapeHTML(adminSearch)+'" placeholder="게임 제목·등록자·ID 검색"><span class="caption">'+list.length+'개 표시</span></div><div class="gh-admin-list">'+(list.map(g=>{
+        const owner=users.get(g.user_id);const shots=Array.isArray(g.screenshot_urls)?g.screenshot_urls:[];
+        const thumbs=shots.map(item=>({url:typeof item==='string'?item:(item?.url||'')})).filter(x=>x.url);
+        return '<article class="gh-admin-row"><div class="gh-admin-main"><strong>'+escapeHTML(g.title)+' <span class="gh-admin-status '+(g.published?'':'warn')+'">'+(g.published?'공개':'비공개')+'</span></strong><small>등록자: '+escapeHTML(owner?.email||g.user_id)+' · '+escapeHTML(g.category||'기타')+' · '+Number(g.price_tokens||0)+' 토큰 · '+adminDate(g.created_at)+'<br>ID: '+escapeHTML(g.id)+'</small><div>'+thumbs.map(t=>'<span class="gh-admin-thumb"><img src="'+escapeHTML(t.url)+'" alt=""><button class="btn ghost" data-admin-action="remove-thumbnail" data-id="'+escapeHTML(g.id)+'" data-url="'+escapeHTML(t.url)+'">이미지 삭제</button></span>').join('')+'</div></div><div class="gh-admin-actions"><button class="btn secondary" data-admin-action="edit-game" data-id="'+escapeHTML(g.id)+'">수정</button><button class="btn" style="background:#8f343c" data-admin-action="delete-game" data-id="'+escapeHTML(g.id)+'">게임 삭제</button></div></article>';
+      }).join('')||'<div class="empty-state">검색 결과가 없습니다.</div>')+'</div>';
+    }else if(adminTab==='users'){
+      const list=adminData.users.filter(u=>(String(u.email||'')+' '+String(u.profile?.display_name||'')+' '+String(u.profile?.username||'')+' '+u.id).toLowerCase().includes(query));
+      content='<div class="gh-admin-tools"><input class="field" id="ghAdminSearch" value="'+escapeHTML(adminSearch)+'" placeholder="이메일·닉네임·ID 검색"><span class="caption">'+list.length+'명 표시</span></div><div class="gh-admin-list">'+(list.map(u=>{
+        const banned=!!u.banned_until&&new Date(u.banned_until)>new Date();
+        return '<article class="gh-admin-row"><div class="gh-admin-main"><strong>'+escapeHTML(u.profile?.display_name||u.profile?.username||'이름 없음')+' <span class="gh-admin-status '+(banned?'warn':'')+'">'+(banned?'정지 중':u.is_admin?'관리자':'정상')+'</span></strong><small>'+escapeHTML(u.email||'이메일 없음')+' · 가입 '+adminDate(u.created_at)+' · 최근 로그인 '+adminDate(u.last_sign_in_at)+'<br>ID: '+escapeHTML(u.id)+(banned?' · 정지 만료: '+adminDate(u.banned_until):'')+'</small></div><div class="gh-admin-actions"><button class="btn secondary" data-admin-action="edit-user" data-id="'+escapeHTML(u.id)+'" '+(u.id===currentUser().id?'disabled':'')+'>프로필 수정</button>'+(u.is_admin?'':banned?'<button class="btn green" data-admin-action="unban-user" data-id="'+escapeHTML(u.id)+'">정지 해제</button>':'<button class="btn" style="background:#8f343c" data-admin-action="ban-user" data-id="'+escapeHTML(u.id)+'">계정 정지</button>')+'</div></article>';
+      }).join('')||'<div class="empty-state">검색 결과가 없습니다.</div>')+'</div>';
+    }else{
+      content='<div class="gh-admin-audit">'+(adminData.audit.map(a=>'<article><strong>'+escapeHTML(a.action)+'</strong> · '+escapeHTML(a.target_type||'')+' '+escapeHTML(a.target_id||'')+'<small>'+adminDate(a.created_at)+' · 관리자 '+escapeHTML(a.actor_user_id||'')+' · 대상 '+escapeHTML(a.target_user_id||'')+'<br>'+escapeHTML(JSON.stringify(a.details||{}))+'</small></article>').join('')||'<div class="empty-state">관리 기록이 없습니다.</div>')+'</div>';
+    }
+    app.innerHTML='<section class="gh-admin-hero"><div><div class="section-kicker">GAMEHUB CONTROL CENTER</div><h1>관리자 센터</h1><p>게임 등록 정보, 공개 상태, 썸네일과 이용자 계정을 관리합니다.<br>삭제·정지 작업은 실행 전에 확인을 요청합니다.</p></div><button class="btn secondary" data-admin-action="refresh">새로고침</button></section>'+tabs+content;
+  }
+  function openAdminGameEditor(id) {
+    const g=adminData?.games.find(x=>x.id===id);if(!g)return;
+    modalRoot.innerHTML='<div class="overlay" id="ghAdminModal"><section class="modal" style="max-width:680px"><div class="modal-head"><h2>게임 정보 수정</h2><button class="close" data-close-modal>×</button></div><form id="ghAdminGameForm" data-id="'+escapeHTML(g.id)+'"><div class="modal-body"><div class="form-grid"><div class="form-group full"><label>게임 제목</label><input name="title" maxlength="60" required value="'+escapeHTML(g.title)+'"></div><div class="form-group full"><label>설명</label><textarea name="description" maxlength="5000">'+escapeHTML(g.description||'')+'</textarea></div><div class="form-group"><label>카테고리</label><input name="category" maxlength="40" value="'+escapeHTML(g.category||'기타')+'"></div><div class="form-group"><label>가격 (토큰)</label><input name="price_tokens" type="number" min="0" max="100000" step="1" required value="'+Number(g.price_tokens||0)+'"></div><div class="form-group full"><label>태그 (쉼표로 구분, 최대 8개)</label><input name="tags" value="'+escapeHTML((g.tags||[]).join(', '))+'"></div><div class="form-group full"><label>공개 상태</label><select name="published"><option value="true" '+(g.published?'selected':'')+'>공개</option><option value="false" '+(!g.published?'selected':'')+'>비공개</option></select></div></div></div><div class="modal-foot"><small>가격·공개 상태 변경은 즉시 게임 페이지에 반영됩니다.</small><button class="btn green" type="submit">변경 저장</button></div></form></section></div>';
+  }
+  function openAdminUserEditor(id) {
+    const u=adminData?.users.find(x=>x.id===id);if(!u)return;
+    modalRoot.innerHTML='<div class="overlay" id="ghAdminModal"><section class="modal" style="max-width:560px"><div class="modal-head"><h2>이용자 프로필 수정</h2><button class="close" data-close-modal>×</button></div><form id="ghAdminUserForm" data-id="'+escapeHTML(u.id)+'"><div class="modal-body"><div class="form-group"><label>로그인 이메일 (변경 불가)</label><input value="'+escapeHTML(u.email||'')+'" disabled></div><div class="form-group"><label>표시 닉네임</label><input name="display_name" maxlength="40" required value="'+escapeHTML(u.profile?.display_name||u.profile?.username||'')+'"></div><div class="form-group"><label>자기소개</label><textarea name="bio" maxlength="500">'+escapeHTML(u.profile?.bio||'')+'</textarea></div></div><div class="modal-foot"><small>계정 로그인 이메일은 수정하지 않습니다.</small><button class="btn green" type="submit">변경 저장</button></div></form></section></div>';
+  }
+  async function adminRefresh(){adminData=null;renderAdminPage();await loadAdminData();}
+
   function render() {
     document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page || (page==='home'&&b.dataset.nav==='home')));
-    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='multiplayer') renderMultiplayerPage(); else if (page==='collections') renderCollections(); else if (page==='home') renderHome(); else renderBrowse();
+    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='multiplayer') renderMultiplayerPage(); else if (page==='admin') renderAdminPage(); else if (page==='collections') renderCollections(); else if (page==='home') renderHome(); else renderBrowse();
   }
   function goHome() { page='home';currentGameId=null;activeCategory='전체';searchTerm='';document.getElementById('searchInput').value='';render();window.scrollTo({top:0,behavior:'smooth'}); }
   function openGame(id) {
@@ -2633,18 +2707,71 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     if(!btn) return;
     event.preventDefault();
     const destination=btn.dataset.nav;
-    if(!['home','new','categories','library','collections','developer','multiplayer'].includes(destination)) return;
+    if(!['home','new','categories','library','collections','developer','multiplayer','admin'].includes(destination)) return;
+    if(destination==='admin'&&!gamehubAdmin){showToast('관리자 권한이 없습니다.');return;}
+    if(destination==='admin'){adminData=null;adminSearch='';adminTab='games';}
     page=destination;
     currentGameId=null;
     searchTerm='';
     const search=document.getElementById('searchInput');
     if(search) search.value='';
     if(page==='developer' && currentUser()) { try{await refreshWallet();}catch(err){console.warn('개발자 지갑 정보:',err);} }
+    if(page==='admin') loadAdminData();
     render();
     window.scrollTo({top:0,behavior:'smooth'});
   });
   document.getElementById('searchBtn').addEventListener('click',()=>{searchTerm=document.getElementById('searchInput').value.trim();page='home';render();});
   document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){searchTerm=e.currentTarget.value.trim();page='home';render();}});
+
+  app.addEventListener('click',async event=>{
+    const tab=event.target.closest('[data-admin-tab]');
+    if(tab){event.preventDefault();adminTab=tab.dataset.adminTab;adminSearch='';renderAdminPage();return;}
+    const button=event.target.closest('[data-admin-action]');if(!button)return;
+    event.preventDefault();event.stopImmediatePropagation();
+    const action=button.dataset.adminAction,id=button.dataset.id;
+    try{
+      if(action==='refresh'){await adminRefresh();return;}
+      if(action==='edit-game'){openAdminGameEditor(id);return;}
+      if(action==='edit-user'){openAdminUserEditor(id);return;}
+      if(action==='delete-game'){
+        const game=adminData?.games.find(x=>x.id===id);
+        if(!confirm('정말 "'+(game?.title||'이 게임')+'"을(를) 완전히 삭제할까요? 구매·리뷰·라이브러리 기록도 함께 삭제됩니다. 되돌릴 수 없습니다.'))return;
+        await adminCall({action:'delete-game',game_id:id});showToast('게임과 연결 파일을 삭제했습니다.');await adminRefresh();return;
+      }
+      if(action==='remove-thumbnail'){
+        if(!confirm('이 썸네일 파일과 게임의 이미지 목록에서 제거할까요?'))return;
+        await adminCall({action:'remove-thumbnail',game_id:id,url:button.dataset.url});showToast('썸네일을 삭제했습니다.');await adminRefresh();return;
+      }
+      if(action==='ban-user'){
+        const u=adminData?.users.find(x=>x.id===id);const reason=prompt((u?.email||'이용자')+' 계정을 정지할 사유를 입력하세요.','운영 정책 위반');
+        if(reason===null)return;
+        if(!confirm((u?.email||'이용자')+' 계정을 정지할까요? 새 로그인과 세션 갱신이 차단됩니다. 이미 발급된 액세스 토큰은 만료 시까지 유효할 수 있습니다.'))return;
+        await adminCall({action:'ban-user',user_id:id,reason});showToast('계정을 정지했습니다.');await adminRefresh();return;
+      }
+      if(action==='unban-user'){
+        const u=adminData?.users.find(x=>x.id===id);if(!confirm((u?.email||'이용자')+' 계정 정지를 해제할까요?'))return;
+        await adminCall({action:'unban-user',user_id:id,reason:'관리자 정지 해제'});showToast('계정 정지를 해제했습니다.');await adminRefresh();return;
+      }
+    }catch(err){showToast('관리 작업 실패: '+(err.message||'오류'));console.error('관리자 작업:',err);}
+  });
+  app.addEventListener('submit',async event=>{
+    const gf=event.target.closest('#ghAdminGameForm'),uf=event.target.closest('#ghAdminUserForm');if(!gf&&!uf)return;
+    event.preventDefault();const form=new FormData(event.target);const submit=event.target.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
+    try{
+      if(gf){
+        const tags=String(form.get('tags')||'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,8);
+        await adminCall({action:'update-game',game_id:gf.dataset.id,title:form.get('title'),description:form.get('description'),category:form.get('category'),price_tokens:Number(form.get('price_tokens')),tags,published:form.get('published')==='true'});
+        showToast('게임 정보를 수정했습니다.');
+      }else{
+        await adminCall({action:'update-user-profile',user_id:uf.dataset.id,display_name:form.get('display_name'),bio:form.get('bio')});showToast('이용자 프로필을 수정했습니다.');
+      }
+      modalRoot.innerHTML='';await adminRefresh();
+    }catch(err){showToast('저장 실패: '+(err.message||'오류'));if(submit)submit.disabled=false;}
+  });
+  app.addEventListener('input',event=>{
+    if(event.target?.id==='ghAdminSearch'){adminSearch=event.target.value;const pos=event.target.selectionStart;renderAdminPage();const next=document.getElementById('ghAdminSearch');if(next){next.focus();next.setSelectionRange(pos,pos);}}
+  });
+
   app.addEventListener('click',async e=>{
     const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful],[data-review-delete],[data-view-profile],[data-home-refresh],[data-nav]'); if(!target)return;
     if(target.dataset.nav){const destination=target.dataset.nav;if(['developer','multiplayer'].includes(destination)){page=destination;currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}return;}
@@ -2870,8 +2997,10 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     if (error) console.warn(error);
     currentSession = data?.session || null;
     refreshAuthButton();
+    refreshAdminNav();
     if (currentUser()) refreshWallet().then(async()=>{try{await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();notificationTimer=setInterval(refreshNotificationBadge,30000);}catch(err){console.warn('프로필/출석:',err);}}).catch(err=>console.warn('지갑 조회:',err));
     client.auth.onAuthStateChange((_event,session)=>{
+      setTimeout(()=>refreshAdminNav(),0);
       currentSession=session;
       walletInfo = session ? walletInfo : null;      refreshAuthButton();
       setTimeout(async()=>{
