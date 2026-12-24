@@ -2755,7 +2755,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       }
     }catch(err){showToast('관리 작업 실패: '+(err.message||'오류'));console.error('관리자 작업:',err);}
   });
-  app.addEventListener('submit',async event=>{
+  modalRoot.addEventListener('submit',async event=>{
     const gf=event.target.closest('#ghAdminGameForm'),uf=event.target.closest('#ghAdminUserForm');if(!gf&&!uf)return;
     event.preventDefault();const form=new FormData(event.target);const submit=event.target.querySelector('button[type="submit"]');if(submit)submit.disabled=true;
     try{
