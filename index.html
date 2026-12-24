@@ -2771,7 +2771,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
  const canvas=document.getElementById('ghChristmasSnow');
  if(!canvas||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const ctx=canvas.getContext('2d',{alpha:true});
- let width=0,height=0,dpr=1,docHeight=0,scrollTop=0,last=0,lastTargetRefresh=0,accumulation=0,targets=[];
+ let width=0,height=0,dpr=1,docHeight=0,scrollTop=0,last=0,lastTargetRefresh=0,accumulation=0,targets=[],surfaces=[];
  const flakes=[];
  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
  const targetSelector='#app .hero,#app .game-card,#app .gh-home-panel,#app .side-card,#app .reviews,#app .dev-hero,#app .gh-section,#app .gh-mp-entry,#app .gh-profile-editor,#app .subsection,#app .economy-card,#app .dev-stat,#app .gh-stat,#app .footer';
@@ -2787,6 +2787,11 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   while(flakes.length<wanted)flakes.push({x:random(0,width),y:random(0,docHeight),r:random(.7,2.1),v:random(.28,.95),drift:random(-.22,.22),phase:random(0,Math.PI*2),alpha:random(.28,.78)});
   if(flakes.length>wanted)flakes.length=wanted;
   targets=[...document.querySelectorAll(targetSelector)].slice(0,90);
+  const baseScroll=window.scrollY||document.documentElement.scrollTop||0;
+  surfaces=targets.map(el=>{
+   const r=el.getBoundingClientRect();
+   return {left:r.left,right:r.right,top:r.top+baseScroll,width:r.width,height:r.height};
+  }).filter(r=>r.width>=90&&r.height>=30);
  }
  function snowCap(rect,level){
   if(rect.width<90||rect.height<30||rect.bottom<0||rect.top < -12||rect.top>height)return;
@@ -2824,7 +2829,11 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
    if(flake.r>1.55){ctx.globalAlpha=flake.alpha*.45;ctx.beginPath();ctx.arc(flake.x,y,flake.r*2.1,0,Math.PI*2);ctx.fill();}
   }
   ctx.globalAlpha=1;
-  for(const el of targets){if(!el.isConnected)continue;const rect=el.getBoundingClientRect();if(rect.bottom<-5||rect.top>height+5)continue;snowCap(rect,accumulation);}
+  for(const surface of surfaces){
+   const top=surface.top-scrollTop;
+   if(top>height||top+surface.height<0)continue;
+   snowCap({left:surface.left,right:surface.right,top,bottom:top+surface.height,width:surface.width,height:surface.height},accumulation);
+  }
   ctx.globalAlpha=1;
  }
  refreshGeometry();
