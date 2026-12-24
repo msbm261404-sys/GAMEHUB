@@ -2815,22 +2815,21 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
  function refreshSurfaces(){
   const appRoot=document.getElementById('app');
   if(!appRoot)return;
-  const candidates=[...appRoot.querySelectorAll(targetSelector.replace('#app ','') )].filter(el=>{
+  const candidates=[...appRoot.querySelectorAll(targetSelector.replace('#app ','') )].map(el=>{
    const r=el.getBoundingClientRect(),style=getComputedStyle(el);
-   return r.width>=150&&r.height>=65&&r.bottom>-20&&r.top<height+20&&style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)!==0;
-  });
-  const candidateSet=new Set(candidates);
-  const visible=candidates.filter(el=>{
-   const r=el.getBoundingClientRect();
-   for(let p=el.parentElement;p&&p!==appRoot;p=p.parentElement){
+   return {el,r,style};
+  }).filter(x=>x.r.width>=150&&x.r.height>=65&&x.style.display!=='none'&&x.style.visibility!=='hidden'&&Number(x.style.opacity)!==0);
+  const candidateSet=new Set(candidates.map(x=>x.el));
+  const rectByElement=new Map(candidates.map(x=>[x.el,x.r]));
+  const allSurfaces=candidates.filter(x=>{
+   for(let p=x.el.parentElement;p&&p!==appRoot;p=p.parentElement){
     if(!candidateSet.has(p))continue;
-    const pr=p.getBoundingClientRect();
-    if(Math.abs(pr.top-r.top)<7&&pr.left<=r.left+10&&pr.right>=r.right-10)return false;
+    const pr=rectByElement.get(p);
+    if(pr&&Math.abs(pr.top-x.r.top)<7&&pr.left<=x.r.left+10&&pr.right>=x.r.right-10)return false;
    }
    return true;
-  }).slice(0,80);
-  surfaces=visible.map(el=>{
-   const r=el.getBoundingClientRect(),style=getComputedStyle(el);
+  }).slice(0,180);
+  surfaces=allSurfaces.map(({el,r,style})=>{
    const radius=Math.max(parseFloat(style.borderTopLeftRadius)||0,parseFloat(style.borderTopRightRadius)||0);
    return {
     left:r.left,right:r.right,top:r.top,width:r.width,height:r.height,
@@ -2847,6 +2846,14 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   lastTargetRefresh=performance.now();
  }
 
+ function syncScrollPosition(){
+  const current=window.scrollY||document.documentElement.scrollTop||0;
+  const delta=current-scrollTop;
+  if(!delta)return;
+  // Apply the exact scroll delta immediately; no layout reads or deferred measurement.
+  for(const surface of surfaces)surface.top-=delta;
+  scrollTop=current;
+ }
  function queueSurfaceRefresh(){
   if(geometryQueued)return;
   geometryQueued=true;
@@ -2911,9 +2918,8 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
 
  function frame(t){
   requestAnimationFrame(frame);
-  if(document.hidden||t-last<32)return;
+  if(document.hidden)return;
   const dt=Math.min(48,t-(last||t));last=t;
-  scrollTop=window.scrollY||document.documentElement.scrollTop||0;
   if(t-lastTargetRefresh>1100){refreshSurfaces();lastTargetRefresh=t;}
   settled=Math.min(1.35,.55+t/150000);
   ctx.clearRect(0,0,width,height);
