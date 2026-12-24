@@ -2789,7 +2789,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   targets=[...document.querySelectorAll(targetSelector)].slice(0,90);
  }
  function snowCap(rect,level){
-  if(rect.width<90||rect.height<30||rect.bottom<0||rect.top>height)return;
+  if(rect.width<90||rect.height<30||rect.bottom<0||rect.top < -12||rect.top>height)return;
   const left=Math.max(-20,rect.left),right=Math.min(width+20,rect.right),w=right-left;
   if(w<30)return;
   const y=Math.max(-2,rect.top+1),depth=level;
