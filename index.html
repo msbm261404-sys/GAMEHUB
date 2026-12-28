@@ -2570,12 +2570,12 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     const issuedAt=String(result.issuedAt||'');
     const signature=String(result.traceSignature||'');
     if(!traceCode||!issuedAt||!signature) throw new Error('실행 추적 서명이 누락되었습니다.');
-    const marker='<!-- GAMEHUB-PLAY-TRACE-V1\\ntrace_code='+traceCode+'\\ngame_id='+String(result.gameId||'')+'\\nissued_at='+issuedAt+'\\nsignature='+signature+'\\n-->\\n<meta name="gamehub-play-trace" content="'+traceCode+'">\\n<meta name="gamehub-play-signature" content="'+signature+'">';
-    const head=source.match(/<head\\b[^>]*>/i);
-    if(head&&head.index!==undefined){const at=head.index+head[0].length;return source.slice(0,at)+'\\n'+marker+'\\n'+source.slice(at);}
-    const html=source.match(/<html\\b[^>]*>/i);
-    if(html&&html.index!==undefined){const at=html.index+html[0].length;return source.slice(0,at)+'\\n<head>\\n'+marker+'\\n</head>\\n'+source.slice(at);}
-    return '<head>\\n'+marker+'\\n</head>\\n'+source;
+    const marker='<!-- GAMEHUB-PLAY-TRACE-V1\ntrace_code='+traceCode+'\ngame_id='+String(result.gameId||'')+'\nissued_at='+issuedAt+'\nsignature='+signature+'\n-->\n<meta name="gamehub-play-trace" content="'+traceCode+'">\n<meta name="gamehub-play-signature" content="'+signature+'">';
+    const head=source.match(/<head\b[^>]*>/i);
+    if(head&&head.index!==undefined){const at=head.index+head[0].length;return source.slice(0,at)+'\n'+marker+'\n'+source.slice(at);}
+    const html=source.match(/<html\b[^>]*>/i);
+    if(html&&html.index!==undefined){const at=html.index+html[0].length;return source.slice(0,at)+'\n<head>\n'+marker+'\n</head>\n'+source.slice(at);}
+    return '<head>\n'+marker+'\n</head>\n'+source;
   }
 
   async function launchGame(id,forceHtml=false) {
