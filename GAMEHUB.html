@@ -1640,49 +1640,6 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
     }
   }
 
-  async function handleAuth(event) {
-    event.preventDefault();
-    const fd = new FormData(event.target);
-    const email = String(fd.get('email')||'').trim();
-    const password = String(fd.get('password')||'');
-    const btn = document.getElementById('authSubmit');
-    btn.disabled = true; btn.textContent = '처리 중…';
-    try {
-      if (authMode==='signup') {
-        const redirectTo = window.location.origin + window.location.pathname;
-        const {data,error} = await client.auth.signUp({email,password,options:{emailRedirectTo:redirectTo}});
-        if (error) throw error;
-        if (data.session) { modalRoot.innerHTML = ''; showToast('회원가입 및 로그인이 완료되었습니다.'); }
-        else {
-          modalRoot.innerHTML = `<div class="overlay" id="emailPendingOverlay"><section class="modal" style="max-width:450px"><div class="modal-head"><h2>이메일 인증 필요</h2><button class="close" data-close-modal>×</button></div><div class="modal-body"><p style="line-height:1.7;font-size:13px"><b>${escapeHTML(email)}</b> 주소로 인증 메일 발송을 요청했습니다.</p><p style="font-size:11px;color:#9bb3c8;line-height:1.6">메일함과 스팸함을 확인해 주세요. 메일이 오지 않으면 Supabase SMTP 발송 설정을 확인해야 할 수 있습니다.</p><button class="btn small" data-resend-confirmation data-email="${escapeHTML(email)}">인증 메일 다시 보내기</button></div></section></div>`;
-        }
-      } else {
-        const {error} = await client.auth.signInWithPassword({email,password});
-        if (error) throw error;
-        modalRoot.innerHTML = '';
-        showToast('로그인했습니다.');
-        if(page==='developer') setTimeout(()=>renderDeveloper(),150);
-      }
-    } catch (err) {
-      console.error(err); showToast(authErrorText(err)); btn.disabled=false; btn.textContent=authMode==='signin'?'로그인':'회원가입';
-    }
-  }
-
-  async function resendConfirmation(email) {
-    const {error} = await client.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
-    if (error) { console.error(error); showToast('재발송 실패: '+authErrorText(error)); return; }
-    showToast('인증 메일 재발송을 요청했습니다.');
-  }
-
-  function authErrorText(err) {
-    const m = String(err?.message||'');
-    if (m.toLowerCase().includes('email not confirmed')) return '이메일 인증이 완료되지 않았습니다. 인증 메일을 확인해 주세요.';
-    if (m.toLowerCase().includes('invalid login')) return '이메일 또는 비밀번호를 확인해 주세요.';
-    if (m.toLowerCase().includes('already registered')) return '이미 가입된 이메일입니다. 로그인해 주세요.';
-    if (m.toLowerCase().includes('password')) return '비밀번호는 6자 이상 입력해 주세요.';
-    return '인증 오류: ' + (m || '잠시 후 다시 시도해 주세요.');
-  }
-
   async function checkStorageQuota(files) {
     const addedBytes = files.reduce((sum,file)=>sum+file.size,0);
     if (!addedBytes) return;
@@ -2735,13 +2692,10 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     const walletActionButton=e.target.closest('[data-wallet-action]');
     if(walletActionButton){handleWalletAction(walletActionButton.dataset.walletAction,walletActionButton.dataset.cosmeticId||'');return;}
     if(['uploadOverlay','authOverlay','walletOverlay','editGameOverlay','emailPendingOverlay','socialOverlay','attendanceOverlay','chatOverlay','notificationsOverlay','wishlistOverlay','publicProfileOverlay','originalFileRequestOverlay','christmasEventOverlay','christmasGiftOverlay'].includes(e.target.id)||e.target.closest('[data-close-modal]')) {modalRoot.innerHTML='';if(chatRefreshTimer)clearInterval(chatRefreshTimer);activeChatUser=null;}
-    const sw=e.target.closest('[data-auth-switch]'); if(sw){openAuth(authMode==='signin'?'signup':'signin');}
-    const resend=e.target.closest('[data-resend-confirmation]'); if(resend){resendConfirmation(resend.dataset.email);}
   });
   modalRoot.addEventListener('submit',async e=>{
     if(e.target.id==='uploadForm')handleUpload(e);
     if(e.target.id==='editGameForm')handleEditGame(e);
-    if(e.target.id==='authForm')handleAuth(e);
     if(e.target.id==='gameReportForm'){
       e.preventDefault();
       if(!currentUser()){openAuth('signin');return;}
