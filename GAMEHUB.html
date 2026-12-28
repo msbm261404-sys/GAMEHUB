@@ -2470,6 +2470,19 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     } catch(e) { showToast('토큰 작업 실패: '+(e.message||'다시 시도해 주세요.')); }
   }
 
+  function injectGamehubPlayTrace(source,result) {
+    const traceCode=String(result.traceCode||'');
+    const issuedAt=String(result.issuedAt||'');
+    const signature=String(result.traceSignature||'');
+    if(!traceCode||!issuedAt||!signature) throw new Error('실행 추적 서명이 누락되었습니다.');
+    const marker='<!-- GAMEHUB-PLAY-TRACE-V1\\ntrace_code='+traceCode+'\\ngame_id='+String(result.gameId||'')+'\\nissued_at='+issuedAt+'\\nsignature='+signature+'\\n-->\\n<meta name="gamehub-play-trace" content="'+traceCode+'">\\n<meta name="gamehub-play-signature" content="'+signature+'">';
+    const head=source.match(/<head\\b[^>]*>/i);
+    if(head&&head.index!==undefined){const at=head.index+head[0].length;return source.slice(0,at)+'\\n'+marker+'\\n'+source.slice(at);}
+    const html=source.match(/<html\\b[^>]*>/i);
+    if(html&&html.index!==undefined){const at=html.index+html[0].length;return source.slice(0,at)+'\\n<head>\\n'+marker+'\\n</head>\\n'+source.slice(at);}
+    return '<head>\\n'+marker+'\\n</head>\\n'+source;
+  }
+
   async function launchGame(id,forceHtml=false) {
     const g = getGame(id); if(!g) return;
     const link = safeUrl(g.externalUrl);
@@ -2507,15 +2520,24 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const {data,error} = await client.functions.invoke('clever-function',{body:{action:'launch',gameId:id}});
       if (error) throw new Error(await functionErrorText(error));
       const result = data?.data;
-      if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
+      if (!result?.traceCode || (!result?.downloadUrl && !result?.html)) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
+      // 대용량 HTML은 서명 URL에서 브라우저가 직접 받는다. 구버전 응답(html)도 호환한다.
+      let gameHtml = result.html;
+      if (result.downloadUrl) {
+        const gameResponse = await fetch(result.downloadUrl, { cache:'no-store' });
+        if (!gameResponse.ok) throw new Error('게임 파일을 직접 내려받지 못했습니다. 잠시 후 다시 시도해 주세요.');
+        gameHtml = await gameResponse.text();
+      }
+      if (!gameHtml || gameHtml.length > 26 * 1024 * 1024) throw new Error('게임 파일이 비어 있거나 허용 크기를 초과했습니다.');
+      gameHtml = injectGamehubPlayTrace(gameHtml,result);
       playingGameId=id; pingPresence(id);
       gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,busy:false});
-      const pageHtml = viewerHTML(g.title,result.html,result.traceCode,id);
+      const pageHtml = viewerHTML(g.title,gameHtml,result.traceCode,id);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000); claimChristmasGift(id);
       // 기존 등록 게임도 제작자가 처음 실행할 때 실제 게임 HTML에서 미리보기 이미지를 생성한다.
       if (g.creatorId === currentUser()?.id && !g.screenshots.some(item=>item && typeof item==='object' && item.kind==='auto-thumbnail')) {
-        captureAndSaveGameThumbnail(g,result.html).catch(error=>console.warn('게임 썸네일 자동 생성 실패:',error));
+        captureAndSaveGameThumbnail(g,gameHtml).catch(error=>console.warn('게임 썸네일 자동 생성 실패:',error));
       }
     } catch(err) { console.error(err); w.close(); showToast('게임을 실행할 수 없습니다: '+err.message); }
   }
