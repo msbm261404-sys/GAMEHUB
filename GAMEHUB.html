@@ -1741,7 +1741,33 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
 })();
 <\/script>`;
     const html = /<\/body\s*>/i.test(source)
-      ? source.replace(/<\/body\s*>/i, captureCode + '</body>')
+      ? source.replace(/<\/body\s*>/i, captureCode + '
+<style id="gh-multiplayer-disabled">
+  .nav [data-nav="multiplayer"],
+  #app [class*="gh-mp"],
+  #app .developer-multiplayer { display:none !important; }
+</style>
+<script id="gh-multiplayer-disabled-guard">
+(() => {
+  // Multiplayer is disabled at both the UI and host-bridge layers.
+  window.addEventListener('message', (event) => {
+    const message = event && event.data;
+    if (!message || message.__gamehubMpBridge !== 1) return;
+    event.stopImmediatePropagation();
+  }, true);
+
+  document.addEventListener('click', (event) => {
+    const button = event.target && event.target.closest
+      ? event.target.closest('[data-nav="multiplayer"]')
+      : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+})();
+</script>
+
+</body>')
       : source + captureCode;
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox','allow-scripts allow-pointer-lock');
