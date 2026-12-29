@@ -793,7 +793,7 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
     if(presenceTimer) clearInterval(presenceTimer);
     if(!currentUser()) return;
     pingPresence();
-    presenceTimer=setInterval(()=>pingPresence(),30000);
+    presenceTimer=setInterval(()=>{if(!document.hidden)pingPresence();},60000);
   }
   async function openSocial() {
     if(!currentUser()){openAuth('signin');return;}
@@ -2898,7 +2898,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     }
   });
   window.addEventListener('focus',()=>{if(currentUser())pingPresence();});
-  document.addEventListener('visibilitychange',()=>{if(currentUser()&&!document.hidden)pingPresence();});
+  document.addEventListener('visibilitychange',()=>{if(currentUser()&&!document.hidden){pingPresence();refreshNotificationBadge();}});
   window.goHome=goHome;
 
 
@@ -2999,7 +2999,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     currentSession = data?.session || null;
     refreshAuthButton();
     refreshAdminNav();
-    if (currentUser()) refreshWallet().then(async()=>{try{await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();notificationTimer=setInterval(refreshNotificationBadge,30000);}catch(err){console.warn('프로필/출석:',err);}}).catch(err=>console.warn('지갑 조회:',err));
+    if (currentUser()) refreshWallet().then(async()=>{try{await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();notificationTimer=setInterval(()=>{if(!document.hidden)refreshNotificationBadge();},120000);}catch(err){console.warn('프로필/출석:',err);}}).catch(err=>console.warn('지갑 조회:',err));
     client.auth.onAuthStateChange((_event,session)=>{
       setTimeout(()=>refreshAdminNav(),0);
       currentSession=session;
@@ -3007,7 +3007,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       setTimeout(async()=>{
         try { await refreshGames(); }
         catch(err) { console.error('게임 목록 갱신:',err); showToast('게임 목록을 불러오지 못했습니다.'); }
-        try { await refreshWallet(); if(currentUser()){await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();if(notificationTimer)clearInterval(notificationTimer);notificationTimer=setInterval(refreshNotificationBadge,30000);}else{socialProfile=null;wishlistIds=new Set();if(presenceTimer)clearInterval(presenceTimer);if(notificationTimer)clearInterval(notificationTimer);}}
+        try { await refreshWallet(); if(currentUser()){await refreshSocialProfile();await refreshWishlist();await refreshNotificationBadge();startPresence();await showAttendancePopup();if(notificationTimer)clearInterval(notificationTimer);notificationTimer=setInterval(()=>{if(!document.hidden)refreshNotificationBadge();},120000);}else{socialProfile=null;wishlistIds=new Set();if(presenceTimer)clearInterval(presenceTimer);if(notificationTimer)clearInterval(notificationTimer);}}
         catch(err) { console.warn('계정 정보 조회:',err); }
         if(page==='developer') renderDeveloper();
       },0);
