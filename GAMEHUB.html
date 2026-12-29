@@ -2648,6 +2648,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   app.addEventListener('submit',e=>{if(e.target.id==='editGameForm')handleEditGame(e);if(e.target.id==='reviewForm')submitReview(e);if(e.target.id==='collectionCreateForm'){e.preventDefault();createCollection(e);}});
   modalRoot.addEventListener('submit',e=>{if(e.target.id==='editGameForm')handleEditGame(e);if(e.target.id==='editGamePriceForm')handleEditGamePrice(e);});
   modalRoot.addEventListener('click',async e=>{
+    if(e.target.closest('[data-close-modal]') || (e.target.classList?.contains('overlay') && e.target.parentElement===modalRoot)) { modalRoot.innerHTML=''; if(chatRefreshTimer)clearInterval(chatRefreshTimer); activeChatUser=null; return; }
     if(e.target.closest('#christmasLoginBtn')){modalRoot.innerHTML='';openAuth('signin');return;}
     if(e.target.closest('#christmasGiftInventoryBtn')||e.target.closest('#openChristmasStorage')){await openChristmasEventModal();return;}
     const christmasEquip=e.target.closest('[data-christmas-equip]');
