@@ -2490,7 +2490,7 @@ resizeSnow();window.addEventListener('resize',resizeSnow);requestAnimationFrame(
  document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
  <\/script></body></html>`;
   }
-  function viewerHTML(title,source,traceCode,gameId){
+  function viewerHTML(title,source,traceCode,gameId,sourceIsUrl=false){
     const safeSource=JSON.stringify(source).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
     const safeTitle=escapeHTML(title),safeTrace=escapeHTML(traceCode||'GHV-UNKNOWN');
     return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{min-height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;font-size:12px}.bar .title{flex:1;min-width:120px}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.mp-status{color:#9fc3dc;font-size:11px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{position:relative;height:calc(100% - 54px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}.gh-snow-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}</style>
@@ -2516,7 +2516,7 @@ function resizeSnow(){const r=snowCanvas.parentElement.getBoundingClientRect();s
 function drawSnow(ts){requestAnimationFrame(drawSnow);if(document.hidden||ts-snowLast<32)return;const dt=Math.min(48,ts-(snowLast||ts));snowLast=ts;snowCtx.clearRect(0,0,snowW,snowH);for(const f of snowFlakes){f.y+=f.v*dt/16;f.x+=f.d*dt/16+Math.sin((ts+f.y)*.0012)*.18;if(f.y>snowH-2){f.y=-4;f.x=Math.random()*snowW;}if(f.x<0)f.x=snowW;if(f.x>snowW)f.x=0;snowCtx.globalAlpha=f.a;snowCtx.fillStyle='#fff';snowCtx.beginPath();snowCtx.arc(f.x,f.y,f.r,0,Math.PI*2);snowCtx.fill();}snowCtx.globalAlpha=1;snowDepth=Math.min(30,snowDepth+dt*.00022);snowCtx.beginPath();snowCtx.moveTo(0,snowH);snowCtx.lineTo(0,snowH-snowDepth);for(let x=0;x<=snowW+20;x+=20){snowCtx.lineTo(x,snowH-snowDepth-2.2*Math.sin(x*.014)-1.2*Math.sin(x*.037));}snowCtx.lineTo(snowW,snowH);snowCtx.closePath();const grad=snowCtx.createLinearGradient(0,snowH-snowDepth-8,0,snowH);grad.addColorStop(0,'rgba(255,255,255,.94)');grad.addColorStop(1,'rgba(210,229,240,.8)');snowCtx.fillStyle=grad;snowCtx.fill();}
 resizeSnow();window.addEventListener('resize',resizeSnow);requestAnimationFrame(drawSnow);
 
-const gameSource=${safeSource},gameFrame=document.getElementById('game');gameFrame.srcdoc=gameSource;
+const gameSource=${safeSource},gameFrame=document.getElementById('game');if(${!!sourceIsUrl})gameFrame.src=gameSource;else gameFrame.srcdoc=gameSource;
 document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
 <\/script></body></html>`;
   }
@@ -2595,15 +2595,15 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const {data,error} = await client.functions.invoke('clever-function',{body:{action:'launch',gameId:id}});
       if (error) throw new Error(await functionErrorText(error));
       const result = data?.data;
-      if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
+      if (!result?.downloadUrl || !result?.traceCode) throw new Error('서버가 검증된 게임 다운로드 주소를 반환하지 않았습니다.');
+      const signedGameUrl = new URL(result.downloadUrl);
+      if (signedGameUrl.protocol !== 'https:' || signedGameUrl.username || signedGameUrl.password) {
+        throw new Error('게임 다운로드 주소가 안전하지 않아 실행을 중단했습니다.');
+      }
       playingGameId=id; pingPresence(id);
-      const pageHtml = viewerHTML(g.title,result.html,result.traceCode,id);
+      const pageHtml = viewerHTML(g.title,signedGameUrl.href,result.traceCode,id,true);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000); claimChristmasGift(id);
-      // 기존 등록 게임도 제작자가 처음 실행할 때 실제 게임 HTML에서 미리보기 이미지를 생성한다.
-      if (g.creatorId === currentUser()?.id && !g.screenshots.some(item=>item && typeof item==='object' && item.kind==='auto-thumbnail')) {
-        captureAndSaveGameThumbnail(g,result.html).catch(error=>console.warn('게임 썸네일 자동 생성 실패:',error));
-      }
     } catch(err) { console.error(err); w.close(); showToast('게임을 실행할 수 없습니다: '+err.message); }
   }
   async function toggleLibrary(id) {
