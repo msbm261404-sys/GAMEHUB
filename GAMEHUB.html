@@ -538,7 +538,6 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
       <button data-nav="new">신규 및 특집</button>
       <button data-nav="categories">카테고리</button>
       <button data-nav="library">내 라이브러리</button>
-      <button data-nav="multiplayer" class="nav-multiplayer">멀티플레이</button>
       <button data-nav="developer">개발자 센터</button>
     </nav>
     <div class="right-tools">
@@ -1238,7 +1237,6 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
     app.innerHTML=`
       <section class="dev-hero"><div><div class="section-kicker">GAMEHUB CREATOR CENTER</div><h1>개발자 센터</h1><p>${escapeHTML(user.email||'로그인 사용자')}<br>내 게임과 제작자 토큰 현황을 확인하세요.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" data-action="developer-refresh">↻ 새로고침</button><button class="btn green" data-action="upload">＋ 새 게임 등록</button></div></section>
       <div id="developerAnalytics" class="dev-analytics"><div class="gh-home-empty">개발자 통계를 불러오는 중…</div></div>
-      <section class="gh-mp-entry"><div><div class="section-kicker">GAMEHUB MULTIPLAYER</div><h2>멀티플레이 서버</h2><p>서버 생성부터 게임 연결, AI 연동 안내와 문제 해결까지 별도 공간에서 확인하세요.</p></div><button class="btn green" data-nav="multiplayer">멀티플레이 열기</button></section>
       <div class="dev-stats">
         <div class="dev-stat"><small>내가 등록한 게임</small><strong>${own.length.toLocaleString('ko-KR')}개</strong></div>
         <div class="dev-stat"><small>보유 토큰</small><strong>${walletInfo?`🪙 ${Number(wallet.balance||0).toLocaleString('ko-KR')}`:'확인 불가'}</strong></div>
@@ -1579,7 +1577,7 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
 
   function render() {
     document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===page || (page==='home'&&b.dataset.nav==='home')));
-    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='multiplayer') renderMultiplayerPage(); else if (page==='collections') renderCollections(); else if (page==='home') renderHome(); else renderBrowse();
+    if (page==='detail') renderDetail(); else if (page==='developer') renderDeveloper(); else if (page==='collections') renderCollections(); else if (page==='home') renderHome(); else renderBrowse();
   }
   function goHome() { page='home';currentGameId=null;activeCategory='전체';searchTerm='';document.getElementById('searchInput').value='';render();window.scrollTo({top:0,behavior:'smooth'}); }
   function openGame(id) {
@@ -2400,52 +2398,30 @@ a{color:#e7ca84}a:hover{color:#fff0c8}
   function externalViewerHTML(title,sourceUrl,traceCode,allowMultiplayer){
     const safeTitle=escapeHTML(title),safeTrace=escapeHTML(traceCode||'GHX-EXTERNAL');
     const safeSource=JSON.stringify(sourceUrl).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{min-height:46px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px;flex-wrap:wrap}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bar small{color:#91abc0}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:5px;cursor:pointer}.bar button:disabled{opacity:.45;cursor:not-allowed}.mp-status{color:#9fc3dc;font-size:11px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{position:relative;height:calc(100% - 58px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}.gh-snow-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}</style></head><body><div class="bar"><strong>${safeTitle}</strong><small>${safeTrace}</small><span class="mp-status" id="mpStatus">멀티 연결 안 됨</span><button id="mpConnect" ${allowMultiplayer?'':'disabled'}>멀티 연결</button><button id="mpDisconnect" ${allowMultiplayer?'':'disabled'}>연결 해제</button><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock allow-forms allow-popups allow-downloads" referrerpolicy="no-referrer" title="${safeTitle}"></iframe><canvas id="ghSnowOverlay" class="gh-snow-overlay" aria-hidden="true"></canvas></div><script>
+    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{min-height:46px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:12px;flex-wrap:wrap}.bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.bar small{color:#91abc0}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:5px;cursor:pointer}.bar button:disabled{opacity:.45;cursor:not-allowed}.mp-status{color:#9fc3dc;font-size:11px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{position:relative;height:calc(100% - 58px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}.gh-snow-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}</style></head><body><div class="bar"><strong>${safeTitle}</strong><small>${safeTrace}</small><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock allow-forms allow-popups allow-downloads" referrerpolicy="no-referrer" title="${safeTitle}"></iframe><canvas id="ghSnowOverlay" class="gh-snow-overlay" aria-hidden="true"></canvas></div><script>
 const snowCanvas=document.getElementById('ghSnowOverlay'),snowCtx=snowCanvas.getContext('2d');let snowW=0,snowH=0,snowDpr=1,snowLast=0,snowDepth=9;
 const snowFlakes=Array.from({length:48},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.2,v:.45+Math.random()*1.15,d:(Math.random()-.5)*.55,a:.35+Math.random()*.5}));
 function resizeSnow(){const r=snowCanvas.parentElement.getBoundingClientRect();snowDpr=Math.min(window.devicePixelRatio||1,1.25);snowW=r.width;snowH=r.height;snowCanvas.width=Math.max(1,Math.floor(snowW*snowDpr));snowCanvas.height=Math.max(1,Math.floor(snowH*snowDpr));snowCtx.setTransform(snowDpr,0,0,snowDpr,0,0);}
 function drawSnow(ts){requestAnimationFrame(drawSnow);if(document.hidden||ts-snowLast<32)return;const dt=Math.min(48,ts-(snowLast||ts));snowLast=ts;snowCtx.clearRect(0,0,snowW,snowH);for(const f of snowFlakes){f.y+=f.v*dt/16;f.x+=f.d*dt/16+Math.sin((ts+f.y)*.0012)*.18;if(f.y>snowH-2){f.y=-4;f.x=Math.random()*snowW;}if(f.x<0)f.x=snowW;if(f.x>snowW)f.x=0;snowCtx.globalAlpha=f.a;snowCtx.fillStyle='#fff';snowCtx.beginPath();snowCtx.arc(f.x,f.y,f.r,0,Math.PI*2);snowCtx.fill();}snowCtx.globalAlpha=1;snowDepth=Math.min(30,snowDepth+dt*.00022);snowCtx.beginPath();snowCtx.moveTo(0,snowH);snowCtx.lineTo(0,snowH-snowDepth);for(let x=0;x<=snowW+20;x+=20){snowCtx.lineTo(x,snowH-snowDepth-2.2*Math.sin(x*.014)-1.2*Math.sin(x*.037));}snowCtx.lineTo(snowW,snowH);snowCtx.closePath();const grad=snowCtx.createLinearGradient(0,snowH-snowDepth-8,0,snowH);grad.addColorStop(0,'rgba(255,255,255,.94)');grad.addColorStop(1,'rgba(210,229,240,.8)');snowCtx.fillStyle=grad;snowCtx.fill();}
 resizeSnow();window.addEventListener('resize',resizeSnow);requestAnimationFrame(drawSnow);
 
- const gameUrl=${safeSource},gameFrame=document.getElementById('game'),canMultiplayer=${!!allowMultiplayer},mpStatus=document.getElementById('mpStatus');
+ const gameUrl=${safeSource},gameFrame=document.getElementById('game');
  gameFrame.src=gameUrl;
  function sendToGame(type,payload={}){try{gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type,payload},'*');}catch(e){}}
- function sendToHub(type,payload={}){try{if(window.opener&&!window.opener.closed)window.opener.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
- function setMpStatus(type,payload={}){if(type==='init')mpStatus.textContent=payload.ok?'실시간 연결됨':('연결 실패: '+(payload.message||'알 수 없는 오류'));else if(type==='status')mpStatus.textContent=payload.connected?'실시간 연결됨':(payload.message||'연결 안 됨');}
- window.addEventListener('message',e=>{
-  if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){
-   const d=e.data;
-   if(['hello','connect','disconnect','state'].includes(d.type))sendToHub(d.type,d.payload||{});
-  }else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){
-   const d=e.data;
-   if(['init','state','status','left'].includes(d.type)){setMpStatus(d.type,d.payload||{});sendToGame(d.type,d.payload||{});}
-  }
- });
- document.getElementById('mpConnect').addEventListener('click',()=>{if(canMultiplayer)sendToHub('connect');});
- document.getElementById('mpDisconnect').addEventListener('click',()=>{if(canMultiplayer)sendToHub('disconnect');});
  document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
  <\/script></body></html>`;
   }
   function viewerHTML(title,source,traceCode,gameId){
     const safeSource=JSON.stringify(source).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
     const safeTitle=escapeHTML(title),safeTrace=escapeHTML(traceCode||'GHV-UNKNOWN');
-    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{min-height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;font-size:12px}.bar .title{flex:1;min-width:120px}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.mp-status{color:#9fc3dc;font-size:11px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{position:relative;height:calc(100% - 54px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}.gh-snow-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}</style></head><body><div class="bar"><div class="title"><strong>${safeTitle}</strong><small>실행 추적 코드 ${safeTrace}</small></div><span class="mp-status" id="mpStatus">멀티 연결 안 됨</span><button id="mpConnect">멀티 연결</button><button id="mpDisconnect">연결 해제</button><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="${safeTitle}"></iframe><canvas id="ghSnowOverlay" class="gh-snow-overlay" aria-hidden="true"></canvas></div><script>
+    return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeTitle} - GAMEHUB</title><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b1119;color:#e9f2fa;font-family:Arial,sans-serif}.bar{min-height:42px;background:#172638;border-bottom:1px solid #344a60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 12px;font-size:12px}.bar .title{flex:1;min-width:120px}.bar small{color:#91abc0;margin-left:10px}.bar button{border:1px solid #52708c;background:#29435a;color:#e8f4ff;padding:6px 10px;border-radius:3px;cursor:pointer}.mp-status{color:#9fc3dc;font-size:11px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stage{position:relative;height:calc(100% - 54px)}iframe{display:block;width:100%;height:100%;border:0;background:#000}.gh-snow-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}</style></head><body><div class="bar"><div class="title"><strong>${safeTitle}</strong><small>실행 추적 코드 ${safeTrace}</small></div><button id="full">전체 화면</button></div><div class="stage"><iframe id="game" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer" title="${safeTitle}"></iframe><canvas id="ghSnowOverlay" class="gh-snow-overlay" aria-hidden="true"></canvas></div><script>
 const snowCanvas=document.getElementById('ghSnowOverlay'),snowCtx=snowCanvas.getContext('2d');let snowW=0,snowH=0,snowDpr=1,snowLast=0,snowDepth=9;
 const snowFlakes=Array.from({length:48},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.2,v:.45+Math.random()*1.15,d:(Math.random()-.5)*.55,a:.35+Math.random()*.5}));
 function resizeSnow(){const r=snowCanvas.parentElement.getBoundingClientRect();snowDpr=Math.min(window.devicePixelRatio||1,1.25);snowW=r.width;snowH=r.height;snowCanvas.width=Math.max(1,Math.floor(snowW*snowDpr));snowCanvas.height=Math.max(1,Math.floor(snowH*snowDpr));snowCtx.setTransform(snowDpr,0,0,snowDpr,0,0);}
 function drawSnow(ts){requestAnimationFrame(drawSnow);if(document.hidden||ts-snowLast<32)return;const dt=Math.min(48,ts-(snowLast||ts));snowLast=ts;snowCtx.clearRect(0,0,snowW,snowH);for(const f of snowFlakes){f.y+=f.v*dt/16;f.x+=f.d*dt/16+Math.sin((ts+f.y)*.0012)*.18;if(f.y>snowH-2){f.y=-4;f.x=Math.random()*snowW;}if(f.x<0)f.x=snowW;if(f.x>snowW)f.x=0;snowCtx.globalAlpha=f.a;snowCtx.fillStyle='#fff';snowCtx.beginPath();snowCtx.arc(f.x,f.y,f.r,0,Math.PI*2);snowCtx.fill();}snowCtx.globalAlpha=1;snowDepth=Math.min(30,snowDepth+dt*.00022);snowCtx.beginPath();snowCtx.moveTo(0,snowH);snowCtx.lineTo(0,snowH-snowDepth);for(let x=0;x<=snowW+20;x+=20){snowCtx.lineTo(x,snowH-snowDepth-2.2*Math.sin(x*.014)-1.2*Math.sin(x*.037));}snowCtx.lineTo(snowW,snowH);snowCtx.closePath();const grad=snowCtx.createLinearGradient(0,snowH-snowDepth-8,0,snowH);grad.addColorStop(0,'rgba(255,255,255,.94)');grad.addColorStop(1,'rgba(210,229,240,.8)');snowCtx.fillStyle=grad;snowCtx.fill();}
 resizeSnow();window.addEventListener('resize',resizeSnow);requestAnimationFrame(drawSnow);
 
-const gameSource=${safeSource},gameFrame=document.getElementById('game'),mpStatus=document.getElementById('mpStatus');gameFrame.srcdoc=gameSource;
-function sendToHub(type,payload={}){try{if(window.opener&&!window.opener.closed)window.opener.postMessage({__gamehubMpBridge:1,type,payload},location.origin);}catch(e){}}
-function sendToGame(type,payload={}){try{gameFrame.contentWindow.postMessage({__gamehubMpBridge:1,type,payload},'*');}catch(e){}}
-function setMpStatus(type,payload={}){if(type==='init')mpStatus.textContent=payload.ok?'실시간 연결됨':('연결 실패: '+(payload.message||'알 수 없는 오류'));else if(type==='status')mpStatus.textContent=payload.connected?'실시간 연결됨':(payload.message||'연결 안 됨');}
-window.addEventListener('message',e=>{
- if(e.source===gameFrame.contentWindow&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['hello','connect','disconnect','state'].includes(d.type))sendToHub(d.type,d.payload||{});}
- else if(e.source===window.opener&&e.data&&e.data.__gamehubMpBridge===1){const d=e.data;if(['init','state','status','left'].includes(d.type)){setMpStatus(d.type,d.payload||{});sendToGame(d.type,d.payload||{});}}
-});
-document.getElementById('mpConnect').addEventListener('click',()=>sendToHub('connect'));
-document.getElementById('mpDisconnect').addEventListener('click',()=>sendToHub('disconnect'));
+const gameSource=${safeSource},gameFrame=document.getElementById('game');gameFrame.srcdoc=gameSource;
 document.getElementById('full').addEventListener('click',()=>{const stage=document.querySelector('.stage');if(stage.requestFullscreen)stage.requestFullscreen();});
 <\/script></body></html>`;
   }
@@ -2502,7 +2478,6 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const user=currentUser();
       try{
         if(user){
-          gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,lastSendAt:0,busy:false});
           playingGameId=id;pingPresence(id);
           client.rpc('gamehub_record_external_launch',{p_game_id:id}).then(async({error})=>{if(error)console.warn('외부 게임 실행 기록 실패:',error.message);else await claimChristmasGift(id);}).catch(err=>console.warn('외부 게임 실행 기록 실패:',err));
         }
@@ -2511,7 +2486,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
         const blobUrl=URL.createObjectURL(blob);
         w.location.replace(blobUrl);setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
       }catch(err){
-        gamehubMpPopupSessions.delete(w);w.close();
+        w.close();
         showToast('외부 게임 실행기를 열지 못했습니다: '+(err.message||'알 수 없는 오류'));
       }
       return;
@@ -2527,7 +2502,6 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
       const result = data?.data;
       if (!result?.html || !result?.traceCode) throw new Error('서버가 안전한 게임 실행본을 반환하지 않았습니다.');
       playingGameId=id; pingPresence(id);
-      gamehubMpPopupSessions.set(w,{gameId:id,channel:null,topic:null,timer:null,uid:null,instanceId:'ghp_'+crypto.randomUUID(),last:0,busy:false});
       const pageHtml = viewerHTML(g.title,result.html,result.traceCode,id);
       const blob = new Blob([pageHtml],{type:'text/html'});
       const url = URL.createObjectURL(blob); w.location.replace(url); setTimeout(()=>URL.revokeObjectURL(url),60000); claimChristmasGift(id);
@@ -2613,7 +2587,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
     if(!btn) return;
     event.preventDefault();
     const destination=btn.dataset.nav;
-    if(!['home','new','categories','library','collections','developer','multiplayer'].includes(destination)) return;
+    if(!['home','new','categories','library','collections','developer'].includes(destination)) return;
     page=destination;
     currentGameId=null;
     searchTerm='';
@@ -2627,7 +2601,7 @@ document.getElementById('full').addEventListener('click',()=>{const stage=docume
   document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){searchTerm=e.currentTarget.value.trim();page='home';render();}});
   app.addEventListener('click',async e=>{
     const target=e.target.closest('[data-action],[data-open-game],[data-category],[data-shot],[data-rating],[data-helpful],[data-review-delete],[data-view-profile],[data-home-refresh],[data-nav]'); if(!target)return;
-    if(target.dataset.nav){const destination=target.dataset.nav;if(['developer','multiplayer'].includes(destination)){page=destination;currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}return;}
+    if(target.dataset.nav){const destination=target.dataset.nav;if(destination==='developer'){page=destination;currentGameId=null;render();window.scrollTo({top:0,behavior:'smooth'});}return;}
     if(target.dataset.openGame){openGame(target.dataset.openGame);return;}
     if(target.dataset.viewProfile){openPublicProfile(target.dataset.viewProfile);return;}
     if(target.dataset.homeRefresh){loadHomeInsights().catch(err=>showToast('새로고침 실패: '+(err.message||'')));return;}
